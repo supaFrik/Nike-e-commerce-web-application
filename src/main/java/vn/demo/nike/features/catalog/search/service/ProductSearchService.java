@@ -75,8 +75,6 @@ public class ProductSearchService {
         return switch (sort) {
             case "price-low" -> Sort.by(Sort.Direction.ASC, "price");
             case "price-high" -> Sort.by(Sort.Direction.DESC, "price");
-            case "newest" -> Sort.by(Sort.Direction.DESC, "createDate");
-            case "featured" -> Sort.by(Sort.Direction.DESC, "createDate");
             default -> Sort.by(Sort.Direction.DESC, "createDate");
         };
     }

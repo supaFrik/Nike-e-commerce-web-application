@@ -175,5 +175,10 @@
 
 <script src="${env}/js/common/runtime.js"></script>
 <script src="${env}/js/customer/pages/cart.js"></script>
+
+<div id="toast" class="toast" role="status" aria-live="polite">
+    <p class="toast-text"></p>
+    <button class="toast-close" id="close-toast" aria-label="Dismiss notification">&times;</button>
+</div>
 </body>
 </html>

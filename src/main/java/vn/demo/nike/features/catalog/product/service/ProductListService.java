@@ -14,15 +14,11 @@ import vn.demo.nike.features.catalog.product.repository.ProductRepository;
 @RequiredArgsConstructor
 public class ProductListService {
     private final ProductRepository productRepository;
-    private final ProductQueryResponseMapper productQueryResponseMapper;
-
-    private static final int PAGE_SIZE = 20;
-
     public Page<ProductListItemView> getProductList(Long categoryId, String sort, int page) {
         int safePage = Math.max(0, page);
         Pageable pageable = PageRequest.of(safePage, PAGE_SIZE, resolveSort(sort));
         return productRepository.findProductList(categoryId, pageable)
-                .map(productQueryResponseMapper::toProductListItemView);
+                .map(ProductQueryResponseMapper::toProductListItemView);
     }
 
     public Page<ProductListItemView> getProductList(Long categoryId, String sort) {

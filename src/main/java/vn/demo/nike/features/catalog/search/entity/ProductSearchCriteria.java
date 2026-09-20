@@ -13,16 +13,10 @@ public class ProductSearchCriteria {
     private final int pageSize;
 
     public ProductSearchCriteria(ProductSearchRequest req) {
-        this.query = normalize(req.getQuery());
-        this.category = normalize(req.getCategory());
+        this.query = req.getQuery() != null && !req.getQuery().trim().isBlank() ? req.getQuery().trim() : null;
+        this.category = req.getCategory() != null && !req.getCategory().trim().isBlank() ? req.getCategory().trim() : null;
         this.sort = (req.getSort() == null || req.getSort().isBlank()) ? "newest" : req.getSort();
-        this.page = (req.getPage() == null || req.getPage() < 1) ? 1 : req.getPage();
-        this.pageSize = (req.getPageSize() == null || req.getPageSize() <= 0) ? 24 : req.getPageSize();
-    }
-
-    private String normalize(String input) {
-        if (input == null) return null;
-        String trimmed = input.trim();
-        return trimmed.isEmpty() ? null : trimmed;
+        this.page = req.getPage() == null ? 1 : req.getPage();
+        this.pageSize = req.getPageSize() == null ? 24 : req.getPageSize();
     }
 }

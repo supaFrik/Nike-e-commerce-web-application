@@ -36,8 +36,6 @@ public class CartService {
 
     @Transactional
     public AddToCartResponse addToCart(AddToCartRequest request) {
-        validateAddToCartRequest(request);
-
         Long userId = requireCurrentUserId();
         User user = getCurrentUser(userId);
         ProductVariant variant = getVariantOrThrow(request.getVariantId());
@@ -75,10 +73,6 @@ public class CartService {
 
     @Transactional
     public CartSummaryResponse updateCartItemQuantity(Long cartItemId, UpdateCartItemQuantityRequest request) {
-        if(request == null || request.getQuantity() == null || request.getQuantity() <= 0) {
-            throw new InvalidCartQuantityException();
-        }
-
         Long currentUserId = requireCurrentUserId();
         User user = getCurrentUser(currentUserId);
         CartItem cartItem = cartItemRepository.findByIdAndUser_Id(cartItemId, currentUserId)
@@ -108,13 +102,6 @@ public class CartService {
                 itemCount
         );
     }
-
-    private void validateAddToCartRequest(AddToCartRequest request) {
-        if (request == null || request.getVariantId() == null || request.getQuantity() == null || request.getQuantity() <= 0) {
-            throw new InvalidCartQuantityException();
-        }
-    }
-
 
     private Long requireCurrentUserId() {
         Long userId = currentUserProvider.getCurrentUserId();
@@ -157,11 +144,7 @@ public class CartService {
                 .map(this::mapCartItem)
                 .toList();
 
-        int itemsCount = items.stream()
-                .map(CartItemViewResponse::getQuantity)
-                .filter(quantity -> quantity != null)
-                .mapToInt(Integer::intValue)
-                .sum();
+        int itemsCount = cartItemRepository.sumQuantityByUser_Id(user.getId());
         BigDecimal subTotal = calculateSubtotal(items);
         BigDecimal discount = BigDecimal.ZERO;
         BigDecimal total = subTotal.subtract(discount);
@@ -178,7 +161,7 @@ public class CartService {
 
         BigDecimal unitPrice = resolveUnitPrice(cartItem);
         BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity()));
-        String categoryName = product.getCategory().getName() != null ? product.getCategory().getName() : null;
+        String categoryName = product.getCategory().getName();
         return new CartItemViewResponse(
                 cartItem.getId(),
                 product.getId(),
@@ -204,23 +187,13 @@ public class CartService {
         }
 
         return images.stream()
-                .sorted(Comparator.comparing(
-                        ProductImage::getOrderIndex,
-                        Comparator.nullsLast(Comparator.naturalOrder())
-                ))
-                .filter(image -> Boolean.TRUE.equals(image.getIsMainForColor()))
-                .map(ProductImage::getUrl)
-                .map(ProductImageUrlResolverUtil::toPublicUrl)
+                .filter(img -> Boolean.TRUE.equals(img.getIsMainForColor()))
                 .findFirst()
-                .orElseGet(() -> images.stream()
-                        .sorted(Comparator.comparing(
-                                ProductImage::getOrderIndex,
-                                Comparator.nullsLast(Integer::compareTo)
-                        ))
-                        .map(ProductImage::getUrl)
-                        .map(ProductImageUrlResolverUtil::toPublicUrl)
-                        .findFirst()
-                        .orElse(null));
+                .orElse(images.get(0))
+                .getUrl() != null ? ProductImageUrlResolverUtil.toPublicUrl(images.stream()
+                .filter(img -> Boolean.TRUE.equals(img.getIsMainForColor()))
+                .findFirst()
+                .orElse(images.get(0)).getUrl()) : null;
     }
 
     private BigDecimal resolveUnitPrice(CartItem cartItem) {

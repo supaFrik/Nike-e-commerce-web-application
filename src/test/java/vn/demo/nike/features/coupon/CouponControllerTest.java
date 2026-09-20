@@ -72,7 +72,7 @@ class CouponControllerTest {
     @Test
     void createCoupon_shouldReturn200() throws Exception {
         CouponCreateRequest request = new CouponCreateRequest(
-                null, "NIKE2026", "Desc", DiscountType.PERCENTAGE,
+                "NIKE2026", "Desc", DiscountType.PERCENTAGE,
                 BigDecimal.valueOf(20), BigDecimal.valueOf(500000), BigDecimal.valueOf(200000),
                 LocalDateTime.of(2026, 9, 18, 0, 0), LocalDateTime.of(2026, 10, 18, 0, 0), true
         );
