@@ -1,6 +1,5 @@
 package vn.demo.nike.features.catalog.product.dto.response;
 
-import org.springframework.stereotype.Component;
 import vn.demo.nike.features.catalog.product.dto.request.ProductListItemView;
 import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
@@ -17,10 +16,9 @@ import java.util.Objects;
  * into various response DTOs for API queries.
  */
 
-@Component
 public class ProductQueryResponseMapper {
 
-    public ProductDetailResponse toProductDetailResponse(Product product) {
+    public static ProductDetailResponse toProductDetailResponse(Product product) {
         String categoryName = product.getCategory() != null ? product.getCategory().getName() : "Uncategorized";
         String status = product.getProductStatus() != null ? product.getProductStatus().getDisplayName() : "Unavailable";
 
@@ -36,7 +34,7 @@ public class ProductQueryResponseMapper {
         );
     }
 
-    public ProductSummaryResponse toProductSummaryResponse(Product product) {
+    public static ProductSummaryResponse toProductSummaryResponse(Product product) {
         return new ProductSummaryResponse(
                 product.getId(),
                 product.getName(),
@@ -46,7 +44,7 @@ public class ProductQueryResponseMapper {
         );
     }
 
-    public ProductListItemView toProductListItemView(ProductListItemView product) {
+    public static ProductListItemView toProductListItemView(ProductListItemView product) {
         return new ProductListItemView(
                 product.getId(),
                 product.getName(),
@@ -61,7 +59,7 @@ public class ProductQueryResponseMapper {
         );
     }
 
-    private List<ProductColorDetailResponse> mapColors(Product product) {
+    private static List<ProductColorDetailResponse> mapColors(Product product) {
         if (product.getColors() == null) {
             return List.of();
         }
@@ -82,16 +80,13 @@ public class ProductQueryResponseMapper {
                 .toList();
     }
 
-    private List<ProductImageDetailResponse> mapImages(ProductColor color) {
+    private static List<ProductImageDetailResponse> mapImages(ProductColor color) {
         if (color.getImages() == null) {
             return List.of();
         }
 
-        // Sort by: isMainForColor DESC (true first), then by orderIndex ASC
-        // This ensures the main image is always first
         return color.getImages().stream()
-                .sorted(Comparator.comparing((ProductImage img) -> !Boolean.TRUE.equals(img.getIsMainForColor()))
-                        .thenComparing(ProductImage::getOrderIndex, Comparator.nullsLast(Integer::compareTo)))
+                .sorted(Comparator.comparing(ProductImage::getOrderIndex, Comparator.nullsLast(Integer::compareTo)))
                 .map(image -> new ProductImageDetailResponse(
                         image.getId(),
                         ProductImageUrlResolverUtil.toPublicUrl(image.getUrl()),
@@ -103,7 +98,7 @@ public class ProductQueryResponseMapper {
                 .toList();
     }
 
-    private List<ProductVariantDetailResponse> mapVariants(ProductColor color) {
+    private static List<ProductVariantDetailResponse> mapVariants(ProductColor color) {
         if (color.getVariants() == null) {
             return List.of();
         }
@@ -120,34 +115,16 @@ public class ProductQueryResponseMapper {
                 .toList();
     }
 
-    private String resolveThumbnail(Product product) {
-        if (product.getColors() == null || product.getColors().isEmpty()) {
-            return null;
-        }
+    private static String resolveThumbnail(Product product) {
+        if (product.getColors() == null || product.getColors().isEmpty()) return null;
 
         return product.getColors().stream()
-                .sorted(Comparator.comparing(
-                        ProductColor::getDisplayOrder,
-                        Comparator.nullsLast(Integer::compareTo)
-                ))
-                .map(color -> {
-                    if (color.getImages() == null || color.getImages().isEmpty()) {
-                        return null;
-                    }
-
-                    return color.getImages().stream()
-                            .filter(image -> Boolean.TRUE.equals(image.getIsMainForColor()))
-                            .findFirst()
-                            .map(ProductImage::getUrl)
-                            .map(ProductImageUrlResolverUtil::toPublicUrl)
-                            .orElseGet(() -> color.getImages().stream()
-                                    .findFirst()
-                                    .map(ProductImage::getUrl)
-                                    .map(ProductImageUrlResolverUtil::toPublicUrl)
-                                    .orElse(null));
-                })
-                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(ProductColor::getDisplayOrder, Comparator.nullsLast(Integer::compareTo)))
+                .map(ProductColor::getImages)
+                .filter(images -> images != null && !images.isEmpty())
                 .findFirst()
+                .map(images -> images.stream().filter(ProductImage::getIsMainForColor).findFirst().orElse(images.get(0)))
+                .map(img -> ProductImageUrlResolverUtil.toPublicUrl(img.getUrl()))
                 .orElse(null);
     }
 }

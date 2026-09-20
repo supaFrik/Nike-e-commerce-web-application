@@ -13,7 +13,6 @@ import vn.demo.nike.features.coupon.exception.CouponExpiredException;
 import vn.demo.nike.features.coupon.exception.CouponNotFoundException;
 import vn.demo.nike.features.coupon.exception.InvalidCouponException;
 import vn.demo.nike.features.coupon.exception.OutOfLimitException;
-import vn.demo.nike.features.coupon.mapper.CouponMapper;
 import vn.demo.nike.features.coupon.repository.CouponRepository;
 
 import java.math.BigDecimal;
@@ -24,16 +23,15 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class CouponService {
     private final CouponRepository couponRepository;
-    private final CouponMapper couponMapper;
 
     public CouponResponse createCoupon(CouponCreateRequest request) {
         if(couponRepository.existsByCode(request.code())) {
             throw new InvalidCouponException("Coupon code already exists!");
         }
-        Coupon coupon = couponMapper.toEntity(request);
+        Coupon coupon = toEntity(request);
         Coupon savedCoupon = couponRepository.save(coupon);
 
-        return couponMapper.toResponse(savedCoupon);
+        return toResponse(savedCoupon);
     }
 
     @Transactional(readOnly = true)
@@ -93,5 +91,34 @@ public class CouponService {
                 .orElseThrow(() -> new CouponNotFoundException(code));
         coupon.setUsageCount(coupon.getUsageCount() + 1);
         couponRepository.save(coupon);
+    }
+
+    private Coupon toEntity(CouponCreateRequest request) {
+        Coupon coupon = new Coupon();
+        coupon.setCode(request.code());
+        coupon.setDescription(request.description());
+        coupon.setDiscountType(request.discountType());
+        coupon.setDiscountValue(request.discountValue());
+        coupon.setMinimumOrderAmount(request.minimumOrderAmount());
+        coupon.setMaximumDiscount(request.maximumDiscount());
+        coupon.setStartDate(request.startDate());
+        coupon.setEndDate(request.endDate());
+        coupon.setActive(request.active() != null ? request.active() : true);
+        return coupon;
+    }
+
+    private CouponResponse toResponse(Coupon coupon) {
+        return new CouponResponse(
+                coupon.getId(),
+                coupon.getCode(),
+                coupon.getDescription(),
+                coupon.getDiscountType(),
+                coupon.getDiscountValue(),
+                coupon.getMinimumOrderAmount(),
+                coupon.getMaximumDiscount(),
+                coupon.getStartDate(),
+                coupon.getEndDate(),
+                coupon.getActive()
+        );
     }
 }

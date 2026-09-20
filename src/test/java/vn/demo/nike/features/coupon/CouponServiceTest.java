@@ -13,7 +13,6 @@ import vn.demo.nike.features.coupon.exception.CouponExpiredException;
 import vn.demo.nike.features.coupon.exception.CouponNotFoundException;
 import vn.demo.nike.features.coupon.exception.InvalidCouponException;
 import vn.demo.nike.features.coupon.exception.OutOfLimitException;
-import vn.demo.nike.features.coupon.mapper.CouponMapper;
 import vn.demo.nike.features.coupon.repository.CouponRepository;
 import vn.demo.nike.features.coupon.service.CouponService;
 
@@ -29,9 +28,6 @@ import static org.mockito.Mockito.when;
 public class CouponServiceTest {
     @Mock
     private CouponRepository couponRepository;
-
-    @Mock
-    private CouponMapper couponMapper;
 
     @InjectMocks
     private CouponService couponService;

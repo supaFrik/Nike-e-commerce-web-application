@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record CouponCreateRequest(
-        Long id,
         String code,
         String description,
         DiscountType discountType,

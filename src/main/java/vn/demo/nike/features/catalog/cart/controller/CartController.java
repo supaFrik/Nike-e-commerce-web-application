@@ -34,26 +34,22 @@ public class CartController {
         return ResponseEntity.ok(cartService.addToCart(request));
     }
 
-    // List cart item request
     @GetMapping
     public ResponseEntity<CartSummaryResponse> getCurrentCart() {
         return ResponseEntity.ok(cartService.getCurrentCart());
     }
 
-    // Update cart item request
     @PatchMapping("/items/{cartItemId}")
     public ResponseEntity<CartSummaryResponse> updateCartItemQuantity(@PathVariable Long cartItemId,
                                                                       @Valid @RequestBody UpdateCartItemQuantityRequest request) {
         return ResponseEntity.ok(cartService.updateCartItemQuantity(cartItemId, request));
     }
 
-    // Remove cart item request
     @DeleteMapping("/items/{cartItemId}")
     public ResponseEntity<CartSummaryResponse> removeCartItem(@PathVariable Long cartItemId) {
         return ResponseEntity.ok(cartService.removeCartItem(cartItemId));
     }
 
-    // Count helper for cart logo
     @GetMapping("/count")
     public ResponseEntity<CartCountResponse> getCartCount() {
         return ResponseEntity.ok(cartService.getCartCount());

@@ -14,8 +14,6 @@ import vn.demo.nike.features.catalog.product.repository.ProductRepository;
 public class ProductDetailService {
 
     private final ProductRepository productRepository;
-    private final ProductQueryResponseMapper productQueryResponseMapper;
-
     @Transactional(readOnly = true)
     public ProductDetailResponse getProductDetail(Long id) {
         Product product = productRepository.findDetailById(id)
@@ -24,6 +22,6 @@ public class ProductDetailService {
             color.getImages().size();
             color.getVariants().size();
         });
-        return productQueryResponseMapper.toProductDetailResponse(product);
+        return ProductQueryResponseMapper.toProductDetailResponse(product);
     }
 }

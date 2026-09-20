@@ -3,75 +3,12 @@ let isApplyingCoupon = false;
 let appliedCouponCode = null;
 
 function showToast(message) {
-  let toast = document.getElementById('toast');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'toast';
-    toast.className = 'toast';
-    toast.setAttribute('role', 'status');
-    toast.setAttribute('aria-live', 'polite');
-    toast.innerHTML = `
-      <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
-      <p class="toast-text"></p>
-      <button class="toast-close" id="close-toast" aria-label="Dismiss notification">&times;</button>
-    `;
-    document.body.appendChild(toast);
-
-    if (!document.getElementById('toast-style')) {
-      const style = document.createElement('style');
-      style.id = 'toast-style';
-      style.textContent = `
-        .toast {
-          position: fixed;
-          bottom: 1.25rem;
-          right: 1.25rem;
-          background: #111;
-          color: #fff;
-          padding: 1rem 1.25rem;
-          border-radius: 8px;
-          box-shadow: 0 6px 28px rgba(0,0,0,.35);
-          font-size: .95rem;
-          z-index: 1000;
-          opacity: 0;
-          visibility: hidden;
-          transform: translateY(20px) scale(.995);
-          transition: opacity .38s cubic-bezier(.2,.9,.2,1), transform .38s cubic-bezier(.2,.9,.2,1), visibility 0s linear .38s;
-          pointer-events: none;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-        .toast.active {
-          opacity: 1;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          visibility: visible;
-          transform: translateY(0) scale(1);
-          transition: opacity .38s cubic-bezier(.2,.9,.2,1), transform .38s cubic-bezier(.2,.9,.2,1), visibility 0s linear 0s;
-          pointer-events: auto;
-        }
-        .toast i:first-child { color: #fff; font-size: 18px; margin-right: 8px; }
-        .toast .toast-text { margin: 0; padding: 0 6px; text-transform: none; color: #fff; line-height: 1.2; }
-        .toast .toast-close { background: transparent; border: none; color: #ccc; cursor: pointer; transition: color .2s; margin-left: 6px; font-size: 18px; }
-        .toast .toast-close:hover, .toast .toast-close:focus { color: #fff; outline: none; }
-      `;
-      document.head.appendChild(style);
-    }
-
-    const closeBtn = toast.querySelector('#close-toast');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function() {
-        toast.classList.remove('active');
-      });
-    }
-  }
-
+  const toast = document.getElementById('toast');
+  if (!toast) return;
   toast.querySelector('.toast-text').textContent = message;
   toast.classList.add('active');
-  setTimeout(function() {
-    toast.classList.remove('active');
-  }, 4000);
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('active'), 4000);
 }
 
 function cartHeaders() {
@@ -430,6 +367,13 @@ async function applyCouponCode() {
 }
 
 function bindCartActions() {
+  const closeBtn = document.getElementById('close-toast');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function() {
+      document.getElementById('toast')?.classList.remove('active');
+    });
+  }
+
   document.addEventListener("click", function (event) {
     const productLink = event.target.closest("[data-view-product]");
     if (productLink) {

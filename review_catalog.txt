@@ -1,0 +1,14 @@
+src/main/java/vn/demo/nike/features/catalog/cart/service/CartService.java:L112-116: delete: `validateAddToCartRequest`. Controller already enforces `@NotNull` and `@Min(1)` via `@Valid`. Remove the method and its call.
+
+src/main/java/vn/demo/nike/features/catalog/cart/service/CartService.java:L78-80: delete: manual null/<=0 check on `request.getQuantity()`. Controller already enforces `@NotNull` and `@Min(1)` via `@Valid`. Remove the `if`.
+
+src/main/java/vn/demo/nike/features/catalog/cart/service/CartService.java:L160-164: shrink: 5-line stream calculating `itemsCount`. `int itemsCount = cartItemRepository.sumQuantityByUser_Id(user.getId());` reuse existing repository method.
+
+src/main/java/vn/demo/nike/features/catalog/cart/service/CartService.java:L198-224: shrink: 27-line `resolveCartImage` manually sorting and searching images twice. `images.stream().filter(ProductImage::getIsMainForColor).findFirst().orElse(images.get(0)).getUrl()`, 1 line.
+
+src/main/java/vn/demo/nike/features/catalog/product/dto/response/ProductQueryResponseMapper.java:L85-104: shrink: 20-line `mapImages` sorting by boolean then index. `color.getImages().stream().sorted(Comparator.comparing(ProductImage::getOrderIndex)).toList()`. The DB should already index them or the query shouldn't rely on in-memory boolean sorts.
+
+src/main/java/vn/demo/nike/features/catalog/product/dto/response/ProductQueryResponseMapper.java:L123-152: shrink: 30-line `resolveThumbnail` manually finding main image. Reuse the 1-line stream from `resolveCartImage` or move it to a helper.
+
+src/main/java/vn/demo/nike/features/catalog/search/entity/ProductSearchCriteria.java:L12-13: delete: fallback logic for `< 1` on page and pageSize. Controller `@Valid` already enforces `@Min(1)` on `ProductSearchRequest`.
+

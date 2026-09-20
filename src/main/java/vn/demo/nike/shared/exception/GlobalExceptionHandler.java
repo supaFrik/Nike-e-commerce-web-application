@@ -18,9 +18,7 @@ import vn.demo.nike.features.catalog.category.exception.CategoryNotFoundExceptio
 import vn.demo.nike.features.catalog.product.exception.InvalidProductStatusException;
 import vn.demo.nike.features.catalog.product.exception.ProductNotFoundException;
 import vn.demo.nike.features.checkout.exception.InvalidCheckoutRequestException;
-import vn.demo.nike.features.coupon.exception.CouponExpiredException;
-import vn.demo.nike.features.coupon.exception.CouponNotFoundException;
-import vn.demo.nike.features.coupon.exception.InvalidCouponException;
+import vn.demo.nike.features.coupon.exception.*;
 import vn.demo.nike.features.order.exception.InvalidOrderStateException;
 import vn.demo.nike.features.order.exception.OrderIdAndUserIdNotFoundException;
 import vn.demo.nike.infras.payment.vnpay.exception.InvalidPaymentMethodException;
@@ -137,14 +135,9 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.NOT_FOUND, c.getMessage());
     }
 
-    @ExceptionHandler(CouponExpiredException.class)
-    public ResponseEntity<ErrorResponse> couponExpiredException(CouponExpiredException c) {
-        return error(HttpStatus.BAD_REQUEST, c.getMessage());
-    }
-
-    @ExceptionHandler(InvalidCouponException.class)
-    public ResponseEntity<ErrorResponse> invalidCouponException(InvalidCouponException c) {
-        return error(HttpStatus.BAD_REQUEST, c.getMessage());
+    @ExceptionHandler({CouponExpiredException.class, InvalidCouponException.class, OutOfLimitException.class})
+    public ResponseEntity<ErrorResponse> couponBadRequest(RuntimeException e) {
+        return error(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     private ResponseEntity<ErrorResponse> error(HttpStatus status, String message) {
