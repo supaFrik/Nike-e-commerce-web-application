@@ -170,7 +170,7 @@
       row.addEventListener("click", (e) => {
         if (e.target.closest("input, a, button")) return;
         const id = Number(row.dataset.orderId);
-        window.location.href = `${ctx()}/admin/order/${id}`;
+        openOrderDetail(id);
       });
     });
   }
@@ -178,6 +178,8 @@
   async function openOrderDetail(orderId) {
     AdminDrawer.open("orderDetailDrawer");
     if (drawerTitle) drawerTitle.textContent = `Đơn hàng #${orderId}`;
+    const fullDetailLink = document.getElementById("viewFullOrderDetailBtn");
+    if (fullDetailLink) fullDetailLink.href = `${ctx()}/admin/order/${orderId}`;
     if (drawerBody) {
       drawerBody.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:16px;">

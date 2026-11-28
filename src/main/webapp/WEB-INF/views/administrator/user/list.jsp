@@ -21,12 +21,8 @@
         <header class="av2-topbar">
             <div class="av2-topbar-inner">
                 <div>
-                    <div class="av2-eyebrow">
-                        <span class="av2-eyebrow-dot"></span>
-                        <span>CUSTOMER 360 / NIKE DIRECT MEMBERS</span>
-                    </div>
                     <h1 class="av2-page-title">Quản lý Khách hàng & Thành viên</h1>
-                    <p class="av2-page-subtitle">Theo dõi tài khoản khách hàng, lịch sử tích lũy chi tiêu LTV và kiểm soát phân quyền quản trị.</p>
+                    <p class="av2-page-subtitle">Quản lý tài khoản khách hàng, chi tiêu LTV và phân quyền.</p>
                 </div>
             </div>
         </header>

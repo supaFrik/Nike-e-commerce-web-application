@@ -60,6 +60,11 @@ public class AdminPageController {
         return "administrator/coupon/list";
     }
 
+    @GetMapping("/admin/coupon/add")
+    public String couponAdd() {
+        return "administrator/coupon/add";
+    }
+
     @GetMapping("/admin/users")
     public String userList() {
         return "administrator/user/list";

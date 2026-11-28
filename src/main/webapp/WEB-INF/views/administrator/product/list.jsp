@@ -22,12 +22,8 @@
         <header class="av2-topbar">
             <div class="av2-topbar-inner">
                 <div>
-                    <div class="av2-eyebrow">
-                        <span class="av2-eyebrow-dot"></span>
-                        <span>CATALOG OPERATIONS / INVENTORY MATRIX</span>
-                    </div>
                     <h1 class="av2-page-title">Kho Hàng & Biến Thể Sản Phẩm</h1>
-                    <p class="av2-page-subtitle">Theo dõi phân bổ màu sắc, kích cỡ, điều chỉnh tồn kho tức thì và kiểm soát ngưỡng cạn hàng.</p>
+                    <p class="av2-page-subtitle">Quản lý phân bổ màu sắc, kích cỡ và tồn kho sản phẩm.</p>
                 </div>
                 <div style="display:flex; align-items:center; gap:10px;">
                     <a class="av2-btn av2-btn-outline" href="${env}/admin/category/list">Danh mục</a>

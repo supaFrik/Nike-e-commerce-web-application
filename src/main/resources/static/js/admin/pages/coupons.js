@@ -276,7 +276,9 @@
       });
     });
 
-    elements.openDrawerBtn?.addEventListener("click", openCreateDrawer);
+    if (elements.drawerBackdrop) {
+      elements.openDrawerBtn?.addEventListener("click", openCreateDrawer);
+    }
     elements.closeDrawerBtn?.addEventListener("click", closeCreateDrawer);
     elements.cancelDrawerBtn?.addEventListener("click", closeCreateDrawer);
     elements.submitBtn?.addEventListener("click", submitCreateCoupon);

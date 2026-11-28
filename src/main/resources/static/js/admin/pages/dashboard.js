@@ -224,14 +224,8 @@
   }
 
   const SAMPLE_RECENT_ORDERS = [
-    { id: 84232, customerName: "Alice Johnson", statusLabel: "Đang vận chuyển", total: 2950000 },
-    { id: 84231, customerName: "Liam Johnson", statusLabel: "Đã giao hàng", total: 1590000 },
-    { id: 84230, customerName: "Emma Brown", statusLabel: "Chờ xuất kho", total: 3290000 },
-    { id: 84229, customerName: "Noah Fischer", statusLabel: "Đang vận chuyển", total: 890000 },
-    { id: 84228, customerName: "Olivia Martin", statusLabel: "Đã giao hàng", total: 2250000 },
-    { id: 84226, customerName: "James Miller", statusLabel: "Đã giao hàng", total: 1190000 },
-    { id: 84225, customerName: "Sophia Davis", statusLabel: "Đang vận chuyển", total: 1450000 },
-    { id: 84224, customerName: "Mia Garcia", statusLabel: "Chờ xuất kho", total: 2750000 }
+    { id: 2, customerName: "admin@nike.com", statusLabel: "Đang xử lý", total: 354923 },
+    { id: 1, customerName: "Nguyễn Văn A", statusLabel: "Đã giao hàng", total: 2450000 }
   ];
 
   function renderRecentOrders(orders) {

@@ -21,12 +21,8 @@
         <header class="av2-topbar">
             <div class="av2-topbar-inner">
                 <div>
-                    <div class="av2-eyebrow">
-                        <span class="av2-eyebrow-dot"></span>
-                        <span>CATALOG / TAXONOMY STRUCTURE</span>
-                    </div>
-                    <h1 class="av2-page-title">Quản lý Danh mục Sản phẩm</h1>
-                    <p class="av2-page-subtitle">Phân bổ hệ thống phân loại giày dép và sản phẩm trong danh mục Nike Direct.</p>
+                    <h1 class="av2-page-title">Quản lý Danh mục</h1>
+                    <p class="av2-page-subtitle">Cấu trúc phân loại sản phẩm trong catalog Nike Direct.</p>
                 </div>
                 <div style="display:flex; gap:10px;">
                     <a class="av2-btn av2-btn-outline" href="${env}/admin/product/list">Kho sản phẩm</a>
@@ -39,11 +35,10 @@
 
         <div class="av2-content-wrap">
             <section class="av2-bezel">
-                <div class="av2-bezel-core" style="display:flex; flex-direction:column; gap:20px;">
+                <div class="av2-bezel-core" style="display:flex; flex-direction:column; gap:16px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
                         <div>
-                            <h3 style="margin:0; font-family:var(--av2-font-heading); font-size:1.15rem; font-weight:700;">Danh sách phân loại sản phẩm</h3>
-                            <p style="margin:4px 0 0; font-size:0.82rem; color:var(--av2-ink-500);">Quản lý tên danh mục, theo dõi số lượng mẫu giày đang phân bổ và cập nhật tức thì.</p>
+                            <h3 style="margin:0; font-family:var(--av2-font-heading); font-size:1.1rem; font-weight:700;">Danh sách phân loại sản phẩm</h3>
                         </div>
                         <span class="av2-badge av2-badge-neutral" id="categoryCountBadge">0 danh mục</span>
                     </div>
@@ -75,32 +70,34 @@
     </main>
 </div>
 
-<!-- Category Edit/Add Modal / Drawer -->
-<aside class="av2-drawer-backdrop" id="categoryDrawerBackdrop">
-    <div class="av2-drawer" id="categoryDrawer" style="max-width:440px;">
-        <div class="av2-drawer-header">
-            <div>
-                <h3 class="av2-drawer-title" id="catDrawerTitle">Thêm danh mục mới</h3>
-                <div class="av2-drawer-sub">Cấu trúc phân loại danh mục sản phẩm</div>
+<!-- Category Edit/Add Dialog (Shadcn UI Standard Centered Modal) -->
+<div class="av2-modal-backdrop" id="categoryDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="catDrawerTitle">
+    <div class="av2-modal" id="categoryDrawer" style="max-width: 440px;">
+        <div class="av2-modal-core">
+            <div class="av2-modal-header" style="display:flex; align-items:flex-start; justify-content:space-between; padding:20px 24px 14px; border-bottom:1px solid var(--av2-hairline);">
+                <div>
+                    <h3 class="av2-modal-title" id="catDrawerTitle" style="font-size:1.15rem; font-weight:700;">Thêm danh mục mới</h3>
+                    <p style="font-size:0.8rem; color:var(--av2-ink-500); margin:4px 0 0;">Nhập tên danh mục để phân loại sản phẩm.</p>
+                </div>
+                <button class="av2-drawer-close" id="catDrawerCloseBtn" type="button" aria-label="Đóng" style="margin-top:-2px;">&times;</button>
             </div>
-            <button class="av2-drawer-close" id="catDrawerCloseBtn" type="button">&times;</button>
-        </div>
-        <div class="av2-drawer-body">
-            <input type="hidden" id="editCategoryId" value="" />
-            <div style="display:flex; flex-direction:column; gap:8px;">
-                <label style="font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--av2-ink-700);">Tên danh mục *</label>
-                <input class="av2-input" id="catNameInput" type="text" placeholder="Ví dụ: Giày Chạy Bộ, Giày Bóng Rổ..." />
-                <span style="font-size:0.75rem; color:var(--av2-ink-500);">Tên danh mục là duy nhất trong hệ thống catalog.</span>
+            <div class="av2-modal-body" style="padding:20px 24px;">
+                <input type="hidden" id="editCategoryId" value="" />
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <label for="catNameInput" style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--av2-ink-700);">Tên danh mục *</label>
+                    <input class="av2-input" id="catNameInput" type="text" placeholder="Ví dụ: Giày Chạy Bộ, Giày Bóng Rổ..." />
+                    <span style="font-size:0.75rem; color:var(--av2-ink-400);">Tên danh mục là duy nhất trong catalog.</span>
+                </div>
             </div>
-        </div>
-        <div class="av2-drawer-footer">
-            <button class="av2-btn av2-btn-outline" id="catDrawerCancelBtn" type="button">Hủy</button>
-            <button class="av2-btn av2-btn-primary" id="catDrawerSaveBtn" type="button">
-                <span>Lưu danh mục</span>
-            </button>
+            <div class="av2-modal-footer" style="padding:14px 24px 18px; display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--av2-hairline); background:var(--av2-canvas);">
+                <button class="av2-btn av2-btn-outline" id="catDrawerCancelBtn" type="button">Hủy</button>
+                <button class="av2-btn av2-btn-primary" id="catDrawerSaveBtn" type="button">
+                    <span>Lưu danh mục</span>
+                </button>
+            </div>
         </div>
     </div>
-</aside>
+</div>
 
 <jsp:include page="/WEB-INF/views/administrator/layout/js.jsp" />
 <script src="${env}/js/admin/pages/categories.js"></script>

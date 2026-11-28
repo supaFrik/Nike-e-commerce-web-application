@@ -21,12 +21,8 @@
         <header class="av2-topbar">
             <div class="av2-topbar-inner">
                 <div>
-                    <div class="av2-eyebrow">
-                        <span class="av2-eyebrow-dot"></span>
-                        <span>COMMERCE / FULFILLMENT PIPELINE</span>
-                    </div>
                     <h1 class="av2-page-title">Quản lý Đơn hàng</h1>
-                    <p class="av2-page-subtitle">Theo dõi hàng đợi đơn hàng, kiểm tra chi tiết và điều phối vận chuyển trực tiếp.</p>
+                    <p class="av2-page-subtitle">Theo dõi hàng đợi đơn hàng, kiểm tra nhanh và điều phối vận chuyển.</p>
                 </div>
                 <div style="display:flex; gap:10px;">
                     <a class="av2-btn av2-btn-outline" href="${env}/admin/product/list">Kho hàng</a>
@@ -155,8 +151,10 @@
     </div>
 
     <div class="av2-drawer-footer">
+        <a class="av2-btn av2-btn-primary" id="viewFullOrderDetailBtn" href="${env}/admin/order/1">
+            Xem chi tiết đầy đủ ↗
+        </a>
         <button class="av2-btn av2-btn-outline" id="printOrderBtn" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
             In hóa đơn
         </button>
         <button class="av2-btn av2-btn-secondary" id="closeDrawerBtn" type="button">Đóng</button>

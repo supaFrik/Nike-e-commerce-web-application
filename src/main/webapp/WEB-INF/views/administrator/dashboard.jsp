@@ -223,175 +223,15 @@
                 </article>
             </section>
 
-            <!-- Row 2: Sales by Regional Hub (4 col) / Delivery Channels (4 col) / Exceptions Queue (4 col) -->
-            <section class="av2-bento-grid" style="margin-bottom:20px;">
-                <!-- 1. Sales by Hub -->
-                <article class="av2-card av2-col-4">
-                    <div class="av2-card-body" style="padding:18px 20px; height:100%; display:flex; flex-direction:column;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                            <div>
-                                <h3 style="margin:0; font-size:0.95rem; font-weight:600; color:var(--av2-ink-950);">Doanh số theo Hub</h3>
-                                <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">28 ngày gần nhất</p>
-                            </div>
-                            <button class="av2-btn av2-btn-ghost av2-btn-sm" type="button" style="font-size:0.72rem; padding:0 6px;">Xuất CSV ⤓</button>
-                        </div>
-
-                        <div style="display:flex; flex-direction:column; gap:4px; flex:1;">
-                            <div class="av2-location-row" style="padding:6px 0;">
-                                <span style="width:130px; font-weight:500; font-size:0.8rem;">TP.HCM (Tân Bình)</span>
-                                <div class="av2-location-track"><div class="av2-location-fill" style="width:88%;"></div></div>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600; font-size:0.8rem;">452.8 tr ₫</span>
-                                <span class="av2-badge av2-badge-success" style="padding:1px 4px; font-size:0.68rem; margin-left:6px;">+14.2%</span>
-                            </div>
-                            <div class="av2-location-row" style="padding:6px 0;">
-                                <span style="width:130px; font-weight:500; font-size:0.8rem;">Hà Nội (Long Biên)</span>
-                                <div class="av2-location-track"><div class="av2-location-fill" style="width:76%;"></div></div>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600; font-size:0.8rem;">389.5 tr ₫</span>
-                                <span class="av2-badge av2-badge-success" style="padding:1px 4px; font-size:0.68rem; margin-left:6px;">+9.8%</span>
-                            </div>
-                            <div class="av2-location-row" style="padding:6px 0;">
-                                <span style="width:130px; font-weight:500; font-size:0.8rem;">Đà Nẵng (Hòa Cầm)</span>
-                                <div class="av2-location-track"><div class="av2-location-fill" style="width:52%;"></div></div>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600; font-size:0.8rem;">142.6 tr ₫</span>
-                                <span class="av2-badge av2-badge-success" style="padding:1px 4px; font-size:0.68rem; margin-left:6px;">+5.1%</span>
-                            </div>
-                            <div class="av2-location-row" style="padding:6px 0;">
-                                <span style="width:130px; font-weight:500; font-size:0.8rem;">Hải Phòng (Đình Vũ)</span>
-                                <div class="av2-location-track"><div class="av2-location-fill" style="width:40%;"></div></div>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600; font-size:0.8rem;">98.4 tr ₫</span>
-                                <span class="av2-badge av2-badge-success" style="padding:1px 4px; font-size:0.68rem; margin-left:6px;">+3.4%</span>
-                            </div>
-                            <div class="av2-location-row" style="padding:6px 0;">
-                                <span style="width:130px; font-weight:500; font-size:0.8rem;">Cần Thơ (Trà Nóc)</span>
-                                <div class="av2-location-track"><div class="av2-location-fill" style="width:32%;"></div></div>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600; font-size:0.8rem;">76.2 tr ₫</span>
-                                <span class="av2-badge av2-badge-danger" style="padding:1px 4px; font-size:0.68rem; margin-left:6px;">-1.2%</span>
-                            </div>
-                            <div class="av2-location-row" style="padding:6px 0; border-bottom:none;">
-                                <span style="width:130px; font-weight:500; font-size:0.8rem;">Bình Dương (VSIP)</span>
-                                <div class="av2-location-track"><div class="av2-location-fill" style="width:28%;"></div></div>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600; font-size:0.8rem;">65.1 tr ₫</span>
-                                <span class="av2-badge av2-badge-success" style="padding:1px 4px; font-size:0.68rem; margin-left:6px;">+11.0%</span>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- 2. Delivery Channels -->
-                <article class="av2-card av2-col-4">
-                    <div class="av2-card-body" style="padding:18px 20px; height:100%; display:flex; flex-direction:column;">
-                        <div style="margin-bottom:10px;">
-                            <h3 style="margin:0; font-size:0.95rem; font-weight:600; color:var(--av2-ink-950);">Kênh xuất hàng</h3>
-                            <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">Tỷ trọng phương thức bàn giao</p>
-                        </div>
-
-                        <!-- Donut Graphic -->
-                        <div class="av2-donut-container" style="width:130px; height:130px;">
-                            <svg width="130" height="130" viewBox="0 0 140 140">
-                                <circle cx="70" cy="70" r="54" fill="none" stroke="#f1f2f4" stroke-width="16"></circle>
-                                <circle cx="70" cy="70" r="54" fill="none" stroke="#0f1012" stroke-width="16" stroke-dasharray="144 340" stroke-dashoffset="0"></circle>
-                                <circle cx="70" cy="70" r="54" fill="none" stroke="#16a34a" stroke-width="16" stroke-dasharray="95 340" stroke-dashoffset="-144"></circle>
-                                <circle cx="70" cy="70" r="54" fill="none" stroke="#d97706" stroke-width="16" stroke-dasharray="63 340" stroke-dashoffset="-239"></circle>
-                                <circle cx="70" cy="70" r="54" fill="none" stroke="#9333ea" stroke-width="16" stroke-dasharray="38 340" stroke-dashoffset="-302"></circle>
-                            </svg>
-                            <div class="av2-donut-center">
-                                <div class="av2-donut-value" style="font-size:1.15rem;">437</div>
-                                <div class="av2-donut-sub" style="font-size:0.62rem;">Kiện / Tháng</div>
-                            </div>
-                        </div>
-
-                        <!-- Legend list -->
-                        <div style="display:flex; flex-direction:column; gap:5px; margin-top:12px; font-size:0.76rem;">
-                            <div style="display:flex; justify-content:space-between;">
-                                <span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:7px; height:7px; border-radius:2px; background:#0f1012;"></span>Tiêu chuẩn</span>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600;">186 · 42.5%</span>
-                            </div>
-                            <div style="display:flex; justify-content:space-between;">
-                                <span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:7px; height:7px; border-radius:2px; background:#16a34a;"></span>Hỏa tốc 2h</span>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600;">122 · 28.0%</span>
-                            </div>
-                            <div style="display:flex; justify-content:space-between;">
-                                <span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:7px; height:7px; border-radius:2px; background:#d97706;"></span>Nhận tại Store</span>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600;">81 · 18.5%</span>
-                            </div>
-                            <div style="display:flex; justify-content:space-between;">
-                                <span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:7px; height:7px; border-radius:2px; background:#9333ea;"></span>Đại lý</span>
-                                <span style="font-family:var(--av2-font-mono); font-weight:600;">48 · 11.0%</span>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- 3. Operational Exceptions Queue -->
-                <article class="av2-card av2-col-4">
-                    <div class="av2-card-body" style="padding:18px 20px; height:100%; display:flex; flex-direction:column;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                            <div>
-                                <h3 style="margin:0; font-size:0.95rem; font-weight:600; color:var(--av2-ink-950);">Cảnh báo sự cố</h3>
-                                <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">Cần can thiệp trong ca</p>
-                            </div>
-                            <span class="av2-badge av2-badge-danger" style="font-size:0.7rem; padding:1px 6px;">4 cảnh báo</span>
-                        </div>
-
-                        <!-- 4 Actionable Exceptions -->
-                        <div class="av2-exception-list" style="flex:1;">
-                            <div class="av2-exception-item" style="padding:8px 10px;">
-                                <div style="display:flex; align-items:flex-start; gap:8px;">
-                                    <span class="av2-exception-dot is-critical" style="margin-top:5px;"></span>
-                                    <div>
-                                        <div class="av2-exception-title" style="font-size:0.78rem;">Đơn #84230 quá 24h chưa xuất</div>
-                                        <div class="av2-exception-meta" style="font-size:0.7rem;">Kho Long Biên · Chờ size 43</div>
-                                    </div>
-                                </div>
-                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/list?status=PROCESSING">Xử lý</a>
-                            </div>
-
-                            <div class="av2-exception-item" style="padding:8px 10px;">
-                                <div style="display:flex; align-items:flex-start; gap:8px;">
-                                    <span class="av2-exception-dot is-warn" style="margin-top:5px;"></span>
-                                    <div>
-                                        <div class="av2-exception-title" style="font-size:0.78rem;">Giao thất bại lần 2 (#84222)</div>
-                                        <div class="av2-exception-meta" style="font-size:0.7rem;">Khách hẹn sau 18:00</div>
-                                    </div>
-                                </div>
-                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/list?status=PROCESSING">Gọi KH</a>
-                            </div>
-
-                            <div class="av2-exception-item" style="padding:8px 10px;">
-                                <div style="display:flex; align-items:flex-start; gap:8px;">
-                                    <span class="av2-exception-dot is-info" style="margin-top:5px;"></span>
-                                    <div>
-                                        <div class="av2-exception-title" style="font-size:0.78rem;">Đổi size Air Jordan 1 (#84218)</div>
-                                        <div class="av2-exception-meta" style="font-size:0.7rem;">Đổi size 42 sang 42.5</div>
-                                    </div>
-                                </div>
-                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/list?status=PROCESSING">Duyệt</a>
-                            </div>
-
-                            <div class="av2-exception-item" style="padding:8px 10px;">
-                                <div style="display:flex; align-items:flex-start; gap:8px;">
-                                    <span class="av2-exception-dot is-normal" style="margin-top:5px;"></span>
-                                    <div>
-                                        <div class="av2-exception-title" style="font-size:0.78rem;">Tồn tối thiểu: Pegasus 40</div>
-                                        <div class="av2-exception-meta" style="font-size:0.7rem;">Size 41 còn 2 đôi</div>
-                                    </div>
-                                </div>
-                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/product/list">Bù kho</a>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            </section>
-
-            <!-- Row 3: Recent Orders Table (6 col) & Best Selling Products (6 col) -->
+            <!-- Row 2: Recent Orders Table (6 col) & Best Selling Products (6 col) -->
             <section class="av2-bento-grid">
                 <!-- Recent Orders -->
                 <article class="av2-card av2-col-6">
                     <div class="av2-card-body" style="padding:18px 20px; display:flex; flex-direction:column;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                             <div>
-                                <h3 style="margin:0; font-size:0.95rem; font-weight:600; color:var(--av2-ink-950);">Đơn hàng mới</h3>
-                                <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">16 đơn gần nhất</p>
+                                <h3 style="margin:0; font-size:0.95rem; font-weight:600; color:var(--av2-ink-950);">Đơn hàng mới nhận</h3>
+                                <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">Đơn hàng phát sinh gần nhất trong hệ thống</p>
                             </div>
                             <a href="${env}/admin/order/list" class="av2-btn av2-btn-outline av2-btn-sm">Xem tất cả</a>
                         </div>
@@ -412,14 +252,6 @@
                                 </tbody>
                             </table>
                         </div>
-
-                        <div class="av2-table-footer" style="padding:8px 0 0; margin-top:8px;">
-                            <span style="font-size:0.75rem; color:var(--av2-ink-500);">Hiển thị 8 đơn mới nhất</span>
-                            <div class="av2-pagination-nav">
-                                <a href="${env}/admin/order/list" class="av2-page-btn is-active" style="text-decoration:none; padding:2px 8px; font-size:0.75rem;">1</a>
-                                <a href="${env}/admin/order/list" class="av2-page-btn" style="text-decoration:none; padding:2px 8px; font-size:0.75rem;">2</a>
-                            </div>
-                        </div>
                     </div>
                 </article>
 
@@ -429,7 +261,7 @@
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                             <div>
                                 <h3 style="margin:0; font-size:0.95rem; font-weight:600; color:var(--av2-ink-950);">Sản phẩm bán chạy</h3>
-                                <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">Theo sản lượng xuất kho</p>
+                                <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">Theo sản lượng xuất kho thực tế</p>
                             </div>
                             <a href="${env}/admin/product/list" class="av2-btn av2-btn-outline av2-btn-sm">Xem tất cả</a>
                         </div>
@@ -447,13 +279,6 @@
                                 <!-- Populated by dashboard.js -->
                                 </tbody>
                             </table>
-                        </div>
-
-                        <div class="av2-table-footer" style="padding:8px 0 0; margin-top:8px;">
-                            <span style="font-size:0.75rem; color:var(--av2-ink-500);">Top 8 sản phẩm hàng đầu</span>
-                            <div class="av2-pagination-nav">
-                                <span class="av2-page-btn is-active" style="font-size:0.75rem;">1</span>
-                            </div>
                         </div>
                     </div>
                 </article>
