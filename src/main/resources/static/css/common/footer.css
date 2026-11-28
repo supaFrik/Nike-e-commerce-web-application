@@ -1,185 +1,279 @@
-/* ==================================================
-   FOOTER STYLES
-   ================================================== */
+/* =============================================================================
+   NIKE OFFICIAL REFERENCE FOOTER STYLES
+   Minimalist, editorial white background with 3-column navigation & legal bar
+   ============================================================================= */
 
-.footer {
-  background-color: var(--nike-color-canvas);
-  color: var(--nike-color-ink);
-  padding: var(--nike-space-section) 0 20px;
-  border-top: 1px solid var(--nike-color-hairline-soft);
+.nike-footer {
+  background-color: #ffffff;
+  color: #111111;
+  padding: 56px 0 32px 0;
+  border-top: 1px solid #f5f5f5;
+  font-family: var(--font-primary, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  -webkit-font-smoothing: antialiased;
 }
 
-.footer-content {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 48px;
-  margin-bottom: 32px;
-}
-
-.footer-section h4 {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--nike-color-ink);
-  margin-bottom: 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.footer-section ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.footer-section li {
-  margin-bottom: 10px;
-}
-
-.footer-section a {
-  color: var(--nike-color-mute);
-  font-size: 14px;
-  font-weight: 400;
-  text-decoration: none;
-  line-height: 1.5;
-}
-
-.footer-section a:hover,
-.footer-section a:focus-visible {
-  color: var(--nike-color-ink);
-}
-
-.social-links {
-  display: flex;
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.social-link {
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--nike-color-ink);
-  background: var(--nike-color-soft-cloud);
-  text-decoration: none;
-}
-
-.social-link:hover,
-.social-link:focus-visible {
-  background: var(--nike-color-canvas);
-  box-shadow: inset 0 0 0 1px var(--nike-color-ink);
-}
-
-.social-link i {
-  font-size: 15px;
-}
-
-.footer-bottom {
-  border-top: 1px solid var(--nike-color-hairline-soft);
-  padding-top: 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.footer-bottom-left {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.footer-bottom-left p {
-  font-size: 12px;
-  margin: 0;
-}
-
-.footer-links {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.footer-links a {
-  font-size: 12px;
-  text-decoration: none;
-}
-
-.footer-section.contact-section {
-  max-width: 320px;
-}
-
-.contact-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.contact-form .form-group {
-  margin-bottom: 0;
-}
-
-.contact-form input,
-.contact-form textarea {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--nike-color-hairline);
-  border-radius: 24px;
-  background-color: var(--nike-color-canvas);
-  color: var(--nike-color-ink);
-  font-size: 14px;
-  line-height: 1.5;
+.nike-footer__container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 48px;
   box-sizing: border-box;
 }
 
-.contact-form textarea {
-  resize: vertical;
-  min-height: 104px;
-  border-radius: 24px;
+/* Main Top Section */
+.nike-footer__main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 64px;
+  gap: 48px;
 }
 
-.contact-form input::placeholder,
-.contact-form textarea::placeholder {
-  color: var(--nike-color-mute);
+.nike-footer__columns {
+  display: flex;
+  gap: 120px;
+  flex-wrap: wrap;
 }
 
-.contact-submit-btn {
-  align-self: flex-start;
-  padding: 12px 22px;
+.nike-footer__col {
+  min-width: 160px;
+}
+
+.nike-footer__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111111;
+  margin: 0 0 24px 0;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.nike-footer__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nike-footer__link {
+  font-size: 13px;
+  font-weight: 400;
+  color: #707072;
+  text-decoration: none;
+  line-height: 1.5;
+  transition: color 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-block;
+}
+
+.nike-footer__link:hover,
+.nike-footer__link:focus-visible {
+  color: #111111;
+}
+
+/* Location Selector (Top Right) */
+.nike-footer__location {
+  flex-shrink: 0;
+}
+
+.nike-footer__location-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #111111;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.nike-footer__location-link:hover {
+  color: #707072;
+}
+
+.nike-footer__globe {
+  color: #111111;
+  display: block;
+}
+
+/* Bottom Legal Section */
+.nike-footer__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 16px;
+}
+
+.nike-footer__copyright {
+  font-size: 12px;
+  color: #707072;
+  margin: 0;
+  font-weight: 400;
+}
+
+.nike-footer__legal-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.nike-footer__legal-link {
+  font-size: 12px;
+  color: #707072;
+  text-decoration: none;
+  font-weight: 400;
+  transition: color 0.15s ease;
+}
+
+.nike-footer__legal-link:hover,
+.nike-footer__legal-link:focus-visible {
+  color: #111111;
+}
+
+/* Guides Dropdown */
+.nike-footer__guides-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.nike-footer__guides-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12px;
+  color: #707072;
+  font-weight: 400;
+  font-family: inherit;
   cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.nike-footer__guides-btn:hover,
+.nike-footer__guides-btn:focus-visible,
+.nike-footer__guides-dropdown:focus-within .nike-footer__guides-btn {
+  color: #111111;
+}
+
+.nike-footer__dropdown-icon {
+  transition: transform 0.2s ease;
+}
+
+.nike-footer__guides-dropdown:hover .nike-footer__dropdown-icon,
+.nike-footer__guides-dropdown.is-open .nike-footer__dropdown-icon {
+  transform: rotate(180deg);
+}
+
+.nike-footer__guides-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  min-width: 240px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  padding: 10px 0;
+  margin: 0;
+  list-style: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  z-index: 100;
+}
+
+.nike-footer__guides-dropdown:hover .nike-footer__guides-menu,
+.nike-footer__guides-dropdown.is-open .nike-footer__guides-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.nike-footer__guide-item {
+  display: block;
+  padding: 8px 16px;
+  font-size: 12px;
+  color: #707072;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nike-footer__guide-item:hover {
+  background-color: #f7f7f7;
+  color: #111111;
+}
+
+/* =============================================================================
+   RESPONSIVE STYLES
+   ============================================================================= */
+
+@media (max-width: 1024px) {
+  .nike-footer__container {
+    padding: 0 32px;
+  }
+
+  .nike-footer__columns {
+    gap: 64px;
+  }
 }
 
 @media (max-width: 768px) {
-  .footer-content {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 24px;
+  .nike-footer {
+    padding: 40px 0 24px 0;
   }
 
-  .footer-section.contact-section {
-    grid-column: 1 / -1;
-    max-width: 100%;
+  .nike-footer__container {
+    padding: 0 24px;
   }
 
-  .footer-bottom {
+  .nike-footer__main {
     flex-direction: column;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+
+  .nike-footer__location {
+    order: -1;
+  }
+
+  .nike-footer__columns {
+    gap: 36px 48px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .nike-footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .nike-footer__legal-links {
+    gap: 16px;
   }
 }
 
 @media (max-width: 480px) {
-  .footer {
-    padding: 36px 0 16px;
-  }
-
-  .footer-content {
+  .nike-footer__columns {
     grid-template-columns: 1fr;
     gap: 28px;
-    margin-bottom: 28px;
   }
 
-  .footer-links {
+  .nike-footer__legal-links {
+    flex-direction: column;
+    align-items: flex-start;
     gap: 12px;
+  }
+
+  .nike-footer__guides-menu {
+    left: auto;
+    right: 0;
   }
 }

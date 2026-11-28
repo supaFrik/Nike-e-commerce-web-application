@@ -14,6 +14,12 @@
     top: var(--header-visible-offset, 98px);
     z-index: 1090;
     background: var(--nike-color-canvas);
+    transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: top;
+}
+
+body.header-is-hidden .product-header {
+    top: 0px !important;
 }
 
 .product-title {

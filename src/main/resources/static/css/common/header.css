@@ -20,12 +20,19 @@
   width: 100%;
   z-index: 1100;
   background-color: var(--nike-color-canvas);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  will-change: transform;
 }
 
 @media (max-width: 768px) {
   .header {
     top: 0;
   }
+}
+
+.header.header--hidden {
+  transform: translateY(-100%);
+  box-shadow: none !important;
 }
 
 .header.is-stuck {

@@ -13,6 +13,13 @@
     max-height: calc(100vh - var(--header-visible-offset, 98px) - var(--product-header-height, 0px) - var(--sticky-stack-gap, 16px));
     overflow-y: auto;
     overflow-x: hidden;
+    transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1), max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: top;
+}
+
+body.header-is-hidden .sidebar {
+    top: calc(var(--product-header-height, 60px) + 8px) !important;
+    max-height: calc(100vh - var(--product-header-height, 60px) - var(--sticky-stack-gap, 16px)) !important;
 }
 
 .categories__content {

@@ -1,99 +1,91 @@
 <%@ include file="/WEB-INF/views/common/variables.jsp" %>
-<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 
-<!-- Footer -->
-<footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h4>Tìm cửa hàng</h4>
-                    <ul>
-                        <li><a href="#">Bộ định vị cửa hàng</a></li>
-                        <li><a href="#">Ứng dụng Nike</a></li>
-                        <li><a href="#">Nike Run Club</a></li>
-                        <li><a href="#">Nike Training Club</a></li>
+<!-- Nike Official Reference Footer -->
+<footer class="nike-footer" role="contentinfo" aria-label="Nike Footer">
+    <div class="nike-footer__container">
+        <!-- Top Section: 3 Columns & Location -->
+        <div class="nike-footer__main">
+            <div class="nike-footer__columns">
+                <!-- Column 1: Resources -->
+                <div class="nike-footer__col">
+                    <h4 class="nike-footer__title">Tài nguyên</h4>
+                    <ul class="nike-footer__list">
+                        <li><a href="${env}/" class="nike-footer__link">Tìm cửa hàng</a></li>
+                        <li><a href="${env}/login" class="nike-footer__link">Trở thành hội viên</a></li>
+                        <li><a href="${env}/products/list" class="nike-footer__link">Công cụ tìm giày chạy bộ</a></li>
+                        <li><a href="${env}/products/list" class="nike-footer__link">Nike Coaching</a></li>
+                        <li><a href="${env}/products/list" class="nike-footer__link">Tạp chí Nike</a></li>
+                        <li><a href="${env}/contact" class="nike-footer__link">Gửi phản hồi cho chúng tôi</a></li>
                     </ul>
                 </div>
-                
-                <div class="footer-section">
-                    <h4>Hỗ trợ</h4>
-                    <ul>
-                        <li><a href="#">Trạng thái đơn hàng</a></li>
-                        <li><a href="#">Giao hàng</a></li>
-                        <li><a href="#">Đổi trả</a></li>
-                        <li><a href="#">Hướng dẫn kích thước</a></li>
+
+                <!-- Column 2: Help -->
+                <div class="nike-footer__col">
+                    <h4 class="nike-footer__title">Trợ giúp</h4>
+                    <ul class="nike-footer__list">
+                        <li><a href="${env}/contact" class="nike-footer__link">Nhận trợ giúp</a></li>
+                        <li><a href="${env}/orders" class="nike-footer__link">Tình trạng đơn hàng</a></li>
+                        <li><a href="${env}/checkout" class="nike-footer__link">Giao hàng</a></li>
+                        <li><a href="${env}/orders" class="nike-footer__link">Đổi trả hàng</a></li>
+                        <li><a href="${env}/checkout" class="nike-footer__link">Phương thức thanh toán</a></li>
+                        <li><a href="${env}/contact" class="nike-footer__link">Liên hệ chúng tôi</a></li>
                     </ul>
                 </div>
-                
-                <div class="footer-section">
-                    <h4>Về Nike</h4>
-                    <ul>
-                        <li><a href="#">Tin tức</a></li>
-                        <li><a href="#">Tuyển dụng</a></li>
-                        <li><a href="#">Nhà đầu tư</a></li>
-                        <li><a href="#">Bền vững</a></li>
+
+                <!-- Column 3: Company -->
+                <div class="nike-footer__col">
+                    <h4 class="nike-footer__title">Công ty</h4>
+                    <ul class="nike-footer__list">
+                        <li><a href="${env}/" class="nike-footer__link">Về Nike</a></li>
+                        <li><a href="${env}/" class="nike-footer__link">Tin tức</a></li>
+                        <li><a href="${env}/" class="nike-footer__link">Tuyển dụng</a></li>
+                        <li><a href="${env}/" class="nike-footer__link">Nhà đầu tư</a></li>
+                        <li><a href="${env}/" class="nike-footer__link">Tính bền vững</a></li>
+                        <li><a href="${env}/" class="nike-footer__link">Tác động xã hội</a></li>
+                        <li><a href="${env}/contact" class="nike-footer__link">Báo cáo quan ngại</a></li>
                     </ul>
-                </div>
-                
-                <!-- Contact Form -->
-                
-                <div class="footer-section contact-section" id="footer-contact">
-                    <h4>Liên hệ chúng tôi</h4>
-                    <form:form modelAttribute="contactForm" action="${env}/contact" method="POST" class="contact-form" id="contactForm">
-                        <c:if test="${not empty _csrf}">
-                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-                        </c:if>
-                        <div class="form-group">
-                            <form:input path="name" type="text" id="name" name="name" placeholder="Tên của bạn (không bắt buộc)" />
-                            <form:errors path="name" cssClass="error-message" />
-                        </div>
-                        <div class="form-group">
-                            <form:input path="email" type="email" id="email" name="email" placeholder="Email (không bắt buộc, để phản hồi)" />
-                            <form:errors path="email" cssClass="error-message" />
-                        </div>
-                        <div class="form-group">
-                            <form:textarea path="message" id="message" name="message" placeholder="Tin nhắn của bạn" rows="3" required="required"></form:textarea>
-                            <form:errors path="message" cssClass="error-message" />
-                        </div>
-                        <button type="submit" class="contact-submit-btn">Gửi tin nhắn</button>
-                        <!-- Capture BindingResult (if flashed) safely using bracket notation -->
-                        <c:set var="contactErrors" value="${requestScope['org.springframework.validation.BindingResult.contactForm']}" />
-                        <c:if test="${not empty contactErrors and contactErrors.errorCount > 0}">
-                            <p class="error-message" style="color:#c00;font-weight:600;">Vui lòng sửa các lỗi bên trên.</p>
-                        </c:if>
-                        <c:if test="${not empty successMessage}">
-                            <p style="display:none;" class="success-message">${successMessage}</p>
-                        </c:if>
-                    </form:form>
-                    <!-- Toast container -->
-                    <div id="contactToast" class="contact-toast" style="display:none;position:fixed;bottom:1.5rem;right:1.5rem;background:#111;color:#fff;padding:1rem 1.25rem;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:.95rem;z-index:1000;opacity:0;transform:translateY(20px);transition:opacity .3s ease,transform .3s ease;">
-                        <span id="contactToastMsg"></span>
-                        <button type="button" id="contactToastClose" style="background:none;border:none;color:#fff;margin-left:1rem;font-size:1rem;cursor:pointer;">×</button>
-                    </div>
-                </div>
-                
-                <!-- Social  -->
-                
-                <div class="footer-section">
-                    <div class="social-links">
-                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
-                        <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
-                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
-                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
-                    </div>
                 </div>
             </div>
-            
-            <div class="footer-bottom">
-                <div class="footer-bottom-left">
-                    <p>&copy; 2024 Nike, Inc. Tất cả quyền được bảo lưu.</p>
-                    <div class="footer-links">
-                        <a href="#">Chính sách bảo mật</a>
-                        <a href="#">Điều khoản sử dụng</a>
-                        <a href="#">Đạo luật chuỗi cung ứng CA</a>
-                    </div>
-                </div>
+
+            <!-- Top Right: Location -->
+            <div class="nike-footer__location">
+                <a href="#" class="nike-footer__location-link" aria-label="Vị trí: Vietnam">
+                    <svg class="nike-footer__globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <span>Vietnam</span>
+                </a>
             </div>
         </div>
-    </footer>
+
+        <!-- Bottom Section: Copyright & Legal Bar -->
+        <div class="nike-footer__bottom">
+            <div class="nike-footer__copyright-group">
+                <p class="nike-footer__copyright">&copy; 2026 Nike, Inc. Tất cả quyền được bảo lưu.</p>
+            </div>
+
+            <div class="nike-footer__legal-links">
+                <div class="nike-footer__guides-dropdown">
+                    <button type="button" class="nike-footer__guides-btn" id="footerGuidesBtn" aria-expanded="false" aria-controls="footerGuidesMenu">
+                        <span>Hướng dẫn</span>
+                        <svg class="nike-footer__dropdown-icon" width="10" height="6" viewBox="0 0 10 6" fill="currentColor" aria-hidden="true">
+                            <path d="M5 6L0 0.5L1.2 0L5 3.8L8.8 0L10 0.5L5 6Z"/>
+                        </svg>
+                    </button>
+                    <ul class="nike-footer__guides-menu" id="footerGuidesMenu" role="menu">
+                        <li role="none"><a href="${env}/products/list" role="menuitem" class="nike-footer__guide-item">Hướng dẫn chọn kích thước giày</a></li>
+                        <li role="none"><a href="${env}/products/list" role="menuitem" class="nike-footer__guide-item">Hướng dẫn bảo quản sản phẩm</a></li>
+                        <li role="none"><a href="${env}/orders" role="menuitem" class="nike-footer__guide-item">Chính sách bảo hành &amp; đổi trả</a></li>
+                    </ul>
+                </div>
+                <a href="#" class="nike-footer__legal-link">Điều khoản bán hàng</a>
+                <a href="#" class="nike-footer__legal-link">Điều khoản sử dụng</a>
+                <a href="#" class="nike-footer__legal-link">Chính sách quyền riêng tư của Nike</a>
+                <a href="#" class="nike-footer__legal-link">Cài đặt quyền riêng tư</a>
+            </div>
+        </div>
+    </div>
+</footer>

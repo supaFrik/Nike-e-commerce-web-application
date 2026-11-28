@@ -1,8 +1,21 @@
 (function () {
+  let lastScrollY = window.scrollY || window.pageYOffset || 0;
+  let isHeaderHidden = false;
+  let scrollTicking = false;
+  const SCROLL_DELTA_THRESHOLD = 6;
+  const TOP_THRESHOLD = 98;
+
   function syncHeaderOffset() {
     const header = document.getElementById("header");
-    const headerTop = header ? header.querySelector(".header-top") : null;
-    const navbar = header ? header.querySelector(".navbar") : null;
+    if (!header) return;
+
+    if (header.classList.contains("header--hidden")) {
+      document.documentElement.style.setProperty("--header-visible-offset", "0px");
+      return;
+    }
+
+    const headerTop = header.querySelector(".header-top");
+    const navbar = header.querySelector(".navbar");
     const isMobileTopHidden = window.innerWidth <= 768;
     const isScrolledPastTop = !isMobileTopHidden && window.scrollY >= 38;
     const headerTopHeight = headerTop && !isMobileTopHidden && !isScrolledPastTop ? headerTop.offsetHeight : 0;
@@ -21,6 +34,55 @@
     }
 
     header.classList.toggle("is-stuck", window.scrollY > 0);
+  }
+
+  function updateHeaderScroll() {
+    const header = document.getElementById("header");
+    if (!header) {
+      scrollTicking = false;
+      return;
+    }
+
+    const currentScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+    const scrollDelta = currentScrollY - lastScrollY;
+
+    // 1. Near the top of the page: always show header
+    if (currentScrollY <= TOP_THRESHOLD) {
+      if (isHeaderHidden) {
+        isHeaderHidden = false;
+        header.classList.remove("header--hidden");
+        document.body.classList.remove("header-is-hidden");
+        syncHeaderOffset();
+      }
+      lastScrollY = currentScrollY;
+      scrollTicking = false;
+      return;
+    }
+
+    // 2. Check if mega dropdown is open - don't hide if user is interacting with menu
+    const megaDropdown = document.getElementById("megaDropdown");
+    const isMegaActive = megaDropdown && megaDropdown.classList.contains("active");
+
+    if (scrollDelta > SCROLL_DELTA_THRESHOLD && !isMegaActive) {
+      // Scrolling DOWN -> Slide UP (hide)
+      if (!isHeaderHidden) {
+        isHeaderHidden = true;
+        header.classList.add("header--hidden");
+        document.body.classList.add("header-is-hidden");
+        document.documentElement.style.setProperty("--header-visible-offset", "0px");
+      }
+    } else if (scrollDelta < -SCROLL_DELTA_THRESHOLD) {
+      // Scrolling UP -> Slide DOWN (reveal)
+      if (isHeaderHidden) {
+        isHeaderHidden = false;
+        header.classList.remove("header--hidden");
+        document.body.classList.remove("header-is-hidden");
+        syncHeaderOffset();
+      }
+    }
+
+    lastScrollY = currentScrollY;
+    scrollTicking = false;
   }
 
   function bindGlobalSearchFallback() {
@@ -146,6 +208,25 @@
     }
   }
 
+  function bindFooterGuides() {
+    const btn = document.getElementById("footerGuidesBtn");
+    const dropdown = btn ? btn.closest(".nike-footer__guides-dropdown") : null;
+    if (!btn || !dropdown) return;
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const isOpen = dropdown.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!dropdown.contains(e.target)) {
+        dropdown.classList.remove("is-open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
   function bindPageShowReload() {
     window.addEventListener("pageshow", function (event) {
       const navigation = performance.getEntriesByType && performance.getEntriesByType("navigation");
@@ -162,11 +243,16 @@
     bindGlobalSearchFallback();
     bindMegaDropdown();
     bindPageShowReload();
+    bindFooterGuides();
+
     window.addEventListener("load", syncHeaderOffset);
     window.addEventListener("resize", syncHeaderOffset, { passive: true });
     window.addEventListener("scroll", function () {
       syncStickyState();
-      syncHeaderOffset();
+      if (!scrollTicking) {
+        window.requestAnimationFrame(updateHeaderScroll);
+        scrollTicking = true;
+      }
     }, { passive: true });
 
     if (typeof ResizeObserver === "function") {
