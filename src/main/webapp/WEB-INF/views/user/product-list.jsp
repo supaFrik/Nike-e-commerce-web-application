@@ -81,12 +81,12 @@
                 <div class="header-controls" role="group" aria-label="Page controls">
                     <div class="mobile-filter-chip-track" aria-label="Mobile sort and filter chips">
                     <button class="mobile-filter-btn" type="button" data-mobile-filters-toggle="open" style="display: none;"
-                            aria-label="Hiá»ƒn thá»‹ bá»™ lá»c" aria-describedby="mobile-filter-desc">
+                            aria-label="Hiển thị bộ lọc" aria-describedby="mobile-filter-desc">
                         <i class="fas fa-filter" aria-hidden="true"></i>
-                        Bá»™ lá»c
+                        Bộ lọc
                     </button>
-                    <span id="mobile-filter-desc" class="sr-only">Má»Ÿ thanh bá»™ lá»c Ä‘á»ƒ thu háº¹p danh sÃ¡ch sáº£n pháº©m</span>
-                    <button class="hide-filters-btn" type="button" aria-label="Chuyá»ƒn Ä‘á»•i hiá»ƒn thá»‹ bá»™ lá»c"
+                    <span id="mobile-filter-desc" class="sr-only">Mở thanh bộ lọc để thu hẹp danh sách sản phẩm</span>
+                    <button class="hide-filters-btn" type="button" aria-label="Chuyển đổi hiển thị bộ lọc"
                             aria-describedby="hide-filters-desc">
                         <span class="hide-filters-label">Ẩn bộ lọc</span>
                         <svg aria-hidden="true" class="icon-filter-ds" focusable="false" viewBox="0 0 24 24" role="img" width="24px" height="24px" fill="none">
@@ -96,7 +96,7 @@
     <path stroke="currentColor" stroke-width="1.5" d="M16.5 13.5v0a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5z" clip-rule="evenodd"></path>
   </svg>
                     </button>
-                    <span id="hide-filters-desc" class="sr-only">áº¨n hoáº·c hiá»‡n báº£ng bá»™ lá»c sáº£n pháº©m</span>
+                    <span id="hide-filters-desc" class="sr-only">Ẩn hoặc hiện bảng bộ lọc sản phẩm</span>
                     <div class="sort-by-btn" id="sortByBtn">
                         <button id="sort-toggle" class="sort-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sort-options">
                             Sắp xếp theo
@@ -478,8 +478,8 @@
                         <button class="mobile-filter-btn" type="button" data-mobile-filters-toggle="open" style="display: none;"
                                 aria-label="Hiển thị bộ lọc" aria-describedby="mobile-filter-desc">
                             <i class="fas fa-filter" aria-hidden="true"></i>
-                            Bộ lọc
-                        </button>
+                        Bộ lọc
+                    </button>
                         <span id="mobile-filter-desc" class="sr-only">Mở thanh bộ lọc để thu hẹp danh sách sản phẩm</span>
                         <button class="hide-filters-btn" type="button" aria-label="Chuyển đổi hiển thị bộ lọc"
                                 aria-describedby="hide-filters-desc">

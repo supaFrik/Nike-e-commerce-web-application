@@ -44,8 +44,9 @@
     .nav-center {
         display: none;
     }
-    .nav-right {
-        display: none;
+    .nav-right,
+    .navbar .nav-right {
+        display: none !important;
     }
     .nav-menu {
         display: none;

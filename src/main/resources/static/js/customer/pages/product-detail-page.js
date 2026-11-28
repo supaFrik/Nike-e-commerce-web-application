@@ -173,13 +173,13 @@
     }
 
     if (!variants || variants.length === 0) {
-      sizeOptions.innerHTML = '<div class="no-sizes-message" role="status">No sizes available.</div>';
+      sizeOptions.innerHTML = '<div class="no-sizes-message" role="status">Không có kích cỡ khả dụng.</div>';
       return;
     }
 
     sizeOptions.innerHTML = variants.map((variant) => {
       const disabled = variant.stock <= 0 || !variant.active;
-      const stockLabel = disabled ? "Sold out" : (variant.stock <= 3 ? "Low stock" : "In stock");
+      const stockLabel = disabled ? "Hết hàng" : (variant.stock <= 3 ? "Còn ít" : "Còn hàng");
       return `<button type="button" class="size-btn size-option ${disabled ? "disabled out-of-stock" : ""}" data-variant-id="${variant.id}" data-size="${escapeHtml(variant.size)}" data-stock="${variant.stock}" role="radio" aria-checked="false"${disabled ? ' disabled="disabled"' : ""}><span class="size-label">${escapeHtml(variant.size)}</span><span class="size-stock">${stockLabel}</span></button>`;
     }).join("");
 
@@ -194,7 +194,7 @@
     const color = window.productDetailState.colors[window.productDetailState.selectedColorIndex];
     const colorSoldOut = Boolean(color && color.soldOut);
     button.disabled = colorSoldOut || !window.productDetailState.selectedVariantId;
-    button.textContent = colorSoldOut ? "Sold Out" : "Add to Bag";
+    button.textContent = colorSoldOut ? "Hết hàng" : "Thêm vào giỏ hàng";
   }
 
   function renderColor(index) {

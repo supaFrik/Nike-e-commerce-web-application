@@ -202,7 +202,7 @@
                             <div class="free-shipping-bar">
                                 <div class="free-shipping-fill" id="freeShippingFill" style="width: 100%;"></div>
                             </div>
-                            <span class="free-shipping-goal" id="freeShippingGoal">1.000.000₫</span>
+                            <span class="free-shipping-goal" id="freeShippingGoal">5.000.000₫</span>
                         </div>
                     </div>
 

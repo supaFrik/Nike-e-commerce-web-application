@@ -667,8 +667,9 @@ body.menu-open {
     display: none;
   }
   
-  .nav-right {
-    display: none;
+  .nav-right,
+  .navbar .nav-right {
+    display: none !important;
   }
   
   .mobile-actions {
@@ -767,19 +768,22 @@ body.menu-open {
     height: auto;
   }
 
-  .nav-right {
-    display: none;
+  .nav-right,
+  .navbar .nav-right {
+    display: none !important;
   }
   
-  .nav-right .search-container {
-    display: none;
+  .nav-right .search-container,
+  .navbar .search-container {
+    display: none !important;
   }
   
   .mobile-actions {
     display: flex;
-    order: 3;
+    order: 2;
     gap: 2px;
     align-items: center;
+    margin-left: auto;
   }
   
   .mobile-actions .nav-icon {

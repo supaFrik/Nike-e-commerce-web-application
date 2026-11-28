@@ -69,7 +69,7 @@ function addToCart() {
   const originalText = addToCartBtn ? addToCartBtn.textContent : '';
   if (addToCartBtn) {
     addToCartBtn.disabled = true;
-    addToCartBtn.textContent = 'Adding...';
+    addToCartBtn.textContent = 'Đang thêm...';
   }
 
   fetch('/api/cart/items', {
@@ -79,6 +79,10 @@ function addToCart() {
     credentials: 'same-origin'
   })
     .then(function(res) {
+      if (res.redirected || (res.url && res.url.includes('/login')) || res.status === 401) {
+        return Promise.reject({ authRequired: true, message: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.' });
+      }
+
       const contentType = res.headers.get('content-type') || '';
 
       if (!res.ok) {
@@ -88,28 +92,25 @@ function addToCart() {
           });
         }
 
-        if (res.status === 401) {
-          return Promise.reject({ message: 'Please log in to add items to cart.' });
-        }
         if (res.status === 403) {
-          return Promise.reject({ message: 'Access denied. Please try again.' });
+          return Promise.reject({ message: 'Không có quyền truy cập. Vui lòng thử lại.' });
         }
         if (res.status === 404) {
-          return Promise.reject({ message: 'Selected variant was not found.' });
+          return Promise.reject({ message: 'Không tìm thấy phiên bản sản phẩm đã chọn.' });
         }
 
-        return Promise.reject({ message: 'Add to cart failed.' });
+        return Promise.reject({ message: 'Thêm vào giỏ hàng thất bại.' });
       }
 
       if (!contentType.includes('application/json')) {
-        return Promise.reject({ message: 'Server returned unexpected response format.' });
+        return Promise.reject({ authRequired: true, message: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.' });
       }
 
       return res.json();
     })
     .then(function(data) {
       if (!data.success) {
-        alert(data.message || 'Add to cart failed.');
+        alert(data.message || 'Thêm vào giỏ hàng thất bại.');
         return;
       }
 
@@ -131,7 +132,7 @@ function addToCart() {
       if (window.NikeToast && typeof window.NikeToast.show === 'function') {
         window.NikeToast.show({
           type: 'bag',
-          title: 'Added to Bag',
+          title: 'Đã thêm vào giỏ hàng',
           name: productName,
           subtitle: productSubtitle,
           size: selectedVariant.size,
@@ -144,20 +145,44 @@ function addToCart() {
       }
 
       if (addToCartBtn) {
-        addToCartBtn.textContent = 'Added!';
+        addToCartBtn.textContent = 'Đã thêm!';
         setTimeout(function() {
           addToCartBtn.textContent = originalText;
         }, 1800);
       }
     })
     .catch(function(err) {
-      const message = err?.message || err?.error || 'Unknown error';
+      const message = err?.message || err?.error || 'Lỗi không xác định';
       console.error('Add to cart error:', message);
+      if (err?.authRequired) {
+        const redirectUrl = '/login?continue=' + encodeURIComponent(window.location.pathname + window.location.search);
+        if (window.NikeToast && typeof window.NikeToast.show === 'function') {
+          window.NikeToast.show({
+            type: 'warning',
+            title: 'Yêu cầu đăng nhập',
+            name: 'Vui lòng đăng nhập',
+            subtitle: 'Bạn cần đăng nhập tài khoản để thêm sản phẩm vào giỏ hàng.',
+            viewBagUrl: redirectUrl
+          });
+        }
+        setTimeout(function() {
+          window.location.href = redirectUrl;
+        }, 1200);
+      } else {
+        if (window.NikeToast && typeof window.NikeToast.show === 'function') {
+          window.NikeToast.show({
+            type: 'error',
+            title: 'Lỗi',
+            name: 'Không thể thêm vào giỏ',
+            subtitle: message
+          });
+        }
+      }
     })
     .finally(function() {
       if (addToCartBtn) {
         addToCartBtn.disabled = false;
-        if (addToCartBtn.textContent === 'Adding...') {
+        if (addToCartBtn.textContent === 'Đang thêm...') {
           addToCartBtn.textContent = originalText;
         }
       }

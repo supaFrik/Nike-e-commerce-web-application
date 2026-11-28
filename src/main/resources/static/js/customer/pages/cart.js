@@ -7,7 +7,7 @@
 const cartUpdateInFlight = new Set();
 let isApplyingCoupon = false;
 let appliedCouponCode = null;
-const FREE_SHIPPING_THRESHOLD = 1000000; // 1.000.000₫
+const FREE_SHIPPING_THRESHOLD = 5000000; // 5.000.000₫
 
 /* =========================================================================
    1. Notification Toast (Fallback when NikeToast not loaded)
