@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <aside class="av2-sidebar">
     <a class="av2-brand" href="${env}/admin">
@@ -44,7 +45,7 @@
         <div class="av2-nav-label">Switch</div>
         <a class="av2-nav-link" href="${env}/" target="_blank">
             <span>View Storefront</span>
-            <span class="av2-nav-link-sub">UI ↗</span>
+            <span class="av2-nav-link-sub">UI &#8599;</span>
         </a>
     </div>
 </aside>

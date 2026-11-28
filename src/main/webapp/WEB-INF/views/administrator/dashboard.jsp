@@ -343,7 +343,7 @@
                                         <div class="av2-exception-meta" style="font-size:0.7rem;">Kho Long Biên · Chờ size 43</div>
                                     </div>
                                 </div>
-                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/84232">Xử lý</a>
+                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/list?status=PROCESSING">Xử lý</a>
                             </div>
 
                             <div class="av2-exception-item" style="padding:8px 10px;">
@@ -354,7 +354,7 @@
                                         <div class="av2-exception-meta" style="font-size:0.7rem;">Khách hẹn sau 18:00</div>
                                     </div>
                                 </div>
-                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/84232">Gọi KH</a>
+                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/list?status=PROCESSING">Gọi KH</a>
                             </div>
 
                             <div class="av2-exception-item" style="padding:8px 10px;">
@@ -365,7 +365,7 @@
                                         <div class="av2-exception-meta" style="font-size:0.7rem;">Đổi size 42 sang 42.5</div>
                                     </div>
                                 </div>
-                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/84232">Duyệt</a>
+                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/list?status=PROCESSING">Duyệt</a>
                             </div>
 
                             <div class="av2-exception-item" style="padding:8px 10px;">

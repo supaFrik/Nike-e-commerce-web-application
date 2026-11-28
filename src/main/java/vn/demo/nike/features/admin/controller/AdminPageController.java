@@ -55,7 +55,7 @@ public class AdminPageController {
         return "administrator/order/detail";
     }
 
-    @GetMapping("/admin/coupons")
+    @GetMapping({"/admin/coupons", "/admin/coupon/list"})
     public String couponList() {
         return "administrator/coupon/list";
     }

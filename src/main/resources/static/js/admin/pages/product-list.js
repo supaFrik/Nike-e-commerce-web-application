@@ -265,6 +265,8 @@
     if (!elements.drawerBackdrop) return;
 
     elements.drawerBackdrop.classList.add("is-open");
+    const drawerEl = elements.drawerBackdrop.querySelector(".av2-drawer");
+    if (drawerEl) drawerEl.classList.add("is-open");
     elements.drawerBody.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:12px;">
         <div class="av2-skeleton" style="height:100px;"></div>
@@ -279,7 +281,7 @@
       const fallbackImg = `${AdminApi.ctx()}/images/admin/feature/nike-just-do-it.webp`;
       elements.drawerProductImg.src = AdminApi.safeUrl(activeMatrixData.imageUrl, fallbackImg);
       elements.drawerProductName.textContent = activeMatrixData.productName;
-      elements.drawerProductSub.textContent = `${activeMatrixData.categoryName} &bull; Tổng tồn: ${activeMatrixData.totalStock} đôi`;
+      elements.drawerProductSub.textContent = `${activeMatrixData.categoryName} • Tổng tồn: ${activeMatrixData.totalStock} đôi`;
 
       renderMatrixContent(activeMatrixData);
     } catch (err) {
@@ -347,6 +349,8 @@
   function closeMatrixDrawer() {
     if (elements.drawerBackdrop) {
       elements.drawerBackdrop.classList.remove("is-open");
+      const drawerEl = elements.drawerBackdrop.querySelector(".av2-drawer");
+      if (drawerEl) drawerEl.classList.remove("is-open");
     }
     activeMatrixData = null;
   }

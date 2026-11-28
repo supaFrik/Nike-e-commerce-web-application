@@ -46,10 +46,10 @@
       bulkBar.innerHTML = `
         <span class="av2-bulk-count" style="font-size:0.85rem; font-weight:700;">Đã chọn 0 ${entityName}</span>
         <div style="display:flex; gap:8px;">
-          <button type="button" class="av2-btn av2-btn-outline av2-bulk-export-btn" style="color:#fff; border-color:rgba(255,255,255,0.25); font-size:0.75rem; padding:4px 10px;">
+          <button type="button" class="av2-btn av2-bulk-export-btn" style="background:#ffffff; color:#0f1012; font-weight:600; font-size:0.75rem; padding:4px 12px; border-radius:6px; border:none; cursor:pointer;">
             Xuất dữ liệu ⤓
           </button>
-          <button type="button" class="av2-btn av2-btn-ghost av2-bulk-clear-btn" style="color:var(--av2-ink-400); font-size:0.75rem; padding:4px 10px;">
+          <button type="button" class="av2-btn av2-bulk-clear-btn" style="background:rgba(255,255,255,0.14); color:#ffffff; font-size:0.75rem; padding:4px 10px; border-radius:6px; border:none; cursor:pointer;">
             Bỏ chọn
           </button>
         </div>

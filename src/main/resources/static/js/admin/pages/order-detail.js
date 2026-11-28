@@ -146,7 +146,7 @@
     if (nameEl) nameEl.textContent = order.recipientName || "--";
 
     const emailEl = document.getElementById("custEmailVal");
-    if (emailEl) emailEl.textContent = order.userEmail || "--";
+    if (emailEl) emailEl.textContent = order.customerEmail || order.userEmail || order.email || "--";
 
     const phoneEl = document.getElementById("custPhoneVal");
     if (phoneEl) phoneEl.textContent = order.phone || "--";

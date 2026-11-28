@@ -637,7 +637,8 @@ body[data-admin-v2] {
   flex-direction: column;
 }
 
-.av2-drawer.is-open {
+.av2-drawer.is-open,
+.av2-drawer-backdrop.is-open .av2-drawer {
   transform: translateX(0);
 }
 
@@ -779,6 +780,35 @@ body[data-admin-v2] {
 @media (max-width: 1120px) {
   .av2-col-8, .av2-col-7, .av2-col-6, .av2-col-5, .av2-col-4, .av2-col-3 {
     grid-column: span 12;
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --av2-sidebar-w: 220px;
+  }
+}
+
+@media (max-width: 860px) {
+  .av2-shell {
+    grid-template-columns: 1fr;
+  }
+  .av2-sidebar {
+    position: relative;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--av2-hairline);
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .av2-nav-section {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .av2-drawer {
+    width: 100vw;
+    max-width: 100vw;
   }
 }
 
