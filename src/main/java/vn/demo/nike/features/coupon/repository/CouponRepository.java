@@ -13,5 +13,5 @@ public interface CouponRepository extends JpaRepository<Coupon, Long> {
     Boolean existsByCode(String code);
     List<Coupon> findByActiveTrue();
 
-    Object findByCode(String code);
+    Optional<Coupon> findByCode(String code);
 }

@@ -91,12 +91,15 @@ figure {
     padding: 0;
 }
 
+/* 3. Spacing & Rhythm: image -> availability -> product name -> gender -> colour -> price */
+
+/* 1. Image */
 .wall-image-loader {
     width: 100%;
     aspect-ratio: 1;
     overflow: hidden;
     background: var(--nike-color-soft-cloud);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .wall-image-loader img {
@@ -114,48 +117,48 @@ figure {
     margin-bottom: 0;
 }
 
+/* 2. Availability (Metadata nhẹ) */
 .product-card__messaging {
-    color: var(--nike-color-sale);
-    margin-bottom: 0;
-    font-size: 16px;
+    color: #9e3500;
+    margin-bottom: 4px;
+    font-size: 15px;
     font-weight: 500;
+    line-height: 1.3;
     text-transform: none;
     letter-spacing: normal;
 }
 
+.product-card__messaging:empty {
+    display: none;
+}
+
 .product-card__titles {
+    margin-bottom: 0;
+}
+
+/* 3. Product Name (Tên sản phẩm gần như bình thường: 400) */
+.product-card__title {
+    text-transform: capitalize;
+    font-weight: 400;
+    color: #111111;
+    margin-bottom: 2px;
+    line-height: 1.4;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+}
+
+/* 4. Gender / Category (Metadata nhẹ: 400, #707072) */
+.product-card__subtitle {
+    color: #707072;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.4;
     margin-bottom: 4px;
 }
 
-.product-card__messaging, .product-card__titles, .product-card__price {
-    font-size: 16px;
-}
-
-.product-card__title {
-text-transform: capitalize;
-    font-weight: 500;
-    color: var(--color-text-primary);
-    margin-bottom: 0;
-    line-height: 1.4;
-    font-size: 16px;
-}
-
-.product-card__subtitle {
-    color: var(--nike-color-mute);
-    font-size: 16px;
-    font-weight: 400;
-    margin-bottom: 8px;
-}
-
+/* 5. Colour (Metadata nhẹ) */
 .product-card__count-wrapper {
     margin-bottom: 8px;
-}
-
-.product-card__price {
-    font-weight: 500;
-    color: var(--color-text-primary);
-    font-size: 16px;
-    margin: 0;
 }
 
 .product-card__colorway-btn {
@@ -163,21 +166,47 @@ text-transform: capitalize;
     border: none;
     cursor: pointer;
     padding: 0;
-    padding-bottom: var(--size-spacing-s);
-    font-size: var(--font-size-xs);
-    color: var(--nike-color-mute);
-    text-decoration: underline;
+    font-size: 15px;
+    font-weight: 400;
+    color: #707072;
+    text-decoration: none;
     transition: color var(--transition-duration-fast) ease;
+    display: block;
 }
 
 .product-card__colorway-btn:hover {
-    color: var(--color-text-primary);
+    color: #111111;
 }
 
-.product-card__product-count, .product-card__subtitle {
-    color: var(--nike-color-mute);
-    font-size: var(--font-size-xs);
-    margin-top: var(--size-spacing-xs);
+.product-card__product-count {
+    color: #707072;
+    font-size: 15px;
+    font-weight: 400;
+    margin: 0;
+}
+
+/* 6. Price (Weight cao hơn một chút: 600) */
+.product-card__price-wrapper {
+    margin-top: 0;
+}
+
+.product-card__price {
+    font-weight: 600;
+    color: #111111;
+    font-size: 16px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.product-card__price .sale-price {
+    font-weight: 600;
+    color: #111111;
+}
+
+.product-card__price .orig-price {
+    font-weight: 400;
+    color: #707072;
+    margin-left: 6px;
 }
 
 /* Loading and Performance Optimizations */

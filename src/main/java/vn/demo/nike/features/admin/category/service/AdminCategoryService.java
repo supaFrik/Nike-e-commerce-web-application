@@ -29,6 +29,33 @@ public class AdminCategoryService {
         return new AdminCategoryResponse(savedCategory.getId(), savedCategory.getName(), "/admin/category/list");
     }
 
+    @Transactional
+    public AdminCategoryResponse updateCategory(Long id, AdminCategoryCreateRequest request) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục #" + id));
+
+        String normalizedName = normalizeName(request.name());
+        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(normalizedName, id)) {
+            throw new IllegalArgumentException("Tên danh mục '" + normalizedName + "' đã được sử dụng.");
+        }
+
+        category.setName(normalizedName);
+        categoryRepository.save(category);
+        return new AdminCategoryResponse(category.getId(), category.getName(), "/admin/category/list");
+    }
+
+    @Transactional
+    public void deleteCategory(Long id) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy danh mục #" + id));
+
+        if (category.getProducts() != null && !category.getProducts().isEmpty()) {
+            throw new IllegalArgumentException("Không thể xóa danh mục đang có " + category.getProducts().size() + " sản phẩm liên kết.");
+        }
+
+        categoryRepository.delete(category);
+    }
+
     private String normalizeName(String name) {
         if (name == null) {
             throw new IllegalArgumentException("Category name is required.");

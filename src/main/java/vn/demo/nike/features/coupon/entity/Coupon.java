@@ -21,6 +21,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Table(name = "coupons")
 public class Coupon extends BaseEntity {
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
     @Column(name = "code", unique = true, nullable = false, length = 50)
     @NotNull
     private String code;

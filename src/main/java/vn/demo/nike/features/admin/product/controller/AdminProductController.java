@@ -6,6 +6,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import vn.demo.nike.features.admin.product.dto.request.AdminStockUpdateRequest;
+import vn.demo.nike.features.admin.product.dto.response.AdminProductVariantMatrixResponse;
 import vn.demo.nike.features.admin.product.dto.response.AdminProductCategoryOptionResponse;
 import vn.demo.nike.features.admin.product.dto.response.AdminCreatedProductResponse;
 import vn.demo.nike.features.admin.product.dto.request.AdminProductCreateRequest;
@@ -66,6 +68,19 @@ public class AdminProductController {
                 fileClientKeys
         );
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{productId}/matrix")
+    public ResponseEntity<AdminProductVariantMatrixResponse> getVariantMatrix(@PathVariable Long productId) {
+        return ResponseEntity.ok(adminProductService.getVariantMatrix(productId));
+    }
+
+    @PatchMapping("/{productId}/stock")
+    public ResponseEntity<AdminProductVariantMatrixResponse> updateVariantStock(
+            @PathVariable Long productId,
+            @Valid @RequestBody AdminStockUpdateRequest request
+    ) {
+        return ResponseEntity.ok(adminProductService.updateVariantStock(productId, request));
     }
 
     @DeleteMapping("/{productId}")

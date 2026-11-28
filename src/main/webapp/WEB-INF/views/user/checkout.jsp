@@ -5,7 +5,6 @@
 <%@ taglib prefix="cfmt" uri="/WEB-INF/tlds/currency.tld" %>
 
 <!DOCTYPE html>
-
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -15,646 +14,570 @@
     <title>Thanh toán - Nike</title>
 
     <jsp:include page="/WEB-INF/views/user/layout/css.jsp"/>
-        <link rel="stylesheet" href="${env}/css/customer/checkout/checkout.css">
+    <link rel="stylesheet" href="${env}/css/customer/checkout/checkout.css">
 </head>
-<body>
-<jsp:include page="/WEB-INF/views/user/layout/order-process.jsp"/>
+<body class="nike-checkout-body">
+
+<!-- Distraction-free Minimal Checkout Header (Ref 2) -->
+<header class="nike-checkout-nav">
+    <div class="checkout-nav-container">
+        <a href="${env}/" class="checkout-nav-logo" aria-label="Trang chủ Nike">
+            <img src="${env}/images/icons/e0891c394d4f7b7c09e783e29df07505.png" alt="Nike" class="checkout-logo-img" width="60" height="22">
+        </a>
+        <div class="checkout-nav-actions">
+            <a href="${env}/cart" class="checkout-nav-bag-link" aria-label="Xem giỏ hàng" title="Quay lại giỏ hàng">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <c:if test="${cart.itemCount > 0}">
+                    <span class="checkout-nav-bag-count">${cart.itemCount}</span>
+                </c:if>
+            </a>
+        </div>
+    </div>
+</header>
 
 <main class="checkout-main">
     <div class="container">
         <div class="checkout-content">
+            <!-- Left Column: Delivery, Shipping, Payment -->
             <div class="checkout-left">
-                <div class="checkout-section">
-                    <h1 class="checkout-title">Thanh toán</h1>
+                <!-- SECTION 1: DELIVERY -->
+                <section class="checkout-block checkout-block--first" aria-labelledby="deliveryHeading">
+                    <h2 class="section-title" id="deliveryHeading">Giao hàng</h2>
 
-                    <div class="section-card">
-                        <h2 class="section-title">Phương thức vận chuyển</h2>
-                        <div class="delivery-options">
-                            <c:forEach var="sm" items="${shippingMethods}">
-                                <c:set var="checked" value="${selectedShippingMethod.name() == sm.name()}"/>
-                                <div class="delivery-option ${checked ? 'selected' : ''}">
+                    <form class="shipping-form" id="completeCheckoutForm" novalidate>
+                        <!-- Email Field -->
+                        <div class="form-group nike-field delivery-email-field">
+                            <label for="checkoutEmail">Email *</label>
+                            <input type="email" id="checkoutEmail" value="${currentUser.email}" readonly>
+                            <span class="field-valid-badge" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="#007d48">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <p class="field-helper-note">Email xác nhận sẽ được gửi sau khi hoàn tất đặt hàng.</p>
+
+                        <!-- Address Prompt -->
+                        <h3 class="form-subheading">Nhập tên và địa chỉ của bạn:</h3>
+
+                        <!-- Name Row -->
+                        <div class="form-row">
+                            <div class="form-group nike-field">
+                                <label for="firstNameInput">Tên *</label>
+                                <input type="text" id="firstNameInput" placeholder="Tên" required
+                                       value="${selectedAddress != null && not empty selectedAddress.recipientName ? selectedAddress.recipientName.split(' ')[0] : currentUser.username}">
+                            </div>
+                            <div class="form-group nike-field">
+                                <label for="lastNameInput">Họ *</label>
+                                <input type="text" id="lastNameInput" placeholder="Họ" required
+                                       value="${selectedAddress != null && not empty selectedAddress.recipientName && selectedAddress.recipientName.contains(' ') ? selectedAddress.recipientName.substring(selectedAddress.recipientName.indexOf(' ') + 1) : 'Nike Member'}">
+                            </div>
+                        </div>
+
+                        <!-- Hidden synced field for backend compatibility -->
+                        <input type="hidden" id="recipientName" name="recipientName"
+                               value="${selectedAddress != null && not empty selectedAddress.recipientName ? selectedAddress.recipientName : currentUser.username}">
+
+                        <!-- Address Line 1 -->
+                        <div class="form-group nike-field address-search-group">
+                            <label for="line1">Địa chỉ nhận hàng (Số nhà, đường phố...) *</label>
+                            <input type="text"
+                                   id="line1"
+                                   value="${selectedAddress != null ? selectedAddress.line1 : ''}"
+                                   placeholder="Nhập địa chỉ nhận hàng hoặc mã bưu điện"
+                                   required>
+                            <span class="search-input-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                            </span>
+                        </div>
+                        <p class="field-helper-note">Không hỗ trợ giao hàng tới hộp thư bưu điện (P.O. box)</p>
+
+                        <button type="button" class="enter-address-manually-link" id="toggleManualAddressBtn">
+                            Nhập địa chỉ chi tiết thủ công
+                        </button>
+
+                        <!-- Collapsible manual address details -->
+                        <div id="manualAddressFields" class="manual-address-fields ${selectedAddress != null && not empty selectedAddress.city ? '' : 'is-visible'}">
+                            <div class="form-group nike-field">
+                                <label for="line2">Địa chỉ cụ thể 2 (Tùy chọn)</label>
+                                <input type="text"
+                                       id="line2"
+                                       value="${selectedAddress != null ? selectedAddress.line2 : ''}"
+                                       placeholder="Căn hộ, số phòng, tòa nhà, tầng...">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group nike-field">
+                                    <label for="city">Tỉnh / Thành phố *</label>
+                                    <input type="text"
+                                           id="city"
+                                           value="${selectedAddress != null && not empty selectedAddress.city ? selectedAddress.city : 'TP. Hồ Chí Minh'}"
+                                           placeholder="TP. Hồ Chí Minh"
+                                           required>
+                                </div>
+                                <div class="form-group nike-field">
+                                    <label for="province">Quận / Huyện</label>
+                                    <input type="text"
+                                           id="province"
+                                           value="${selectedAddress != null ? selectedAddress.province : 'Quận 1'}"
+                                           placeholder="Quận / Huyện">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group nike-field">
+                                    <label for="postalCode">Mã bưu điện</label>
+                                    <input type="text"
+                                           id="postalCode"
+                                           value="${selectedAddress != null ? selectedAddress.postalCode : '700000'}"
+                                           placeholder="700000">
+                                </div>
+                                <div class="form-group nike-field">
+                                    <label for="country">Quốc gia *</label>
+                                    <input type="text"
+                                           id="country"
+                                           value="${selectedAddress != null && not empty selectedAddress.country ? selectedAddress.country : 'Việt Nam'}"
+                                           placeholder="Việt Nam"
+                                           required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="form-group nike-field">
+                            <label for="phone">Số điện thoại *</label>
+                            <input type="text"
+                                   id="phone"
+                                   value="${selectedAddress != null ? selectedAddress.phone : ''}"
+                                   placeholder="0901 234 567"
+                                   required>
+                        </div>
+                        <p class="field-helper-note">Đơn vị vận chuyển có thể liên hệ để xác nhận giao hàng</p>
+
+                        <!-- Hidden compatibility inputs (National ID removed per request 3) -->
+                        <input type="checkbox" id="billingMatchesShipping" checked style="display:none;">
+
+                        <!-- Saved Address Picker (Retained for users with saved addresses) -->
+                        <c:if test="${not empty addresses}">
+                            <div class="saved-addresses-drawer">
+                                <button type="button" class="saved-address-toggle-btn" id="toggleSavedAddressesBtn">
+                                    <span>Chọn từ sổ địa chỉ đã lưu (${addresses.size()})</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div id="savedAddressesList" class="saved-addresses-list hidden">
+                                    <c:forEach var="address" items="${addresses}">
+                                        <button type="button"
+                                                class="address-option-card ${selectedAddress != null && selectedAddress.id == address.id ? 'selected' : ''}"
+                                                data-address-option
+                                                data-address-id="${address.id}"
+                                                data-recipient="<c:out value='${empty address.recipientName ? currentUser.username : address.recipientName}'/>"
+                                                data-line1="<c:out value='${address.line1}'/>"
+                                                data-line2="<c:out value='${address.line2}'/>"
+                                                data-city="<c:out value='${address.city}'/>"
+                                                data-province="<c:out value='${address.province}'/>"
+                                                data-postal="<c:out value='${address.postalCode}'/>"
+                                                data-country="<c:out value='${address.country}'/>"
+                                                data-phone="<c:out value='${address.phone}'/>">
+                                            <strong><c:out value="${empty address.recipientName ? currentUser.username : address.recipientName}"/></strong>
+                                            <span><c:out value="${address.line1}"/>, <c:out value="${address.city}"/></span>
+                                            <span class="phone-muted"><c:out value="${address.phone}"/></span>
+                                        </button>
+                                    </c:forEach>
+                                </div>
+                                <select id="addressId" name="addressId" class="sr-only-select" aria-label="Chọn địa chỉ nhận hàng" tabindex="-1">
+                                    <option value="">Nhập địa chỉ mới</option>
+                                    <c:forEach var="address" items="${addresses}">
+                                        <option value="${address.id}"
+                                                data-recipient="<c:out value='${empty address.recipientName ? currentUser.username : address.recipientName}'/>"
+                                                data-line1="<c:out value='${address.line1}'/>"
+                                                data-line2="<c:out value='${address.line2}'/>"
+                                                data-city="<c:out value='${address.city}'/>"
+                                                data-province="<c:out value='${address.province}'/>"
+                                                data-postal="<c:out value='${address.postalCode}'/>"
+                                                data-country="<c:out value='${address.country}'/>"
+                                                data-phone="<c:out value='${address.phone}'/>"
+                                                ${selectedAddress != null && selectedAddress.id == address.id ? 'selected' : ''}>
+                                            <c:out value="${address.line1}"/>
+                                        </option>
+                                    </c:forEach>
+                                </select>
+                            </div>
+                        </c:if>
+
+                        <div class="form-group nike-field note-field">
+                            <label for="note">Ghi chú đơn hàng (Tùy chọn)</label>
+                            <textarea id="note" name="note" rows="2" maxlength="500" placeholder="Ghi chú thêm về đơn hàng..."></textarea>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- SECTION 2: SHIPPING -->
+                <section class="checkout-block" aria-labelledby="shippingHeading">
+                    <h2 class="section-title" id="shippingHeading">Phương thức vận chuyển</h2>
+
+                    <!-- Shipping methods container with explicit delivery-options class for gap spacing (Requirement 4) -->
+                    <div class="shipping-methods-container delivery-options">
+                        <c:forEach var="sm" items="${shippingMethods}">
+                            <c:set var="checked" value="${selectedShippingMethod != null && selectedShippingMethod.name() == sm.name()}"/>
+                            <div class="delivery-option ${checked ? 'selected' : ''}" data-shipping-type="${sm.name() == 'PICKUP' ? 'pickup' : 'delivery'}">
+                                <label for="delivery-${sm.name()}" class="delivery-option-label">
                                     <input
                                             type="radio"
                                             name="shippingMethod"
                                             id="delivery-${sm.name()}"
                                             value="${sm.name()}"
                                             data-cost="${sm.cost}"
-                                        ${checked ? 'checked' : ''}>
-                                    <label for="delivery-${sm.name()}">
-                                        <i class="fas ${sm.name() == 'EXPRESS' ? 'fa-bolt' : (sm.name() == 'PICKUP' ? 'fa-store' : 'fa-truck')}"></i>
-                                        <div class="delivery-info">
-                                            <span class="delivery-type"><c:out value="${sm.displayName}"/></span>
-                                            <span class="delivery-time">
-                                                <c:choose>
-                                                    <c:when test="${sm.deliveryDaysMin == 0 && sm.deliveryDaysMax <= 1}">
-                                                        Cả ngày hôm nay
-                                                    </c:when>
-                                                    <c:otherwise>
-                                                        <c:out value="${sm.deliveryDaysMin}"/>-<c:out
-                                                            value="${sm.deliveryDaysMax}"/> ngày làm việc
-                                                    </c:otherwise>
-                                                </c:choose>
-                                            </span>
-                                        </div>
-                                        <span class="delivery-price">
+                                            class="radio"
+                                            ${checked ? 'checked' : ''}>
+                                    <div class="delivery-info">
+                                        <span class="delivery-type">
                                             <c:choose>
-                                                <c:when test="${sm.cost == 0}">Miễn phí</c:when>
-                                                <c:otherwise>${cfmt:format(sm.cost)}</c:otherwise>
+                                                <c:when test="${sm.name() == 'STANDARD'}">
+                                                    <c:choose>
+                                                        <c:when test="${sm.cost == 0}">Miễn phí vận chuyển</c:when>
+                                                        <c:otherwise>Giao hàng tiêu chuẩn</c:otherwise>
+                                                    </c:choose>
+                                                </c:when>
+                                                <c:when test="${sm.name() == 'EXPRESS'}">Giao hàng hỏa tốc (Express)</c:when>
+                                                <c:when test="${sm.name() == 'PICKUP'}">Nhận tại cửa hàng (Flagship Store)</c:when>
+                                                <c:otherwise><c:out value="${sm.displayName}"/></c:otherwise>
                                             </c:choose>
                                         </span>
-                                    </label>
-                                </div>
-                            </c:forEach>
-                        </div>
-                    </div>
-
-                    <form class="shipping-form" id="completeCheckoutForm">
-                        <div class="section-card">
-                            <h2 class="section-title">Thông tin giao hàng</h2>
-
-                            <c:if test="${not empty addresses}">
-                                <div class="form-group">
-                                    <label for="addressId">Chọn địa chỉ nhận hàng</label>
-
-                                    <select id="addressId" name="addressId">
-                                        <option value="">Nhập địa chỉ mới</option>
-
-                                        <c:forEach var="address" items="${addresses}">
-                                            <option
-                                                    value="${address.id}"
-                                                    data-recipient="${empty address.recipientName ? currentUser.username : address.recipientName}"
-                                                    data-line1="${address.line1}"
-                                                    data-line2="${address.line2}"
-                                                    data-city="${address.city}"
-                                                    data-province="${address.province}"
-                                                    data-postal="${address.postalCode}"
-                                                    data-country="${address.country}"
-                                                    data-phone="${address.phone}"
-                                                ${selectedAddress != null && selectedAddress.id == address.id ? 'selected' : ''}>
-
-                                                <c:out value="${empty address.recipientName ? currentUser.username : address.recipientName}"/>
-                                                -
-                                                <c:out value="${address.line1}"/>
-
-                                                <c:if test="${not empty address.city}">
-                                                    , <c:out value="${address.city}"/>
-                                                </c:if>
-
-                                                <c:if test="${not empty address.province}">
-                                                    , <c:out value="${address.province}"/>
-                                                </c:if>
-
-                                                <c:if test="${address.primaryAddress}">
-                                                    (Mặc định)
-                                                </c:if>
-
-                                            </option>
-                                        </c:forEach>
-                                    </select>
-                                </div>
-                            </c:if>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label>Tài khoản</label>
-                                    <input type="text" value="${currentUser.username}" readonly>
-                                </div>
-                                <div class="form-group">
-                                    <label>Email</label>
-                                    <input type="email" value="${currentUser.email}" readonly>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="recipientName">Tên người nhận <span class="required">*</span></label>
-                                    <input type="text" id="recipientName"
-                                           value="${selectedAddress != null && not empty selectedAddress.recipientName ? selectedAddress.recipientName : currentUser.username}"
-                                           required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="phone">Số điện thoại<span class="required">*</span></label>
-                                    <input type="text" id="phone"
-                                           value="${selectedAddress != null ? selectedAddress.phone : ''}" required>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="line1">Địa chỉ<span class="required">*</span></label>
-                                <input type="text" id="line1"
-                                       value="${selectedAddress != null ? selectedAddress.line1 : ''}" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="line2">Địa chỉ bổ sung</label>
-                                <input type="text" id="line2"
-                                       value="${selectedAddress != null ? selectedAddress.line2 : ''}">
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="city">Thành phố<span class="required">*</span></label>
-                                    <input type="text" id="city"
-                                           value="${selectedAddress != null ? selectedAddress.city : ''}" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="province">Tỉnh thành</label>
-                                    <input type="text" id="province"
-                                           value="${selectedAddress != null ? selectedAddress.province : ''}">
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="postalCode">Mã bưu điện</label>
-                                    <input type="text" id="postalCode"
-                                           value="${selectedAddress != null ? selectedAddress.postalCode : ''}">
-                                </div>
-                                <div class="form-group">
-                                    <label for="country">Quốc gia<span class="required">*</span></label>
-                                    <input type="text" id="country"
-                                           value="${selectedAddress != null ? selectedAddress.country : ''}" required>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="note">Ghi chú đơn hàng</label>
-                                <textarea id="note" name="note" rows="4" maxlength="500"></textarea>
-                            </div>
-
-                            <div class="form-group">
-                                <div id="checkoutError" class="field-error-msg" style="display:none;"></div>
-                            </div>
-                        </div>
-                    </form>
-
-                    <section class="section-card page-section">
-                        <div class="container">
-                            <div class="content">
-                                <div class="layout">
-                                    <div class="payment-form">
-                                        <fieldset>
-                                            <legend>Phương thức thanh toán</legend>
-                                            <div class="options">
-                                                <label class="option hidden">
-                                                    <span class="label-text">
-                                                        <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/visa.svg"
-                                                             class="icon-sm" alt="Visa"/>
-                                                        <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/mastercard.svg"
-                                                             class="icon-sm" alt="Mastercard"/>
-                                                        <span class="text-sm">Thẻ (demo UI)</span>
-                                                    </span>
-                                                    <input type="radio" name="pay-method" id="pm-card" value="card"
-                                                           class="radio">
-                                                </label>
-
-                                                <label class="option">
-                                                    <span class="label-text">
-                                                        <img src="${env}/images/Bank/VNPay.png" class="icon-sm"
-                                                             alt="VNPay"/>
-                                                        <span class="text-sm">VNPay</span>
-                                                    </span>
-                                                    <input type="radio" name="pay-method" id="pm-vnpay" value="vnpay"
-                                                           class="radio">
-                                                </label>
-
-                                                <label class="option">
-                                                    <span class="label-text">
-                                                        <svg class="icon-sm" xmlns="http://www.w3.org/2000/svg"
-                                                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                  stroke-width="2"
-                                                                  d="M3 10h18M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m3 8h8"/>
-                                                        </svg>
-                                                        <span class="text-sm">Thanh toán khi nhận hàng</span>
-                                                    </span>
-                                                    <input type="radio" name="pay-method" id="pm-cod" value="cod"
-                                                           class="radio" checked>
-                                                </label>
-                                            </div>
-                                        </fieldset>
-
-                                        <div id="card-fields" class="fields-grid hidden">
-                                            <div class="field">
-                                                <label for="full_name" class="label">Họ và tên</label>
-                                                <input type="text" id="full_name" class="input"
-                                                       value="${currentUser.username}" placeholder="NGUYEN VAN A">
-                                            </div>
-                                            <div class="field">
-                                                <label for="card-number-input" class="label">Số thẻ</label>
-                                                <input type="text" id="card-number-input" class="input"
-                                                       placeholder="xxxx-xxxx-xxxx-xxxx">
-                                            </div>
-                                        </div>
-
-                                        <div id="vnpay-fields" class="fields-grid hidden">
-                                            <div class="field">
-                                                <label for="bank-code" class="label">Kênh thanh toán</label>
-                                                <select id="bank-code" class="input">
-                                                    <option value="" selected>Cổng thanh toán VNPay</option>
-                                                    <option value="VNPAYQR">Ứng dung hỗ trợ VNPayQR</option>
-                                                    <option value="VNBANK">ATM / Tài khoản nội địa</option>
-                                                    <option value="INTCARD">Thẻ quốc tế</option>
-                                                </select>
-                                            </div>
-                                            <div class="field">
-                                                <label for="payment-language" class="label">Ngôn ngữ cổng thanh
-                                                    toán</label>
-                                                <select id="payment-language" class="input">
-                                                    <option value="vn" selected>Tiếng Việt</option>
-                                                    <option value="en">English</option>
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <div id="card-brands" class="card-brands hidden">
-                                            <img class="brand"
-                                                 src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/paypal.svg"
-                                                 alt="PayPal"/>
-                                            <img class="brand"
-                                                 src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/visa.svg"
-                                                 alt="Visa"/>
-                                            <img class="brand"
-                                                 src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/mastercard.svg"
-                                                 alt="Mastercard"/>
-                                        </div>
-
-                                        <div class="checkbox-group">
-                                            <input type="checkbox" id="terms" name="terms">
-                                            <label for="terms">
-                                                Tôi đã đọc và đồng ý với <a href="${env}/terms" class="link">Điều khoản
-                                                và Điều kiện</a>
-                                            </label>
-                                        </div>
-
-                                        <button
-                                                id="primary-submit"
-                                                type="button"
-                                                class="btn btn-primary"
-                                                <c:if test="${cart.itemCount == 0}">disabled</c:if>>
-                                            Hoàn tất thanh toán
-                                        </button>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-            </div>
-
-            <div class="checkout-right">
-                <div class="order-summary">
-                    <h2 class="section-title">Kiểm tra đơn hàng</h2>
-
-                    <div class="order-items">
-                        <c:choose>
-                            <c:when test="${empty cart.items}">
-                                <div style="padding:1rem;color:#d00;font-weight:bold;">
-                                    Giỏ hàng của bạn đang trống. <a href="${env}/products/list">Mua sắm</a>.
-                                </div>
-                            </c:when>
-                            <c:otherwise>
-                                <c:forEach var="item" items="${cart.items}">
-                                    <div class="order-item">
-                                        <div class="item-image">
+                                        <span class="delivery-time">
                                             <c:choose>
-                                                <c:when test="${not empty item.imageUrl}">
-                                                    <img src="${item.imageUrl}" alt="${item.productName}">
+                                                <c:when test="${sm.deliveryDaysMin == 0 && sm.deliveryDaysMax <= 1}">
+                                                    Nhận trong ngày tại cửa hàng
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <img src="${env}/images/products/default-product.avif"
-                                                         alt="${item.productName}">
+                                                    Dự kiến giao trong <c:out value="${sm.deliveryDaysMin}"/>–<c:out value="${sm.deliveryDaysMax}"/> ngày làm việc
                                                 </c:otherwise>
                                             </c:choose>
-                                        </div>
-                                        <div class="item-details">
-                                            <h3 class="item-name">
-                                                <a href="${env}/product-detail?id=${item.productId}"
-                                                   class="product-link">${item.productName}</a>
-                                            </h3>
-                                            <p class="item-category">Danh mục: <c:out value="${item.categoryName}"/></p>
-                                            <p class="item-specs">Màu: <c:out value="${item.colorName}"/></p>
-                                            <p class="item-size">Kích thước: <c:out value="${item.size}"/></p>
-                                            <p class="item-quantity">Số lượng: <c:out value="${item.quantity}"/></p>
-                                        </div>
-                                        <div class="item-price">
-                                                ${cfmt:format(item.lineTotal)}
-                                        </div>
+                                        </span>
                                     </div>
-                                </c:forEach>
-                            </c:otherwise>
-                        </c:choose>
+                                    <span class="delivery-price">
+                                        <c:choose>
+                                            <c:when test="${sm.cost == 0}">Miễn phí</c:when>
+                                            <c:otherwise>${cfmt:format(sm.cost)}</c:otherwise>
+                                        </c:choose>
+                                    </span>
+                                </label>
+                            </div>
+                        </c:forEach>
                     </div>
 
-                    <div class="order-totals">
-                        <input type="hidden" id="subtotalValue" value="${cart.subtotal}"/>
-                        <input type="hidden" id="discountValue" value="${cart.discount}"/>
-                        <div class="total-row">
-                            <span>Tạm tính</span>
-                            <span id="subtotalDisplay">${cfmt:format(cart.subtotal)}</span>
+                    <div class="shipping-info-alert">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <span>Hoàn tất địa chỉ để xem thời gian giao hàng chính xác nhất.</span>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: PAYMENT -->
+                <section class="checkout-block" aria-labelledby="paymentHeading">
+                    <h2 class="section-title" id="paymentHeading">Thanh toán</h2>
+
+                    <!-- Promo Code Accordion / Input (Ref 2) -->
+                    <div class="checkout-promo-box">
+                        <label class="promo-box-title" for="checkoutPromoCode">Bạn có mã ưu đãi?</label>
+                        <div class="promo-box-row">
+                            <input type="text" id="checkoutPromoCode" placeholder="Mã giảm giá" class="promo-box-input">
+                            <button type="button" id="applyPromoBtn" class="promo-box-btn">Áp dụng</button>
                         </div>
-                        <div class="total-row">
-                            <span>Vận chuyển</span>
-                            <span id="shippingCostDisplay">${cfmt:format(selectedShippingMethod.cost)}</span>
+                        <p class="field-helper-note">Tối đa 1 mã ưu đãi cho mỗi đơn hàng.</p>
+                    </div>
+
+                    <!-- Payment Method Tabs -->
+                    <div class="payment-tabs-group" role="radiogroup" aria-label="Phương thức thanh toán">
+                        <!-- Credit or Debit Card -->
+                        <label class="payment-tab-pill selected" for="pm-card">
+                            <input type="radio" name="pay-method" id="pm-card" value="card" class="sr-only-radio" checked>
+                            <span class="payment-tab-inner">
+                                <svg width="20" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                                </svg>
+                                <span class="payment-tab-title">Thẻ tín dụng hoặc Thẻ ghi nợ</span>
+                            </span>
+                        </label>
+
+                        <!-- VNPay QR / Thẻ ngân hàng -->
+                        <label class="payment-tab-pill" for="pm-vnpay">
+                            <input type="radio" name="pay-method" id="pm-vnpay" value="vnpay" class="sr-only-radio">
+                            <span class="payment-tab-inner">
+                                <img src="${env}/images/Bank/VNPay.png" alt="VNPay" class="payment-tab-icon">
+                                <span class="payment-tab-title">VNPay QR / Thẻ ngân hàng</span>
+                            </span>
+                        </label>
+
+                        <!-- Thanh toán khi nhận hàng (COD) -->
+                        <label class="payment-tab-pill" for="pm-cod">
+                            <input type="radio" name="pay-method" id="pm-cod" value="cod" class="sr-only-radio">
+                            <span class="payment-tab-inner">
+                                <svg width="20" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <path d="M3 10h18M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m3 8h8"/>
+                                </svg>
+                                <span class="payment-tab-title">Thanh toán khi nhận hàng (COD)</span>
+                            </span>
+                        </label>
+
+                        <!-- PayPal -->
+                        <label class="payment-tab-pill" for="pm-paypal">
+                            <input type="radio" name="pay-method" id="pm-paypal" value="paypal" class="sr-only-radio">
+                            <span class="payment-tab-inner">
+                                <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/paypal.svg" alt="PayPal" class="payment-tab-icon">
+                                <span class="payment-tab-title">PayPal</span>
+                            </span>
+                        </label>
+
+                        <!-- Google Pay -->
+                        <label class="payment-tab-pill" for="pm-gpay">
+                            <input type="radio" name="pay-method" id="pm-gpay" value="gpay" class="sr-only-radio">
+                            <span class="payment-tab-inner">
+                                <span class="gpay-text-badge">GPay</span>
+                                <span class="payment-tab-title">Google Pay</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Card Form Details (When Credit / Debit Card is Active) -->
+                    <div id="card-fields" class="card-details-box">
+                        <h4 class="card-details-heading">Nhập thông tin thanh toán:</h4>
+
+                        <div class="form-group nike-field">
+                            <label for="cardholderName">Tên chủ thẻ *</label>
+                            <input type="text" id="cardholderName" placeholder="Tên chủ thẻ" value="${currentUser.username}">
                         </div>
-                        <div class="total-row">
-                            <span>Giảm giá</span>
-                            <span class="discount" id="discountDisplay">-${cfmt:format(cart.discount)}</span>
+
+                        <div class="form-group nike-field card-number-field">
+                            <label for="cardNumber">Số thẻ *</label>
+                            <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19">
+                            <span class="card-lock-badge" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </span>
                         </div>
-                        <div class="total-row final-total">
-                            <span>Tổng</span>
-                            <span id="totalDisplay">${cfmt:format(cart.total + selectedShippingMethod.cost)}</span>
+
+                        <div class="form-row">
+                            <div class="form-group nike-field">
+                                <label for="cardExpiry">MM/YY *</label>
+                                <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="form-group nike-field card-cvv-field">
+                                <label for="cardCvv">Mã bảo mật (CVV) *</label>
+                                <input type="password" id="cardCvv" placeholder="CVV" maxlength="4">
+                                <a href="javascript:void(0)" class="cvv-help-trigger" title="Mã bảo mật gồm 3 hoặc 4 chữ số ở mặt sau thẻ">Mã bảo mật là gì?</a>
+                            </div>
+                        </div>
+
+                        <div class="checkbox-line">
+                            <input type="checkbox" id="saveCard">
+                            <label for="saveCard">Lưu thông tin thẻ cho lần mua sau</label>
+                        </div>
+                        <div class="checkbox-line">
+                            <input type="checkbox" id="setAsDefaultCard">
+                            <label for="setAsDefaultCard">Đặt làm thẻ mặc định</label>
                         </div>
                     </div>
-                </div>
+
+                    <!-- VNPay Settings Box (When VNPay is Active) -->
+                    <div id="vnpay-fields" class="vnpay-details-box hidden">
+                        <div class="form-group nike-field">
+                            <label for="bank-code">Kênh thanh toán</label>
+                            <select id="bank-code">
+                                <option value="" selected>Cổng thanh toán VNPay (Tất cả)</option>
+                                <option value="VNPAYQR">Ứng dụng hỗ trợ VNPayQR</option>
+                                <option value="VNBANK">ATM / Tài khoản nội địa</option>
+                                <option value="INTCARD">Thẻ quốc tế (Visa, Mastercard, JCB)</option>
+                            </select>
+                        </div>
+                        <div class="form-group nike-field">
+                            <label for="payment-language">Ngôn ngữ giao dịch</label>
+                            <select id="payment-language">
+                                <option value="vn" selected>Tiếng Việt</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- COD Details Box -->
+                    <div id="cod-fields" class="cod-details-box hidden">
+                        <p class="cod-info-text">
+                            Bạn sẽ thanh toán trực tiếp bằng tiền mặt cho nhân viên giao hàng khi nhận được kiện hàng từ Nike.
+                        </p>
+                    </div>
+
+                    <!-- Terms agreement & Place Order CTA (Requirements 1 & 5) -->
+                    <div class="place-order-wrapper">
+                        <!-- Visible interactive terms checkbox (Requirement 5) -->
+                        <div class="terms-checkbox-group">
+                            <label class="terms-checkbox-label" for="terms">
+                                <input type="checkbox" id="terms" name="terms" checked class="terms-checkbox-input" required>
+                                <span class="terms-checkbox-text">
+                                    Tôi đồng ý với <a href="${env}/terms" target="_blank" class="legal-policy-link">Điều khoản &amp; Điều kiện của Nike</a> và <a href="${env}/terms" target="_blank" class="legal-policy-link">Chính sách quyền riêng tư</a>.
+                                </span>
+                            </label>
+                        </div>
+
+                        <div id="checkoutError" class="field-error-msg" role="alert" aria-live="polite" style="display:none;"></div>
+
+                        <button id="primary-submit" type="button" class="place-order-pill-btn" <c:if test="${cart.itemCount == 0}">disabled</c:if>>
+                            Đặt hàng
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Order Summary (Ref 2) -->
+            <div class="checkout-right">
+                <aside class="order-summary-sidebar" id="orderSummary" aria-label="Tóm tắt đơn hàng">
+                    <h2 class="summary-sidebar-title">Tóm tắt đơn hàng</h2>
+
+                    <!-- Hidden calculation inputs -->
+                    <input type="hidden" id="subtotalValue" value="${cart.subtotal}"/>
+                    <input type="hidden" id="discountValue" value="${cart.discount}"/>
+
+                    <div class="summary-totals-list">
+                        <div class="summary-total-row">
+                            <span class="row-label">
+                                Tạm tính
+                                <svg class="info-circle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </span>
+                            <span class="row-value" id="subtotalDisplay">${cfmt:format(cart.subtotal)}</span>
+                        </div>
+
+                        <c:if test="${cart.discount > 0}">
+                            <div class="summary-total-row">
+                                <span class="row-label">Giá gốc</span>
+                                <span class="row-value original-price-val">${cfmt:format(cart.subtotal + cart.discount)}</span>
+                            </div>
+                        </c:if>
+
+                        <div class="summary-total-row">
+                            <span class="row-label">Vận chuyển</span>
+                            <span class="row-value" id="shippingCostDisplay">
+                                <c:choose>
+                                    <c:when test="${selectedShippingMethod != null && selectedShippingMethod.cost == 0}">Miễn phí</c:when>
+                                    <c:otherwise>${cfmt:format(selectedShippingMethod != null ? selectedShippingMethod.cost : 250000)}</c:otherwise>
+                                </c:choose>
+                            </span>
+                        </div>
+
+                        <!-- Free Shipping Threshold Banner (Ref 2) -->
+                        <div class="free-shipping-threshold-box">
+                            <span class="threshold-notice" id="freeShippingNotice">
+                                <c:choose>
+                                    <c:when test="${cart.subtotal >= 5000000}">
+                                        Bạn đã được Miễn phí vận chuyển!
+                                    </c:when>
+                                    <c:otherwise>
+                                        Mua thêm <fmt:formatNumber value="${5000000 - cart.subtotal}" pattern="#,##0"/>₫ để được Miễn phí vận chuyển!
+                                    </c:otherwise>
+                                </c:choose>
+                            </span>
+                            <div class="threshold-progress-bar">
+                                <div class="threshold-fill" style="width: ${cart.subtotal >= 5000000 ? '100%' : (cart.subtotal * 100 / 5000000)}%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="summary-total-row final-total-row">
+                            <span class="final-label">Tổng cộng</span>
+                            <span class="final-value" id="totalDisplay">${cfmt:format(cart.total + (selectedShippingMethod != null ? selectedShippingMethod.cost : 250000))}</span>
+                        </div>
+
+                        <!-- Savings Badge (Ref 2) -->
+                        <c:if test="${cart.discount > 0}">
+                            <div class="savings-tag-pill">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="#007d48">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                </svg>
+                                <span>Bạn tiết kiệm được ${cfmt:format(cart.discount)}</span>
+                            </div>
+                        </c:if>
+                    </div>
+
+                    <!-- Items Thumbnail Preview (Ref 2) -->
+                    <div class="summary-items-preview">
+                        <c:forEach var="item" items="${cart.items}">
+                            <div class="summary-preview-card">
+                                <div class="preview-thumbnail">
+                                    <c:choose>
+                                        <c:when test="${not empty item.imageUrl}">
+                                            <img src="${item.imageUrl}" alt="<c:out value='${item.productName}'/>">
+                                        </c:when>
+                                        <c:otherwise>
+                                            <img src="${env}/images/products/default-product.avif" alt="<c:out value='${item.productName}'/>">
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
+                                <div class="preview-info">
+                                    <h4 class="preview-title"><c:out value="${item.productName}"/></h4>
+                                    <p class="preview-category"><c:out value="${item.categoryName}"/></p>
+                                    <p class="preview-meta">
+                                        <span>Cỡ: <c:out value="${item.size}"/></span>
+                                        <span>·</span>
+                                        <span>SL: <c:out value="${item.quantity}"/></span>
+                                    </p>
+                                    <span class="preview-price">${cfmt:format(item.lineTotal)}</span>
+                                </div>
+                            </div>
+                        </c:forEach>
+                    </div>
+                </aside>
             </div>
         </div>
     </div>
 </main>
 
+<!-- Distraction-free Minimal Checkout Footer (Ref 2) -->
+<footer class="nike-checkout-footer">
+    <div class="checkout-footer-container">
+        <div class="checkout-footer-left">
+            <span class="footer-country">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                </svg>
+                Việt Nam
+            </span>
+            <span class="footer-copyright">&copy; 2026 Nike, Inc. Tất cả quyền được bảo lưu.</span>
+            <div class="footer-links">
+                <a href="#" class="footer-link">Hướng dẫn</a>
+                <a href="${env}/terms" class="footer-link">Điều khoản bán hàng</a>
+                <a href="${env}/terms" class="footer-link">Điều khoản sử dụng</a>
+                <a href="#" class="footer-link">Chính sách quyền riêng tư của Nike</a>
+            </div>
+        </div>
+        <div class="checkout-footer-right">
+            <div class="payment-badges-row">
+                <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/visa.svg" alt="Visa" class="badge-icon">
+                <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/mastercard.svg" alt="Mastercard" class="badge-icon">
+                <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/paypal.svg" alt="PayPal" class="badge-icon">
+                <img src="${env}/images/Bank/VNPay.png" alt="VNPay" class="badge-icon">
+            </div>
+        </div>
+    </div>
+</footer>
+
 <script>
     window.checkoutPageConfig = {
         env: '${env}'
     };
-
-    (function () {
-        const shippingRadios = document.querySelectorAll('input[name="shippingMethod"]');
-        const paymentRadios = document.querySelectorAll('input[name="pay-method"]');
-        const subtotalValue = parseFloat(document.getElementById('subtotalValue')?.value || '0') || 0;
-        const discountValue = parseFloat(document.getElementById('discountValue')?.value || '0') || 0;
-        const shippingCostDisplay = document.getElementById('shippingCostDisplay');
-        const totalDisplay = document.getElementById('totalDisplay');
-        const primarySubmit = document.getElementById('primary-submit');
-        const terms = document.getElementById('terms');
-        const addressSelect = document.getElementById('addressId');
-        const recipientNameInput = document.getElementById('recipientName');
-        const phoneInput = document.getElementById('phone');
-        const line1Input = document.getElementById('line1');
-        const line2Input = document.getElementById('line2');
-        const cityInput = document.getElementById('city');
-        const provinceInput = document.getElementById('province');
-        const postalCodeInput = document.getElementById('postalCode');
-        const countryInput = document.getElementById('country');
-        const noteInput = document.getElementById('note');
-        const errorBox = document.getElementById('checkoutError');
-        const cardFields = document.getElementById('card-fields');
-        const vnpayFields = document.getElementById('vnpay-fields');
-        const cardBrands = document.getElementById('card-brands');
-        const bankCodeInput = document.getElementById('bank-code');
-        const paymentLanguageInput = document.getElementById('payment-language');
-        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
-        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
-
-        // Use en-US grouping to get comma as thousand separator, then append Vietnamese dong symbol without space
-        function fmtAmt(value) {
-            const n = Math.round(Number(value) || 0);
-            return n.toLocaleString('en-US') + '₫';
-        }
-
-        function currentShippingRadio() {
-            return document.querySelector('input[name="shippingMethod"]:checked');
-        }
-
-        function updateShippingSummary() {
-            const selected = currentShippingRadio();
-            const shippingCost = parseFloat(selected?.dataset.cost || '0') || 0;
-            const total = subtotalValue + shippingCost - discountValue;
-
-            document.querySelectorAll('.delivery-option').forEach((option) => option.classList.remove('selected'));
-            selected?.closest('.delivery-option')?.classList.add('selected');
-
-            if (shippingCostDisplay) {
-                shippingCostDisplay.textContent = fmtAmt(shippingCost);
-            }
-            if (totalDisplay) {
-                totalDisplay.textContent = fmtAmt(total);
-            }
-        }
-
-        function currentPaymentMethod() {
-            return document.querySelector('input[name="pay-method"]:checked')?.value || 'cod';
-        }
-
-        function updateSelectedAddressSummary() {
-            const summary = document.getElementById('selectedAddressSummary');
-            const selectedOption = addressSelect?.selectedOptions?.[0];
-            if (!summary) {
-                return;
-            }
-
-            if (selectedOption && selectedOption.value) {
-                recipientNameInput.value = selectedOption.dataset.recipient || '';
-                phoneInput.value = selectedOption.dataset.phone || '';
-                line1Input.value = selectedOption.dataset.line1 || '';
-                line2Input.value = selectedOption.dataset.line2 || '';
-                cityInput.value = selectedOption.dataset.city || '';
-                provinceInput.value = selectedOption.dataset.province || '';
-                postalCodeInput.value = selectedOption.dataset.postal || '';
-                countryInput.value = selectedOption.dataset.country || '';
-            }
-
-            const parts = [
-                line1Input.value,
-                line2Input.value,
-                cityInput.value,
-                provinceInput.value,
-                postalCodeInput.value,
-                countryInput.value
-            ].filter(Boolean);
-
-            summary.innerHTML = ''
-                + '<strong>' + (recipientNameInput.value || 'Địa chỉ giao hàng') + '</strong>'
-                + '<p>' + (parts.join(', ') || 'Thông tin sẽ được lấy từ form bạn đang nhập.') + '</p>'
-                + '<p>' + (phoneInput.value || '') + '</p>';
-        }
-
-        function switchPaymentMode() {
-            const mode = currentPaymentMethod();
-
-            if (cardFields) {
-                cardFields.classList.add('hidden');
-            }
-            if (vnpayFields) {
-                vnpayFields.classList.toggle('hidden', mode !== 'vnpay');
-            }
-            if (cardBrands) {
-                cardBrands.classList.add('hidden');
-            }
-            if (primarySubmit) {
-                if (mode === 'vnpay') {
-                    primarySubmit.textContent = 'Thanh toán bằng VNPay';
-                    return;
-                }
-                primarySubmit.textContent = mode === 'vnpay' ? 'Thanh toán bằng VNPay QR' : 'Hoàn tất thanh toán';
-            }
-        }
-
-        function showError(message) {
-            if (!errorBox) {
-                return;
-            }
-            errorBox.textContent = message;
-            errorBox.style.display = 'block';
-        }
-
-        function clearError() {
-            if (!errorBox) {
-                return;
-            }
-            errorBox.textContent = '';
-            errorBox.style.display = 'none';
-        }
-
-        function validateShippingForm() {
-            if (!recipientNameInput.value.trim()) return 'Vui lòng nhập địa chỉ.';
-            if (!phoneInput.value.trim()) return 'Vui lòng nhập số điện thoại.';
-            if (!line1Input.value.trim()) return 'Vui lòng nhập địa chỉ bổ sung.';
-            if (!cityInput.value.trim()) return 'Vui lòng nhập thành phố.';
-            if (!countryInput.value.trim()) return 'Vui lòng nhập quốc gia.';
-            if (!terms?.checked) return 'Vui lòng đọc kĩ Điều khoản và Điều kiện.';
-            return null;
-        }
-
-        async function initiateVNPayPayment(orderId) {
-            const headers = {};
-            if (csrfToken && csrfHeader) {
-                headers[csrfHeader] = csrfToken;
-            }
-
-            const formData = new URLSearchParams();
-            if (bankCodeInput?.value) {
-                formData.set('bankCode', bankCodeInput.value);
-            }
-            formData.set('language', paymentLanguageInput?.value || 'vn');
-
-            const response = await fetch('${env}/api/payments/vnpay/orders/' + orderId, {
-                method: 'POST',
-                headers,
-                body: formData
-            });
-
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(data.message || 'Không thể tạo VNPay payment URL.');
-            }
-
-            if (!data.paymentUrl) {
-                throw new Error('VNPay payment URL không hợp lệ.');
-            }
-
-            window.location.replace(data.paymentUrl);
-        }
-
-        async function placeOrder() {
-            clearError();
-
-            const shippingMethod = currentShippingRadio()?.value;
-            const paymentMethod = currentPaymentMethod();
-            if (!shippingMethod) {
-                showError('Vui lòng chọn phương thức vận chuyển.');
-                return;
-            }
-
-            const validationMessage = validateShippingForm();
-            if (validationMessage) {
-                showError(validationMessage);
-                return;
-            }
-
-            if (primarySubmit) {
-                primarySubmit.disabled = true;
-            }
-
-            try {
-                const headers = {
-                    'Content-Type': 'application/json'
-                };
-                if (csrfToken && csrfHeader) {
-                    headers[csrfHeader] = csrfToken;
-                }
-
-                const response = await fetch('${env}/api/checkout', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({
-                        couponCode: sessionStorage.getItem('appliedCouponCode') || null,
-                        paymentMethod,
-                        shippingMethod,
-                        addressId: addressSelect?.value ? Number(addressSelect.value) : null,
-                        recipientName: recipientNameInput.value.trim(),
-                        phone: phoneInput.value.trim(),
-                        line1: line1Input.value.trim(),
-                        line2: line2Input.value.trim(),
-                        city: cityInput.value.trim(),
-                        province: provinceInput.value.trim(),
-                        postalCode: postalCodeInput.value.trim(),
-                        country: countryInput.value.trim(),
-                        note: noteInput?.value?.trim() || null
-                    })
-                });
-
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) {
-                    showError(data.message || 'Không thể hoàn tất thanh toán.');
-                    return;
-                }
-
-                if (!data.paymentRequired) {
-                    if (!data.orderId) {
-                        showError('Checkout thanh toán không thành công.');
-                        return;
-                    }
-                    window.location.href = '${env}/orders/' + data.orderId;
-                    return;
-                }
-                if (data.paymentRequired) {
-                    if (paymentMethod !== 'vnpay') {
-                        showError('He thong tra ve trang thai thanh toan khong phu hop.');
-                        return;
-                    }
-
-                    if (data.paymentUrl) {
-                        window.location.replace(data.paymentUrl);
-                        return;
-                    }
-
-                    await initiateVNPayPayment(data.orderId);
-                    return;
-                }
-            } catch (error) {
-                showError('Không thể hoàn tất thanh toán. Vui lòng thử lại.');
-            } finally {
-                if (primarySubmit) {
-                    primarySubmit.disabled = false;
-                }
-            }
-        }
-
-        shippingRadios.forEach((radio) => radio.addEventListener('change', updateShippingSummary));
-        paymentRadios.forEach((radio) => radio.addEventListener('change', switchPaymentMode));
-        addressSelect?.addEventListener('change', updateSelectedAddressSummary);
-
-        [
-            recipientNameInput,
-            phoneInput,
-            line1Input,
-            line2Input,
-            cityInput,
-            provinceInput,
-            postalCodeInput,
-            countryInput
-        ].forEach((input) => input?.addEventListener('input', updateSelectedAddressSummary));
-
-        primarySubmit?.addEventListener('click', function () {
-            clearError();
-            placeOrder();
-        });
-
-        updateShippingSummary();
-        updateSelectedAddressSummary();
-        switchPaymentMode();
-    })();
 </script>
+<script src="${env}/js/customer/pages/checkout-page.js"></script>
 </body>
 </html>

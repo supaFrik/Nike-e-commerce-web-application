@@ -4,11 +4,12 @@
     const headerTop = header ? header.querySelector(".header-top") : null;
     const navbar = header ? header.querySelector(".navbar") : null;
     const isMobileTopHidden = window.innerWidth <= 768;
-    const headerTopHeight = headerTop && !isMobileTopHidden ? headerTop.offsetHeight : 0;
-    const navHeight = navbar ? navbar.offsetHeight : 0;
-    const visibleHeaderHeight = header ? header.offsetHeight : headerTopHeight + navHeight;
+    const isScrolledPastTop = !isMobileTopHidden && window.scrollY >= 38;
+    const headerTopHeight = headerTop && !isMobileTopHidden && !isScrolledPastTop ? headerTop.offsetHeight : 0;
+    const navHeight = navbar ? navbar.offsetHeight : 60;
+    const visibleHeaderHeight = headerTopHeight + navHeight;
 
-    document.documentElement.style.setProperty("--header-top-height", headerTopHeight + "px");
+    document.documentElement.style.setProperty("--header-top-height", (headerTop ? headerTop.offsetHeight : 0) + "px");
     document.documentElement.style.setProperty("--header-nav-height", navHeight + "px");
     document.documentElement.style.setProperty("--header-visible-offset", visibleHeaderHeight + "px");
   }
@@ -163,7 +164,10 @@
     bindPageShowReload();
     window.addEventListener("load", syncHeaderOffset);
     window.addEventListener("resize", syncHeaderOffset, { passive: true });
-    window.addEventListener("scroll", syncStickyState, { passive: true });
+    window.addEventListener("scroll", function () {
+      syncStickyState();
+      syncHeaderOffset();
+    }, { passive: true });
 
     if (typeof ResizeObserver === "function") {
       const header = document.getElementById("header");

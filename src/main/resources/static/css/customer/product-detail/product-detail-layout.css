@@ -17,8 +17,9 @@
 }
 
 .product-images {
+  position: -webkit-sticky;
   position: sticky;
-  top: calc(var(--header-visible-offset, 98px) + var(--sticky-stack-gap, 16px));
+  top: calc(var(--header-nav-height, 60px) + var(--sticky-stack-gap, 16px));
   z-index: 20;
   align-self: start;
 }

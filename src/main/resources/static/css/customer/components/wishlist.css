@@ -1,0 +1,680 @@
+/* =============================================================================
+   NIKE WISHLIST & NOTIFICATION PANEL & HEADER REFINEMENT STYLES
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. Header: Vertical Alignment & Clean Icon/Search Spacing (No extra decoration)
+   ----------------------------------------------------------------------------- */
+.navbar .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.navbar .search-container {
+    display: flex;
+    align-items: center;
+}
+
+.navbar .search-wrapper {
+    display: flex;
+    align-items: center;
+}
+
+.navbar .search-input-wrapper {
+    display: flex;
+    align-items: center;
+    background: #f5f5f5;
+    border-radius: 100px;
+    height: 40px;
+    padding: 0 12px 0 16px;
+    box-sizing: border-box;
+    transition: background-color 0.2s ease;
+}
+
+.navbar .search-input-wrapper:hover,
+.navbar .search-input-wrapper:focus-within {
+    background: #ebebeb;
+}
+
+.navbar .search-input {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: #111111;
+    outline: none;
+    width: 170px;
+    height: 100%;
+    line-height: 40px;
+}
+
+.navbar .search-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    padding: 0;
+    margin-left: 6px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.navbar .search-icon {
+    width: 18px;
+    height: 18px;
+    display: block;
+    opacity: 0.75;
+}
+
+.navbar .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.navbar .icon-btn,
+.mobile-actions .icon-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: #111111;
+    background: transparent;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.navbar .icon-btn:hover,
+.mobile-actions .icon-btn:hover {
+    background-color: #f5f5f5;
+}
+
+.navbar .nav-icon,
+.mobile-actions .nav-icon {
+    width: 24px;
+    height: 24px;
+    display: block;
+    color: currentColor;
+    stroke-width: 1.5;
+}
+
+.wishlist-badge,
+.cart-count {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: #111111;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    line-height: 16px;
+    border-radius: 50%;
+    text-align: center;
+    padding: 0 3px;
+    box-sizing: border-box;
+    display: none;
+    pointer-events: none;
+}
+
+.wishlist-badge.is-visible {
+    display: inline-block;
+}
+
+/* -----------------------------------------------------------------------------
+   2. Product Detail: Size Selection & Favourite Button States
+   ----------------------------------------------------------------------------- */
+#wishlist-button {
+    min-height: 54px;
+    position: relative;
+    border: 1.5px solid #cacacb;
+    background: transparent;
+    color: #111111;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+#wishlist-button:hover {
+    border-color: #111111;
+}
+
+#wishlist-button .wishlist-btn-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+#wishlist-button .wishlist-heart-icon {
+    width: 20px;
+    height: 20px;
+    display: block;
+    transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+#wishlist-button .wishlist-heart-icon path {
+    fill: none;
+    stroke: #111111;
+    stroke-width: 1.8;
+}
+
+/* Favourited State: Solid black heart, text becomes Favourited */
+#wishlist-button.is-favourited,
+#wishlist-button.is-active {
+    background: transparent;
+    color: #111111;
+    border-color: #cacacb;
+}
+
+#wishlist-button.is-favourited:hover,
+#wishlist-button.is-active:hover {
+    border-color: #111111;
+}
+
+#wishlist-button.is-favourited .wishlist-heart-icon path,
+#wishlist-button.is-active .wishlist-heart-icon path {
+    fill: #111111;
+    stroke: #111111;
+}
+
+/* Loading State: Clean minimal spinner */
+#wishlist-button .wishlist-btn-spinner {
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+#wishlist-button.is-loading {
+    cursor: default;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+#wishlist-button.is-loading .wishlist-btn-content {
+    display: none;
+}
+
+#wishlist-button.is-loading .wishlist-btn-spinner {
+    display: inline-flex;
+}
+
+.spinner-svg {
+    width: 20px;
+    height: 20px;
+    animation: favBtnSpin 0.7s linear infinite;
+}
+
+.spinner-track {
+    stroke: #e5e5e5;
+}
+
+.spinner-head {
+    stroke: #111111;
+    stroke-linecap: round;
+}
+
+@keyframes favBtnSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Size Selection: Clean subtle state without shake */
+.size-selection.has-error .size-btn:not(.disabled) {
+    border-color: #111111;
+}
+
+.size-selection-error {
+    color: #d43f3a;
+    font-size: 13px;
+    margin-top: 8px;
+    font-weight: 500;
+}
+
+/* -----------------------------------------------------------------------------
+   3. Header Attached Toast: Flush beneath navbar, right-aligned (Bag & Favourites)
+   ----------------------------------------------------------------------------- */
+.nike-header-toast {
+    position: absolute;
+    top: 100%;
+    right: 48px;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    background: #ffffff;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-top: none;
+    padding: 20px 24px;
+    box-sizing: border-box;
+    z-index: 1200;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: inherit;
+}
+
+.nike-header-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.toast-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.toast-top-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toast-status-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #007d48;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.toast-status-icon svg {
+    width: 11px;
+    height: 11px;
+    stroke: #ffffff;
+    stroke-width: 2.8;
+    fill: none;
+}
+
+.toast-title-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #111111;
+    letter-spacing: -0.01em;
+}
+
+.toast-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: #707072;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.toast-close-btn:hover {
+    color: #111111;
+    background-color: #f5f5f5;
+}
+
+.toast-close-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.toast-product-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+}
+
+.toast-product-thumb {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #f5f5f5;
+    flex-shrink: 0;
+}
+
+.toast-product-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.toast-product-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111111;
+    margin: 0 0 3px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+}
+
+.toast-product-sub {
+    font-size: 13px;
+    font-weight: 400;
+    color: #707072;
+    margin: 0 0 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.toast-product-size {
+    font-size: 13px;
+    font-weight: 400;
+    color: #707072;
+    margin: 0 0 4px 0;
+}
+
+.toast-product-price {
+    font-size: 14px;
+    font-weight: 500;
+    color: #111111;
+    margin: 0;
+}
+
+.toast-actions-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast-btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    background: #ffffff;
+    color: #111111 !important;
+    border: 1.5px solid #111111;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.toast-btn-secondary:hover {
+    border-color: #707072;
+    background-color: #f7f7f7;
+}
+
+.toast-btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    background: #111111;
+    color: #ffffff !important;
+    border: none;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease;
+}
+
+.toast-btn-primary:hover {
+    background: #2b2b2b;
+}
+
+@media (max-width: 768px) {
+    .nike-header-toast {
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        top: 100%;
+        padding: 16px 18px;
+    }
+}
+
+/* -----------------------------------------------------------------------------
+   4. Favourites Page Layout
+   ----------------------------------------------------------------------------- */
+.favourites-page-container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 32px 48px 80px;
+    box-sizing: border-box;
+    min-height: 60vh;
+}
+
+.favourites-page-header {
+    margin-bottom: 28px;
+}
+
+.favourites-page-title {
+    font-size: 24px;
+    font-weight: 500;
+    color: #111111;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.01em;
+}
+
+.favourites-page-count {
+    font-size: 14px;
+    font-weight: 400;
+    color: #707072;
+}
+
+.favourites-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px 24px;
+}
+
+@media (max-width: 1024px) {
+    .favourites-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px 16px;
+    }
+    .favourites-page-container {
+        padding: 24px 24px 60px;
+    }
+}
+
+@media (max-width: 640px) {
+    .favourites-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    .favourites-page-container {
+        padding: 20px 16px 50px;
+    }
+}
+
+.fav-card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.2s ease, opacity 0.3s ease;
+}
+
+.fav-card.is-removing {
+    opacity: 0;
+    transform: scale(0.94);
+}
+
+.fav-card-image-wrap {
+    position: relative;
+    background: #f5f5f5;
+    border-radius: 4px;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.fav-card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.fav-card:hover .fav-card-image {
+    transform: scale(1.02);
+}
+
+.fav-card-remove-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.fav-card-remove-btn:hover {
+    background-color: #f7f7f7;
+    transform: scale(1.06);
+}
+
+.fav-card-remove-btn svg path {
+    fill: #111111;
+    stroke: #111111;
+}
+
+.fav-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.fav-card-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #111111;
+    margin: 0;
+    line-height: 1.35;
+}
+
+.fav-card-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.fav-card-title a:hover {
+    color: #707072;
+}
+
+.fav-card-subtitle {
+    font-size: 14px;
+    font-weight: 400;
+    color: #707072;
+    margin: 0;
+}
+
+.fav-card-price {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111111;
+    margin: 3px 0 0 0;
+}
+
+.fav-card-action {
+    margin-top: 14px;
+}
+
+.fav-card-add-to-bag {
+    display: inline-block;
+    padding: 8px 22px;
+    border-radius: 30px;
+    border: 1.5px solid #cacacb;
+    background: transparent;
+    color: #111111;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.fav-card-add-to-bag:hover {
+    border-color: #111111;
+    background-color: #f7f7f7;
+}
+
+/* Empty Favourites State */
+.favourites-empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.favourites-empty-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    color: #b0b0b2;
+}
+
+.favourites-empty-title {
+    font-size: 19px;
+    font-weight: 500;
+    color: #111111;
+    margin-bottom: 8px;
+}
+
+.favourites-empty-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: #707072;
+    margin-bottom: 24px;
+    line-height: 1.5;
+}
+
+.favourites-empty-cta {
+    display: inline-block;
+    background: #111111;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 26px;
+    border-radius: 30px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.favourites-empty-cta:hover {
+    background: #2b2b2b;
+}

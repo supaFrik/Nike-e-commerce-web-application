@@ -30,10 +30,10 @@ public class OrderItem extends BaseEntity {
     @Column(name = "product_name", nullable = false)
     private String productName;
 
-    @Column(name = "size", length = 20)
+    @Column(name = "size", length = 50)
     private String size;
 
-    @Column(name = "color", length = 50)
+    @Column(name = "color", length = 100)
     private String color;
 
     @Column(name = "unit_price", precision = 15, scale = 2, nullable = false)

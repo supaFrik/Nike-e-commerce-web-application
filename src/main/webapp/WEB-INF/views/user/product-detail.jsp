@@ -297,6 +297,9 @@
                                     </c:otherwise>
                                 </c:choose>
                             </div>
+                            <div class="size-selection-error" id="sizeSelectionError" style="display:none; color:#d43f3a; font-size:13px; margin-top:8px; font-weight:500;">
+                                <i class="fas fa-exclamation-circle" style="margin-right:4px;"></i> Vui lòng chọn kích cỡ phù hợp.
+                            </div>
                         </div>
                     </div>
 
@@ -308,9 +311,24 @@
                         </button>
                         <button id="wishlist-button"
                                 class="btn btn-outline btn-full wishlist-btn"
-                                type="button">
-                            <i class="fas fa-heart" aria-hidden="true"></i>
-                            Yêu thích
+                                type="button"
+                                data-product-id="${product.id}"
+                                data-product-name="${fn:escapeXml(product.name)}"
+                                data-product-subtitle="${fn:escapeXml(product.categoryName)}"
+                                data-product-price="${hasSale ? cfmt:format(product.salePrice) : cfmt:format(product.price)}"
+                                data-product-img="${selectedMainImage != null ? selectedMainImage.path : env.concat('/images/products/default-product.avif')}">
+                            <span class="wishlist-btn-content">
+                                <span class="wishlist-text">Favourite</span>
+                                <svg class="wishlist-heart-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                            </span>
+                            <span class="wishlist-btn-spinner" aria-hidden="true">
+                                <svg class="spinner-svg" viewBox="0 0 24 24" width="22" height="22">
+                                    <circle class="spinner-track" cx="12" cy="12" r="9" fill="none" stroke-width="2.5"></circle>
+                                    <circle class="spinner-head" cx="12" cy="12" r="9" fill="none" stroke-width="2.5" stroke-dasharray="28 28"></circle>
+                                </svg>
+                            </span>
                         </button>
                     </div>
 

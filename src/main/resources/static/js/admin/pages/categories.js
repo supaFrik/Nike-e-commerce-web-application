@@ -1,138 +1,185 @@
+/**
+ * NIKE ADMIN V2 — TAXONOMY / CATEGORY CONTROLS (categories.js)
+ */
 (function () {
-  const page = document.body.dataset.page;
-  const tableBody = document.getElementById("categoryRows");
-  const search = document.getElementById("categorySearch");
-  const saveButton = document.getElementById("saveCategoryButton");
-  const nameInput = document.getElementById("catName");
-  const slugInput = document.getElementById("catSlug");
-  const formMessage = document.getElementById("categoryFormMessage");
+  "use strict";
+
   let categories = [];
-
-  function ctx() {
-    return (window.APP_CTX || "").replace(/\/$/, "");
-  }
-
-  function csrfHeaders() {
-    const csrf = window.APP_CSRF || {};
-    if (!csrf.token || !csrf.headerName) {
-      return {};
-    }
-    return { [csrf.headerName]: csrf.token };
-  }
-
-  function setFormMessage(message, isError) {
-    if (!formMessage) {
-      return;
-    }
-
-    formMessage.style.display = message ? "block" : "none";
-    formMessage.textContent = message || "";
-    formMessage.className = isError ? "error-message" : "success-message";
-  }
-
-  function slugify(value) {
-    return String(value || "")
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-  }
+  const elements = {
+    tableBody: document.getElementById("categoryRows"),
+    search: document.getElementById("categorySearch"),
+    countBadge: document.getElementById("categoryCountBadge"),
+    openAddBtn: document.getElementById("openAddCategoryBtn"),
+    backdrop: document.getElementById("categoryDrawerBackdrop"),
+    closeBtn: document.getElementById("catDrawerCloseBtn"),
+    cancelBtn: document.getElementById("catDrawerCancelBtn"),
+    saveBtn: document.getElementById("catDrawerSaveBtn"),
+    title: document.getElementById("catDrawerTitle"),
+    idInput: document.getElementById("editCategoryId"),
+    nameInput: document.getElementById("catNameInput")
+  };
 
   async function loadCategories() {
-    const response = await fetch(`${ctx()}/admin/api/page-data/categories`, {
-      headers: { Accept: "application/json" }
-    });
-    if (!response.ok) {
-      throw new Error("Không thể tải dữ liệu danh mục.");
-    }
-    categories = await response.json();
-    renderRows("");
-  }
-
-  function renderRows(query) {
-    if (!tableBody) {
-      return;
-    }
-
-    const filtered = categories.filter((category) =>
-      category.name.toLowerCase().includes((query || "").toLowerCase())
-    );
-
-    tableBody.innerHTML = filtered.length ? filtered.map((category) => `
-      <tr>
-        <td>${category.id}</td>
-        <td>${category.name}</td>
-        <td>${category.productCount}</td>
-      </tr>
-    `).join("") : `
-      <tr>
-        <td colspan="3">
-          <div class="empty-state">Không tìm thấy danh mục phù hợp.</div>
-        </td>
-      </tr>
-    `;
-  }
-
-  search?.addEventListener("input", () => renderRows(search.value));
-  nameInput?.addEventListener("input", () => {
-    if (slugInput) {
-      slugInput.value = slugify(nameInput.value);
-    }
-    setFormMessage("", true);
-  });
-
-  saveButton?.addEventListener("click", async () => {
-    const name = (nameInput?.value || "").trim();
-    if (!name) {
-      setFormMessage("Category name is required.", true);
-      nameInput?.focus();
-      return;
-    }
-
-    saveButton.disabled = true;
-    setFormMessage("", true);
-
     try {
-      const response = await fetch(`${ctx()}/admin/api/categories`, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          ...csrfHeaders()
-        },
-        body: JSON.stringify({ name })
-      });
-
-      if (!response.ok) {
-        const errorBody = await response.json().catch(() => null);
-        throw new Error(errorBody?.message || "Failed to create category.");
-      }
-
-      const payload = await response.json();
-      setFormMessage("Category created successfully.", false);
-      window.setTimeout(() => {
-        window.location.href = `${ctx()}${payload.redirectUrl || "/admin/category/list"}`;
-      }, 300);
-    } catch (error) {
-      setFormMessage(error.message || "Failed to create category.", true);
-    } finally {
-      saveButton.disabled = false;
+      const url = `${AdminApi.ctx()}/admin/api/page-data/categories`;
+      categories = await AdminApi.fetchJson(url);
+      renderTable(elements.search?.value || "");
+    } catch (err) {
+      console.error("Lỗi tải danh mục:", err);
+      AdminToast.error("Không thể tải danh mục: " + err.message);
     }
-  });
-
-  if (page !== "category-list" || !tableBody) {
-    return;
   }
 
-  loadCategories().catch((error) => {
-    if (tableBody) {
-      tableBody.innerHTML = `
+  function renderTable(query) {
+    if (!elements.tableBody) return;
+
+    const q = (query || "").trim().toLowerCase();
+    const filtered = categories.filter(c => c.name.toLowerCase().includes(q));
+
+    if (elements.countBadge) {
+      elements.countBadge.textContent = `${filtered.length} / ${categories.length} danh mục`;
+    }
+
+    if (!filtered.length) {
+      elements.tableBody.innerHTML = `
         <tr>
-          <td colspan="3">
-            <div class="empty-state">${error.message}</div>
+          <td colspan="4" style="text-align:center; padding:32px 0; color:var(--av2-ink-500);">
+            Không tìm thấy danh mục nào phù hợp.
           </td>
         </tr>
       `;
+      return;
     }
-  });
+
+    elements.tableBody.innerHTML = filtered.map(c => `
+      <tr>
+        <td style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-400);">#${c.id}</td>
+        <td>
+          <div style="font-weight:700; font-size:0.92rem; color:var(--av2-ink-950);">${AdminApi.escapeHtml(c.name)}</div>
+        </td>
+        <td style="text-align:center;">
+          <span class="av2-badge ${c.productCount > 0 ? "av2-badge-info" : "av2-badge-neutral"}">
+            ${c.productCount} sản phẩm
+          </span>
+        </td>
+        <td style="text-align:right;">
+          <div style="display:inline-flex; gap:6px;">
+            <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 10px;" type="button" data-action="edit" data-id="${c.id}" data-name="${AdminApi.escapeHtml(c.name)}">
+              Sửa
+            </button>
+            <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 10px; color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${c.id}" data-name="${AdminApi.escapeHtml(c.name)}">
+              Xóa
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    elements.tableBody.querySelectorAll("[data-action='edit']").forEach(btn => {
+      btn.addEventListener("click", () => openEditDrawer(Number(btn.dataset.id), btn.dataset.name));
+    });
+
+    elements.tableBody.querySelectorAll("[data-action='delete']").forEach(btn => {
+      btn.addEventListener("click", () => deleteCategory(Number(btn.dataset.id), btn.dataset.name));
+    });
+  }
+
+  function openAddDrawer() {
+    elements.title.textContent = "Thêm danh mục mới";
+    elements.idInput.value = "";
+    elements.nameInput.value = "";
+    elements.backdrop.classList.add("is-open");
+    elements.nameInput.focus();
+  }
+
+  function openEditDrawer(id, name) {
+    elements.title.textContent = "Chỉnh sửa danh mục #" + id;
+    elements.idInput.value = String(id);
+    elements.nameInput.value = name;
+    elements.backdrop.classList.add("is-open");
+    elements.nameInput.focus();
+  }
+
+  function closeDrawer() {
+    elements.backdrop.classList.remove("is-open");
+    elements.idInput.value = "";
+    elements.nameInput.value = "";
+  }
+
+  async function saveCategory() {
+    const name = (elements.nameInput.value || "").trim();
+    if (!name) {
+      AdminToast.error("Vui lòng nhập tên danh mục.");
+      elements.nameInput.focus();
+      return;
+    }
+
+    const id = elements.idInput.value;
+    const isEdit = Boolean(id);
+    const url = isEdit ? `${AdminApi.ctx()}/admin/api/categories/${id}` : `${AdminApi.ctx()}/admin/api/categories`;
+    const method = isEdit ? "PUT" : "POST";
+
+    try {
+      elements.saveBtn.disabled = true;
+      elements.saveBtn.innerHTML = `<span>Đang lưu...</span>`;
+
+      await AdminApi.fetchJson(url, {
+        method,
+        body: JSON.stringify({ name })
+      });
+
+      AdminToast.success(isEdit ? "Đã cập nhật danh mục thành công!" : "Đã tạo danh mục mới thành công!");
+      closeDrawer();
+      await loadCategories();
+    } catch (err) {
+      console.error("Lỗi lưu danh mục:", err);
+      AdminToast.error("Không thể lưu danh mục: " + err.message);
+    } finally {
+      elements.saveBtn.disabled = false;
+      elements.saveBtn.innerHTML = `<span>Lưu danh mục</span>`;
+    }
+  }
+
+  async function deleteCategory(id, name) {
+    const ok = await AdminModal.confirm({
+      title: "Xóa danh mục",
+      message: `Bạn có chắc chắn muốn xóa danh mục "${name}"? Thao tác này không thể hoàn tác.`,
+      confirmText: "Xóa danh mục",
+      cancelText: "Hủy",
+      isDanger: true
+    });
+    if (!ok) return;
+
+    try {
+      const url = `${AdminApi.ctx()}/admin/api/categories/${id}`;
+      await AdminApi.fetchJson(url, { method: "DELETE" });
+      AdminToast.success(`Đã xóa danh mục "${name}" thành công.`);
+      await loadCategories();
+    } catch (err) {
+      console.error("Lỗi xóa danh mục:", err);
+      AdminToast.error(err.message || "Không thể xóa danh mục.");
+    }
+  }
+
+  function init() {
+    elements.search?.addEventListener("input", (e) => renderTable(e.target.value));
+    elements.openAddBtn?.addEventListener("click", openAddDrawer);
+    elements.closeBtn?.addEventListener("click", closeDrawer);
+    elements.cancelBtn?.addEventListener("click", closeDrawer);
+    elements.saveBtn?.addEventListener("click", saveCategory);
+
+    elements.backdrop?.addEventListener("click", (e) => {
+      if (e.target === elements.backdrop) closeDrawer();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && elements.backdrop?.classList.contains("is-open")) {
+        closeDrawer();
+      }
+    });
+
+    loadCategories();
+  }
+
+  init();
 })();

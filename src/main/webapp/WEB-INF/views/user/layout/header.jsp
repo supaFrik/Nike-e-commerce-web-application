@@ -210,13 +210,13 @@
                             </form>
                         </div>
                     </div>
-                    
                     <div class="nav-actions">
-                            <button class="icon-btn wishlist-btn" aria-label="Yêu thích">
+                        <a href="${env}/favourites" class="icon-btn wishlist-btn" aria-label="Yêu thích">
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                             </svg>
-                        </button>
+                            <span class="wishlist-badge">0</span>
+                        </a>
                         <a href="${env}/cart" class="icon-btn cart-btn" aria-label="Giỏ hàng">
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
@@ -254,6 +254,12 @@
                             </a>
                         </c:otherwise>
                     </c:choose>
+                    <a href="${env}/favourites" class="icon-btn mobile-wishlist-btn wishlist-btn" aria-label="Yêu thích">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        <span class="wishlist-badge">0</span>
+                    </a>
                     <a href="${env}/cart" class="icon-btn mobile-cart-btn" aria-label="Giỏ hàng">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
@@ -365,5 +371,30 @@
             </div>
         </div>
     </nav>
+
+    <!-- Attached Nike Header Notification Panel (Toast) -->
+    <div class="nike-header-toast" id="nikeNotificationToast" role="status" aria-live="polite">
+        <div class="toast-top-bar">
+            <div class="toast-top-status">
+                <div class="toast-status-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <span class="toast-title-text" id="toastTitleText">Added to Bag</span>
+            </div>
+            <button type="button" class="toast-close-btn" id="toastCloseBtn" aria-label="Close notification">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div class="toast-product-row">
+            <img src="" alt="" class="toast-product-thumb" id="toastThumb" />
+            <div class="toast-product-details">
+                <div class="toast-product-title" id="toastTitle"></div>
+                <div class="toast-product-sub" id="toastSub"></div>
+                <div class="toast-product-size" id="toastSize"></div>
+                <div class="toast-product-price" id="toastPrice"></div>
+            </div>
+        </div>
+        <div class="toast-actions-group" id="toastActions"></div>
+    </div>
 </header>
 

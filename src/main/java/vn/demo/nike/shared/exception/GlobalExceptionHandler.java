@@ -51,7 +51,57 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrity(Exception e) {
         log.warn("Data integrity violation", e);
-        return error(HttpStatus.BAD_REQUEST, "Request violates data integrity rules.");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Yêu cầu vi phạm ràng buộc dữ liệu (Data Integrity Conflict).",
+                Instant.now().toEpochMilli(),
+                "DATA_INTEGRITY_CONFLICT"
+        ));
+    }
+
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidationException(org.springframework.web.bind.MethodArgumentNotValidException ex) {
+        java.util.List<ErrorResponse.FieldErrorDetail> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(fieldError -> new ErrorResponse.FieldErrorDetail(fieldError.getField(), fieldError.getDefaultMessage()))
+                .toList();
+        String message = errors.isEmpty() ? "Dữ liệu không hợp lệ" : errors.get(0).message();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                message,
+                Instant.now().toEpochMilli(),
+                "VALIDATION_FAILED",
+                errors
+        ));
+    }
+
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(org.springframework.http.converter.HttpMessageNotReadableException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Dữ liệu JSON không đúng định dạng.",
+                Instant.now().toEpochMilli(),
+                "MALFORMED_JSON"
+        ));
+    }
+
+    @ExceptionHandler(org.springframework.orm.ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleOptimisticLock(org.springframework.orm.ObjectOptimisticLockingFailureException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Dữ liệu đã bị thay đổi bởi thao tác khác. Vui lòng tải lại trang và thử lại.",
+                Instant.now().toEpochMilli(),
+                "CONCURRENT_MODIFICATION"
+        ));
+    }
+
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(org.springframework.security.access.AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ErrorResponse(
+                HttpStatus.FORBIDDEN.value(),
+                "Bạn không có quyền thực hiện thao tác này.",
+                Instant.now().toEpochMilli(),
+                "FORBIDDEN"
+        ));
     }
 
     @ExceptionHandler(ProductNotFoundException.class)

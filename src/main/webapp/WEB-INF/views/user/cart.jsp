@@ -14,11 +14,22 @@
     <title>Giỏ hàng - Nike</title>
 
     <jsp:include page="/WEB-INF/views/user/layout/css.jsp" />
-        <link rel="stylesheet" href="${env}/css/customer/cart/cart.css">
+    <link rel="stylesheet" href="${env}/css/customer/cart/cart.css">
 </head>
 <body>
 <div id="appRuntime" hidden data-app-ctx="${env}" data-csrf-token="${_csrf.token}" data-csrf-header="${_csrf.headerName}"></div>
-<jsp:include page="/WEB-INF/views/user/layout/order-process.jsp" />
+
+<!-- Standard Global Nike Header (Ref 1) -->
+<jsp:include page="/WEB-INF/views/user/layout/header.jsp" />
+
+<!-- Nike Promo Banner (Ref 1) -->
+<div class="nike-cart-promo-banner">
+    <div class="container text-center">
+        <span class="promo-banner-text">
+            <strong>FREE DELIVERY</strong> Applies to orders of 5.000.000₫ or more. <a href="javascript:void(0)" class="promo-details-link">View details</a>
+        </span>
+    </div>
+</div>
 
 <main class="cart-main">
     <div class="container">
@@ -35,8 +46,8 @@
                     <i class="fas fa-shopping-bag"></i>
                 </div>
                 <h2>Giỏ hàng của bạn đang trống</h2>
-                <p>Khi bạn thêm sản phẩm vào giỏ, chúng sẽ hiển thị ở đây. Bắt đầu mua sắm ngay bây giờ?</p>
-                <a href="${env}/products/list" class="btn btn-primary">Bắt đầu</a>
+                <p>Khi bạn thêm sản phẩm vào giỏ, chúng sẽ hiển thị ở đây. Bắt đầu khám phá bộ sưu tập Nike ngay bây giờ?</p>
+                <a href="${env}/products/list" class="btn btn-primary start-shopping-btn">Bắt đầu mua sắm</a>
             </div>
 
             <div class="cart-layout" id="cartLayout" style="${empty cart.items ? 'display:none;' : 'display:grid;'}">
@@ -50,23 +61,25 @@
                                 <div class="item-details">
                                     <div class="item-header">
                                         <div class="item-info">
-                                            <h3>${cartItem.productName}</h3>
+                                            <h3 class="item-title">${cartItem.productName}</h3>
                                             <p class="item-category">${cartItem.categoryName}</p>
-                                            <p class="item-size">Kích thước: ${cartItem.size}</p>
-                                            <p class="item-color">Màu: ${cartItem.colorName}</p>
-                                            <p class="item-color">Đơn giá: ${cfmt:format(cartItem.unitPrice)}</p>
-                                            <p class="item-color">
-                                                <c:choose>
-                                                    <c:when test="${cartItem.active}">Tồn kho: ${cartItem.stock}</c:when>
-                                                    <c:otherwise>Biến thể không còn hoạt động</c:otherwise>
-                                                </c:choose>
-                                            </p>
+                                            <p class="item-color">${cartItem.colorName}</p>
+                                            <p class="item-size">Kích cỡ: ${cartItem.size}</p>
                                         </div>
                                         <div class="item-price">
                                             ${cfmt:format(cartItem.lineTotal)}
                                         </div>
                                     </div>
+
                                     <div class="item-actions">
+                                        <button
+                                                type="button"
+                                                class="action-icon-btn remove-btn"
+                                                title="Xóa sản phẩm"
+                                                data-remove-cart-item="${cartItem.cartItemId}">
+                                            <i class="far fa-trash-alt"></i>
+                                        </button>
+
                                         <div class="quantity-controls">
                                             <button
                                                     type="button"
@@ -77,12 +90,7 @@
                                                 <i class="fas fa-minus"></i>
                                             </button>
 
-                                            <input
-                                                    type="text"
-                                                    class="quantity-input"
-                                                    value="${cartItem.quantity}"
-                                                    id="qty-${cartItem.cartItemId}"
-                                                    readonly>
+                                            <span class="quantity-value" id="qty-${cartItem.cartItemId}">${cartItem.quantity}</span>
 
                                             <button
                                                     type="button"
@@ -93,87 +101,191 @@
                                                 <i class="fas fa-plus"></i>
                                             </button>
                                         </div>
+
                                         <button
                                                 type="button"
-                                                class="remove-btn"
-                                                title="Xóa sản phẩm"
-                                                data-remove-cart-item="${cartItem.cartItemId}">
-                                            <i class="fas fa-trash-alt"></i>
+                                                class="action-icon-btn wishlist-btn"
+                                                title="Lưu vào yêu thích"
+                                                data-product-id="${cartItem.productId}"
+                                                data-product-name="${cartItem.productName}"
+                                                data-product-category="${cartItem.categoryName}"
+                                                data-product-size="${cartItem.size}"
+                                                data-product-price="${cartItem.unitPrice}"
+                                                data-product-img="${cartItem.imageUrl}">
+                                            <i class="far fa-heart"></i>
                                         </button>
+                                    </div>
+
+                                    <div class="item-shipping-info">
+                                        <div class="shipping-line">
+                                            <span class="shipping-label">Vận chuyển:</span>
+                                            <span class="shipping-value">Dự kiến giao hàng trong 2 - 4 ngày làm việc</span>
+                                        </div>
+                                        <div class="pickup-line">
+                                            <span class="pickup-label">Nhận tại cửa hàng:</span>
+                                            <a href="javascript:void(0)" class="pickup-link">Tìm cửa hàng gần nhất</a>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </c:forEach>
                     </div>
 
+                    <div class="member-benefits-banner">
+                        <i class="fas fa-box-open"></i>
+                        <span>Miễn phí đổi trả trong 30 ngày cho thành viên Nike. <a href="javascript:void(0)" class="learn-more-link">Tìm hiểu thêm</a></span>
+                    </div>
+
+                    <!-- Favorites Section below Cart Items -->
+                    <div class="cart-favorites-section" id="cartFavoritesSection">
+                        <h2 class="favorites-title">Yêu thích</h2>
+                        <div class="favorites-content" id="favoritesContent">
+                            <p class="favorites-empty-text" id="favoritesEmptyText">Chưa có sản phẩm nào được lưu vào danh sách yêu thích.</p>
+                            <div class="favorites-grid" id="favoritesGrid" style="display:none;"></div>
+                        </div>
+                    </div>
+
                     <div class="cart-actions">
                         <a href="${env}/" class="back-to-shop">
                             <i class="fas fa-arrow-left"></i>
-                            Trở lại
+                            Tiếp tục mua sắm
                         </a>
                     </div>
                 </div>
 
                 <div class="cart-summary">
-                    <h3 class="summary-title">Tóm tắt đơn hàng</h3>
+                    <h3 class="summary-title">Tóm tắt</h3>
 
-                    <div class="promo-section">
-                        <div class="promo-input">
-                            <input type="text" placeholder="Mã giảm giá" class="promo-code" id="promoCode">
-                            <button type="button" class="apply-promo-btn" id="applyPromoBtn">Áp dụng</button>
+                    <!-- Promo Code Accordion -->
+                    <div class="promo-accordion" id="promoAccordion">
+                        <button type="button" class="promo-toggle-btn" id="promoToggleBtn" aria-expanded="false">
+                            <span>Bạn có mã giảm giá?</span>
+                            <i class="fas fa-chevron-down promo-icon" id="promoIcon"></i>
+                        </button>
+                        <div class="promo-content" id="promoContent" style="display: none;">
+                            <div class="promo-input-group">
+                                <input type="text" placeholder="Nhập mã giảm giá" class="promo-code" id="promoCode">
+                                <button type="button" class="apply-promo-btn" id="applyPromoBtn">Áp dụng</button>
+                            </div>
                         </div>
                     </div>
 
                     <div class="order-summary">
                         <div class="summary-row">
-                            <span>Tạm tính</span>
+                            <span>Tạm tính <i class="far fa-question-circle tooltip-icon" title="Tổng giá trị sản phẩm trước khuyến mãi"></i></span>
                             <span id="subtotalAmount">${cfmt:format(cart.subtotal)}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Phí vận chuyển dự tính</span>
+                            <span id="shippingFeeText">Miễn phí</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Thuế dự tính <i class="far fa-question-circle tooltip-icon" title="Đã bao gồm thuế giá trị gia tăng"></i></span>
+                            <span>—</span>
                         </div>
                         <div class="summary-row discount-row" id="discountRow" style="${cart.discount > 0 ? 'display:flex;' : 'display:none;'}">
                             <span>Giảm giá</span>
-                            <span id="discountAmount">${cfmt:format(cart.discount)}</span>
+                            <span id="discountAmount">-${cfmt:format(cart.discount)}</span>
                         </div>
                         <div class="summary-row total-row">
-                            <span>Tổng</span>
+                            <span>Tổng cộng</span>
                             <span id="totalAmount">${cfmt:format(cart.total)}</span>
                         </div>
                     </div>
 
-                    <div class="cart-note" style="font-size:0.85rem;color:#666;margin-top:6px;">
-                        Phí vận chuyển và thuế sẽ được tính tại bước thanh toán.
-                    </div>
-
-                    <a href="${env}/checkout" id="checkoutLink">
-                        <button class="checkout-btn" id="checkoutBtn" <c:if test="${cart.itemCount == 0}">disabled</c:if>>
-                            Thanh toán
-                        </button>
-                    </a>
-
-                    <div class="payment-methods">
-                        <p>Chúng tôi chấp nhận:</p>
-                        <div class="payment-icons">
-                            <i class="fab fa-cc-visa"></i>
-                            <i class="fab fa-cc-mastercard"></i>
-                            <i class="fab fa-cc-amex"></i>
-                            <i class="fab fa-cc-paypal"></i>
-                            <i class="fab fa-apple-pay"></i>
+                    <!-- Free Shipping Progress Section (Directly under Total like Nike Ref) -->
+                    <div class="free-shipping-section" id="freeShippingSection">
+                        <div class="free-shipping-status" id="freeShippingMessage">
+                            Bạn đã đủ điều kiện nhận giao hàng miễn phí!
+                        </div>
+                        <div class="free-shipping-bar-wrapper">
+                            <div class="free-shipping-bar">
+                                <div class="free-shipping-fill" id="freeShippingFill" style="width: 100%;"></div>
+                            </div>
+                            <span class="free-shipping-goal" id="freeShippingGoal">1.000.000₫</span>
                         </div>
                     </div>
 
-                    <div class="security-info">
-                        <i class="fas fa-shield-alt"></i>
-                        <div class="security-text">
-                            <strong>Thanh toán an toàn</strong>
-                            <p>Thông tin thanh toán của bạn được mã hóa và an toàn.</p>
-                        </div>
+                    <div class="checkout-actions">
+                        <a href="${env}/checkout" id="checkoutLink" class="checkout-link">
+                            <button class="checkout-btn" id="checkoutBtn" <c:if test="${cart.itemCount == 0}">disabled</c:if>>
+                                Thanh toán
+                            </button>
+                        </a>
+                        <a href="${env}/checkout?gateway=vnpay" class="vnpay-quick-btn" id="vnpayQuickBtn">
+                            <span>Thanh toán nhanh qua</span>
+                            <span class="vnpay-badge">VNPay <strong>QR</strong></span>
+                        </a>
+                    </div>
+
+                    <div class="legal-disclaimer">
+                        Bằng việc nhấn Thanh toán, bạn đồng ý với Điều khoản Sử dụng và Chính sách Mua bán & Đổi trả của Nike.
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- "Bạn có thể thích" / "You Might Also Like" Recommendation Carousel (Ref 1) -->
+        <section class="cart-recommendations-section" id="cartRecommendationsSection">
+            <div class="recommendations-top-bar">
+                <h2 class="recommendations-heading">Bạn có thể thích</h2>
+                <div class="recommendations-nav-actions">
+                    <button type="button" class="skip-recommendations-link" id="skipRecommendationsBtn">Bỏ qua gợi ý</button>
+                    <div class="carousel-nav-arrows">
+                        <button type="button" class="carousel-arrow-btn" id="recomPrevBtn" aria-label="Gợi ý trước">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="carousel-arrow-btn" id="recomNextBtn" aria-label="Gợi ý tiếp theo">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recommendations-track-wrapper">
+                <div class="recommendations-track" id="recommendationsTrack">
+                    <c:forEach var="item" items="${recommendedProducts}" begin="0" end="7">
+                        <div class="recommendation-card">
+                            <a href="${env}/product-detail?id=${item.id}" class="recommendation-image-box">
+                                <c:choose>
+                                    <c:when test="${not empty item.heroImg}">
+                                        <img src="${item.heroImg}" alt="<c:out value='${item.name}'/>" loading="lazy">
+                                    </c:when>
+                                    <c:otherwise>
+                                        <img src="${env}/images/products/default-product.avif" alt="<c:out value='${item.name}'/>" loading="lazy">
+                                    </c:otherwise>
+                                </c:choose>
+                            </a>
+                            <div class="recommendation-info">
+                                <h3 class="recommendation-title">
+                                    <a href="${env}/product-detail?id=${item.id}"><c:out value="${item.name}"/></a>
+                                </h3>
+                                <p class="recommendation-category"><c:out value="${not empty item.categoryName ? item.categoryName : 'Giày & Thời trang thể thao'}"/></p>
+                                <div class="recommendation-pricing">
+                                    <span class="recommendation-price-current">
+                                        ${cfmt:format(item.hasSale ? item.salePrice : item.price)}
+                                    </span>
+                                    <c:if test="${item.hasSale}">
+                                        <span class="recommendation-price-original">
+                                            ${cfmt:format(item.price)}
+                                        </span>
+                                    </c:if>
+                                </div>
+                            </div>
+                        </div>
+                    </c:forEach>
+                </div>
+            </div>
+        </section>
     </div>
 </main>
 
+<!-- Standard Global Nike Footer (Ref 1) -->
+<jsp:include page="/WEB-INF/views/user/layout/footer.jsp" />
+<jsp:include page="/WEB-INF/views/user/layout/js.jsp" />
+
 <script src="${env}/js/common/runtime.js"></script>
+<script src="${env}/js/customer/components/wishlist.js"></script>
 <script src="${env}/js/customer/pages/cart.js"></script>
 </body>
 </html>

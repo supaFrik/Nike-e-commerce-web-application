@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.demo.nike.features.coupon.dto.request.ApplyCouponRequest;
 import vn.demo.nike.features.coupon.dto.request.CouponCreateRequest;
+import vn.demo.nike.features.coupon.dto.response.AdminCouponResponse;
 import vn.demo.nike.features.coupon.dto.response.CouponCalculationResponse;
 import vn.demo.nike.features.coupon.dto.response.CouponResponse;
 import vn.demo.nike.features.coupon.entity.Coupon;
@@ -19,6 +20,7 @@ import vn.demo.nike.features.coupon.repository.CouponRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -93,5 +95,48 @@ public class CouponService {
                 .orElseThrow(() -> new CouponNotFoundException(code));
         coupon.setUsageCount(coupon.getUsageCount() + 1);
         couponRepository.save(coupon);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminCouponResponse> listAllCoupons() {
+        return couponRepository.findAll().stream()
+                .sorted((a, b) -> Long.compare(b.getId(), a.getId()))
+                .map(this::toAdminResponse)
+                .toList();
+    }
+
+    @Transactional
+    public AdminCouponResponse toggleCouponActive(Long id) {
+        Coupon coupon = couponRepository.findById(id)
+                .orElseThrow(() -> new CouponNotFoundException("Coupon #" + id + " not found"));
+        coupon.setActive(!Boolean.TRUE.equals(coupon.getActive()));
+        Coupon saved = couponRepository.save(coupon);
+        return toAdminResponse(saved);
+    }
+
+    @Transactional
+    public void deleteCoupon(Long id) {
+        if (!couponRepository.existsById(id)) {
+            throw new CouponNotFoundException("Coupon #" + id + " not found");
+        }
+        couponRepository.deleteById(id);
+    }
+
+    private AdminCouponResponse toAdminResponse(Coupon coupon) {
+        return new AdminCouponResponse(
+                coupon.getId(),
+                coupon.getVersion(),
+                coupon.getCode(),
+                coupon.getDescription(),
+                coupon.getDiscountType(),
+                coupon.getDiscountValue(),
+                coupon.getMinimumOrderAmount(),
+                coupon.getMaximumDiscount(),
+                coupon.getStartDate(),
+                coupon.getEndDate(),
+                coupon.getUsageLimit(),
+                coupon.getUsageCount(),
+                coupon.getActive()
+        );
     }
 }

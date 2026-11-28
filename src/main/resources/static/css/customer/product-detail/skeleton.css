@@ -1,5 +1,5 @@
 .product-detail-page.is-loading {
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .pdp-skeleton {

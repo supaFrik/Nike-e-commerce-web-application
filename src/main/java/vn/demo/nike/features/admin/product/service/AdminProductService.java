@@ -7,6 +7,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import vn.demo.nike.features.admin.product.dto.request.AdminProductColorRequest;
+import vn.demo.nike.features.admin.product.dto.request.AdminStockUpdateRequest;
+import vn.demo.nike.features.admin.product.dto.response.AdminProductVariantMatrixResponse;
+import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
+import java.util.ArrayList;
 import vn.demo.nike.features.admin.product.dto.response.AdminCreatedProductResponse;
 import vn.demo.nike.features.admin.product.dto.response.AdminProductCategoryOptionResponse;
 import vn.demo.nike.features.admin.product.dto.request.AdminProductCreateRequest;
@@ -41,6 +45,7 @@ public class AdminProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final CartItemRepository cartItemRepository;
+    private final ProductVariantRepository productVariantRepository;
     private final ProductValidationService productValidationService;
     private final ProductCleanupService productCleanupService;
     private final ProductBuilderService productBuilderService;
@@ -153,6 +158,114 @@ public class AdminProductService {
         return categoryRepository.findAll(Sort.by(Sort.Direction.ASC, "name")).stream()
                 .map(category -> new AdminProductCategoryOptionResponse(category.getId(), category.getName()))
                 .toList();
+    }
+
+    @Transactional
+    public AdminProductVariantMatrixResponse getVariantMatrix(Long productId) {
+        Product product = productRepository.findWithMatrixById(productId)
+                .orElseThrow(() -> new ProductNotFoundException(productId));
+
+        String mainImg = null;
+        int totalStock = 0;
+
+        List<AdminProductVariantMatrixResponse.ColorwayGroup> colorways = new ArrayList<>();
+        for (ProductColor color : product.getColors()) {
+            String colorImg = null;
+            if (color.getImages() != null && !color.getImages().isEmpty()) {
+                for (ProductImage img : color.getImages()) {
+                    if (Boolean.TRUE.equals(img.getIsMainForColor())) {
+                        colorImg = ProductImageUrlResolverUtil.toPublicUrl(img.getUrl());
+                        break;
+                    }
+                }
+                if (colorImg == null) {
+                    colorImg = ProductImageUrlResolverUtil.toPublicUrl(color.getImages().get(0).getUrl());
+                }
+            }
+            if (mainImg == null) {
+                mainImg = colorImg;
+            }
+
+            List<AdminProductVariantMatrixResponse.VariantItem> variantItems = new ArrayList<>();
+            if (color.getVariants() != null) {
+                for (ProductVariant v : color.getVariants()) {
+                    int st = v.getStock() != null ? v.getStock() : 0;
+                    totalStock += st;
+                    variantItems.add(new AdminProductVariantMatrixResponse.VariantItem(
+                            v.getId(),
+                            v.getSku(),
+                            v.getSize(),
+                            st,
+                            v.getActive(),
+                            v.getVersion()
+                    ));
+                }
+            }
+            variantItems.sort(Comparator.comparing(AdminProductVariantMatrixResponse.VariantItem::size));
+
+            colorways.add(new AdminProductVariantMatrixResponse.ColorwayGroup(
+                    color.getId(),
+                    color.getColorName(),
+                    color.getHexCode(),
+                    colorImg,
+                    variantItems
+            ));
+        }
+
+        return new AdminProductVariantMatrixResponse(
+                product.getId(),
+                product.getName(),
+                product.getCategory() != null ? product.getCategory().getName() : "Chưa phân loại",
+                product.getPrice(),
+                product.getSalePrice(),
+                product.getProductStatus() != null ? product.getProductStatus().name() : "ACTIVE",
+                mainImg,
+                totalStock,
+                colorways
+        );
+    }
+
+    @Transactional
+    public AdminProductVariantMatrixResponse updateVariantStock(Long productId, AdminStockUpdateRequest request) {
+        Product product = productRepository.findWithMatrixById(productId)
+                .orElseThrow(() -> new ProductNotFoundException(productId));
+
+        Map<Long, ProductVariant> variantMap = product.getColors().stream()
+                .flatMap(c -> c.getVariants().stream())
+                .filter(v -> v.getId() != null)
+                .collect(Collectors.toMap(ProductVariant::getId, v -> v));
+
+        for (AdminStockUpdateRequest.VariantStockItem item : request.items()) {
+            ProductVariant variant = variantMap.get(item.variantId());
+            if (variant == null) {
+                throw new IllegalArgumentException("Biến thể #" + item.variantId() + " không thuộc về sản phẩm này.");
+            }
+
+            if (item.expectedVersion() != null && !item.expectedVersion().equals(variant.getVersion())) {
+                throw new org.springframework.orm.ObjectOptimisticLockingFailureException(ProductVariant.class, variant.getId());
+            }
+
+            variant.setStock(Math.max(0, item.stock()));
+            productVariantRepository.save(variant);
+        }
+
+        int newTotalStock = product.getColors().stream()
+                .flatMap(c -> c.getVariants().stream())
+                .map(ProductVariant::getStock)
+                .filter(Objects::nonNull)
+                .reduce(0, Integer::sum);
+
+        if (newTotalStock == 0) {
+            product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK);
+        } else if (newTotalStock <= 10) {
+            product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT);
+        } else if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK
+                || product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT) {
+            product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE);
+        }
+
+        productRepository.save(product);
+        return getVariantMatrix(productId);
     }
 
     private Map<Long, ProductImage> indexExistingImages(Product product) {

@@ -253,14 +253,14 @@
     --breakpoint-l: 1440px;
     --breakpoint-xl: 1920px;
     --form-shadow-focus: 0 0 0 12px #F5F5F5;
-    /* Typography: Trade Gothic + Helvetica stacks */
-    --font-family-heading: "Trade Gothic", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --font-family-body: "Trade Gothic", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --font-family-body-alt: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    /* Typography: Nike Clean Stack (Helvetica Neue + Inter + System Sans) */
+    --font-family-heading: "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-family-body: "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-family-body-alt: "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     /* New indirection variable so we can swap body font per scope */
     --font-family-body-current: var(--font-family-body);
     --font-family: var(--font-family-body);
-    --font-family-hero: 'Hildera', 'hilderaregular', "Trade Gothic", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-family-hero: 'Hildera', 'hilderaregular', "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
 }
 
 /* Hildera font (hero display) */

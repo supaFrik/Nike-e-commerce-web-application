@@ -42,6 +42,7 @@ import java.nio.charset.StandardCharsets;
 @Configuration
 @EnableConfigurationProperties({JwtProperties.class})
 @EnableWebSecurity
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -74,7 +75,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.INCLUDE, DispatcherType.ERROR).permitAll()
 
-                        .requestMatchers("/", "/login", "/signup", "/search", "/api/auth/signup-verification-code", "/api/auth/check-duplicate", "/api/v1/auth/verification-codes", "/api/v1/auth/availability", "/error", "/favicon.ico", "/slick/**", "/products/**", "/product-detail", "/api/products/search", "/api/v1/products/**", "/api/payments/vnpay/return", "/api/payments/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/videos/**", "/fonts/**", "/static/**", "/assets/**", "/uploads/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/", "/login", "/signup", "/search", "/favourites", "/wishlist", "/api/auth/signup-verification-code", "/api/auth/check-duplicate", "/api/v1/auth/verification-codes", "/api/v1/auth/availability", "/error", "/favicon.ico", "/slick/**", "/products/**", "/product-detail", "/api/products/search", "/api/v1/products/**", "/api/payments/vnpay/return", "/api/payments/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/videos/**", "/fonts/**", "/static/**", "/assets/**", "/uploads/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
                         .requestMatchers("/actuator/health",
                                 "/actuator/info",
@@ -83,6 +84,7 @@ public class SecurityConfig {
                                 "/actuator/prometheus").permitAll()
 
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/coupons/admin/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login")
@@ -108,22 +110,41 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID")
                         .permitAll())
 
-                .exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) -> {
-                    if (accessDeniedException instanceof CsrfException) {
-                        if (request.getSession(false) != null) {
-                            request.getSession(false).invalidate();
-                        }
-                        Cookie cookie = new Cookie("JSESSIONID", "");
-                        cookie.setSecure(request.isSecure());
-                        cookie.setMaxAge(0);
-                        cookie.setHttpOnly(true);
-                        response.addCookie(cookie);
-                        response.setStatus(HttpServletResponse.SC_FOUND);
-                        response.setHeader("Location", request.getContextPath() + "/login?expired=true");
-                        return;
-                    }
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN);
-                }));
+                .exceptionHandling(ex -> ex
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            boolean isAdminApi = request.getRequestURI().startsWith(request.getContextPath() + "/admin/api/");
+                            if (isAdminApi) {
+                                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                                response.setContentType("application/json;charset=UTF-8");
+                                response.getWriter().write("{\"status\":403,\"message\":\"Access Denied / CSRF Expired\",\"code\":\"FORBIDDEN\",\"timestamp\":" + System.currentTimeMillis() + "}");
+                                return;
+                            }
+                            if (accessDeniedException instanceof CsrfException) {
+                                if (request.getSession(false) != null) {
+                                    request.getSession(false).invalidate();
+                                }
+                                Cookie cookie = new Cookie("JSESSIONID", "");
+                                cookie.setSecure(request.isSecure());
+                                cookie.setMaxAge(0);
+                                cookie.setHttpOnly(true);
+                                cookie.setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
+                                response.addCookie(cookie);
+                                response.setStatus(HttpServletResponse.SC_FOUND);
+                                response.setHeader("Location", request.getContextPath() + "/login?expired=true");
+                                return;
+                            }
+                            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                        })
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            boolean isAdminApi = request.getRequestURI().startsWith(request.getContextPath() + "/admin/api/");
+                            if (isAdminApi) {
+                                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                                response.setContentType("application/json;charset=UTF-8");
+                                response.getWriter().write("{\"status\":401,\"message\":\"Authentication required\",\"code\":\"UNAUTHORIZED\",\"timestamp\":" + System.currentTimeMillis() + "}");
+                                return;
+                            }
+                            response.sendRedirect(request.getContextPath() + "/login");
+                        }));
 
         return http.build();
     }

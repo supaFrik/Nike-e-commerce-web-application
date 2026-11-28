@@ -6,4 +6,9 @@
         data-csrf-header="${_csrf.headerName}">
 </div>
 <script src="${env}/js/common/runtime.js"></script>
-<script src="${env}/js/admin/shell.js"></script>
+<script src="${env}/js/admin/v2/admin-api.js"></script>
+<script src="${env}/js/admin/v2/admin-toast.js"></script>
+<script src="${env}/js/admin/v2/admin-modal.js"></script>
+<script src="${env}/js/admin/v2/admin-header.js"></script>
+<script src="${env}/js/admin/v2/admin-table-tools.js"></script>
+<script src="${env}/js/admin/v2/admin-drawer.js"></script>

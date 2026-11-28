@@ -48,4 +48,26 @@ public class AdminPageController {
     public String orderList() {
         return "administrator/order/list";
     }
+
+    @GetMapping("/admin/order/{orderId}")
+    public String orderDetail(@PathVariable Long orderId, Model model) {
+        model.addAttribute("orderId", orderId);
+        return "administrator/order/detail";
+    }
+
+    @GetMapping("/admin/coupons")
+    public String couponList() {
+        return "administrator/coupon/list";
+    }
+
+    @GetMapping("/admin/users")
+    public String userList() {
+        return "administrator/user/list";
+    }
+
+    @GetMapping("/admin/users/{userId}")
+    public String userProfile(@PathVariable Long userId, Model model) {
+        model.addAttribute("userId", userId);
+        return "administrator/user/profile";
+    }
 }

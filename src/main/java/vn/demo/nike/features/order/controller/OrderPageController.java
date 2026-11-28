@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import vn.demo.nike.features.user.request.CurrentUserProvider;
 import vn.demo.nike.features.order.service.OrderPageViewService;
 
+import vn.demo.nike.features.user.repository.UserRepository;
+
 @Controller
 @Slf4j
 @RequiredArgsConstructor
@@ -17,6 +19,7 @@ import vn.demo.nike.features.order.service.OrderPageViewService;
 public class OrderPageController {
     private final CurrentUserProvider currentUserProvider;
     private final OrderPageViewService orderPageViewService;
+    private final UserRepository userRepository;
 
     @GetMapping("/{id}")
     public String viewOrder(@PathVariable Long id, Model model) {
@@ -24,6 +27,7 @@ public class OrderPageController {
 
         log.info("Order page request orderId={}, currentUserId={}", id, currentUserId);
 
+        userRepository.findById(currentUserId).ifPresent(user -> model.addAttribute("currentUser", user));
         model.addAttribute("orderPage", orderPageViewService.getOrderPage(id, currentUserId));
         model.addAttribute("orderDetailPath", "/orders/" + id);
         model.addAttribute("currentStep", 3);

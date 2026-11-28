@@ -124,6 +124,9 @@ public class OrderPageViewService {
         return switch(paymentMethod) {
             case COD -> "COD";
             case VNPAY -> "VNPay";
+            case CARD -> "Thẻ tín dụng / Ghi nợ";
+            case PAYPAL -> "PayPal";
+            default -> paymentMethod.name();
         };
     }
 

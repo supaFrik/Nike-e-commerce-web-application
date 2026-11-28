@@ -44,8 +44,8 @@ public class CouponServiceTest {
         c.setDiscountValue(BigDecimal.valueOf(20));
         c.setMinimumOrderAmount(BigDecimal.valueOf(500000));
         c.setMaximumDiscount(BigDecimal.valueOf(200000));
-        c.setStartDate(LocalDateTime.of(2026, 9, 18, 12, 28, 10));
-        c.setEndDate(LocalDateTime.of(2026, 10, 18, 12, 28, 10));
+        c.setStartDate(LocalDateTime.now().minusDays(10));
+        c.setEndDate(LocalDateTime.now().plusDays(30));
         c.setUsageLimit(10);
         c.setUsageCount(0);
         c.setActive(true);
@@ -89,8 +89,8 @@ public class CouponServiceTest {
                 BigDecimal.valueOf(100000)
         );
         Coupon coupon = validCoupon();
-        coupon.setStartDate(LocalDateTime.of(2026, 8, 10, 12, 28, 10));
-        coupon.setEndDate(LocalDateTime.of(2026, 9, 10, 12, 28, 10));
+        coupon.setStartDate(LocalDateTime.now().minusDays(30));
+        coupon.setEndDate(LocalDateTime.now().minusDays(10));
         when(couponRepository.findByCodeIgnoreCase(request.code())).thenReturn(Optional.of(coupon));
         assertThrows(
                 CouponExpiredException.class,

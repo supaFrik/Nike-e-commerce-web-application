@@ -28,7 +28,7 @@
 
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: var(--font-family-body-alt);
   background: var(--nike-color-canvas);
   color: var(--nike-color-ink);

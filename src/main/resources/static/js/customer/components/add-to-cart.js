@@ -1,81 +1,7 @@
-function showToast(message) {
-  let toast = document.getElementById('toast');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'toast';
-    toast.className = 'toast';
-    toast.setAttribute('role', 'status');
-    toast.setAttribute('aria-live', 'polite');
-    toast.innerHTML = `
-      <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
-      <p class="toast-text"></p>
-      <button class="toast-close" id="close-toast" aria-label="Dismiss notification">&times;</button>
-    `;
-    document.body.appendChild(toast);
-
-    if (!document.getElementById('toast-style')) {
-      const style = document.createElement('style');
-      style.id = 'toast-style';
-      style.textContent = `
-        .toast {
-          position: fixed;
-          bottom: 1.25rem;
-          right: 1.25rem;
-          background: #111;
-          color: #fff;
-          padding: 1rem 1.25rem;
-          border-radius: 8px;
-          box-shadow: 0 6px 28px rgba(0,0,0,.35);
-          font-size: .95rem;
-          z-index: 1000;
-          opacity: 0;
-          visibility: hidden;
-          transform: translateY(20px) scale(.995);
-          transition: opacity .38s cubic-bezier(.2,.9,.2,1), transform .38s cubic-bezier(.2,.9,.2,1), visibility 0s linear .38s;
-          pointer-events: none;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-        .toast.active {
-          opacity: 1;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          visibility: visible;
-          transform: translateY(0) scale(1);
-          transition: opacity .38s cubic-bezier(.2,.9,.2,1), transform .38s cubic-bezier(.2,.9,.2,1), visibility 0s linear 0s;
-          pointer-events: auto;
-        }
-        .toast i:first-child { color: #fff; font-size: 18px; margin-right: 8px; }
-        .toast .toast-text { margin: 0; padding: 0 6px; text-transform: none; color: #fff; line-height: 1.2; }
-        .toast .toast-close { background: transparent; border: none; color: #ccc; cursor: pointer; transition: color .2s; margin-left: 6px; font-size: 18px; }
-        .toast .toast-close:hover, .toast .toast-close:focus { color: #fff; outline: none; }
-      `;
-      document.head.appendChild(style);
-    }
-
-    const closeBtn = toast.querySelector('#close-toast');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function() {
-        toast.classList.remove('active');
-      });
-      closeBtn.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toast.classList.remove('active');
-        }
-      });
-    }
-  }
-
-  toast.querySelector('.toast-text').textContent = message;
-  toast.classList.add('active');
-  setTimeout(function() {
-    toast.classList.remove('active');
-  }, 5000);
-}
-
+/**
+ * Nike E-commerce Add To Cart Component
+ * Handles adding items to cart and triggering the header-attached notification panel.
+ */
 function resolveSelectedVariant() {
   if (typeof productDetailState !== 'undefined' && productDetailState.selectedVariantId) {
     const selectedColor = productDetailState.colors?.[productDetailState.selectedColorIndex];
@@ -123,7 +49,14 @@ function buildCartHeaders() {
 function addToCart() {
   const selectedVariant = resolveSelectedVariant();
   if (!selectedVariant || !selectedVariant.id) {
-    showToast('Please select a size first.');
+    const sizeSelection = document.querySelector('.size-selection');
+    const sizeError = document.getElementById('sizeSelectionError');
+    if (sizeError) {
+      sizeError.style.display = 'block';
+    }
+    if (sizeSelection) {
+      sizeSelection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     return;
   }
 
@@ -176,7 +109,7 @@ function addToCart() {
     })
     .then(function(data) {
       if (!data.success) {
-        showToast(data.message || 'Add to cart failed.');
+        alert(data.message || 'Add to cart failed.');
         return;
       }
 
@@ -188,21 +121,38 @@ function addToCart() {
         });
       }
 
-      const productName = document.querySelector('.product-title')?.textContent || 'Item';
-      showToast(productName + ' (Size ' + selectedVariant.size + ') added to cart - ' + data.itemCount + ' items total');
+      // Extract product details for the header-attached toast
+      const productName = document.querySelector('.product-title')?.textContent?.trim() || 'Nike Product';
+      const productSubtitle = document.querySelector('.product-subtitle')?.textContent?.trim() || '';
+      const productPrice = document.querySelector('.sale-price, .regular-price')?.textContent?.trim() || '';
+      const currentImg = document.getElementById('currentImage')?.src || '';
+      const appCtx = (document.getElementById('appRuntime') && document.getElementById('appRuntime').dataset.appCtx) || '';
+
+      if (window.NikeToast && typeof window.NikeToast.show === 'function') {
+        window.NikeToast.show({
+          type: 'bag',
+          title: 'Added to Bag',
+          name: productName,
+          subtitle: productSubtitle,
+          size: selectedVariant.size,
+          price: productPrice,
+          img: currentImg,
+          cartCount: data.itemCount,
+          viewBagUrl: appCtx + '/cart',
+          checkoutUrl: appCtx + '/checkout'
+        });
+      }
 
       if (addToCartBtn) {
         addToCartBtn.textContent = 'Added!';
-        addToCartBtn.style.background = '#4CAF50';
         setTimeout(function() {
           addToCartBtn.textContent = originalText;
-          addToCartBtn.style.background = '';
-        }, 2000);
+        }, 1800);
       }
     })
     .catch(function(err) {
       const message = err?.message || err?.error || 'Unknown error';
-      showToast('Add to cart error: ' + message);
+      console.error('Add to cart error:', message);
     })
     .finally(function() {
       if (addToCartBtn) {

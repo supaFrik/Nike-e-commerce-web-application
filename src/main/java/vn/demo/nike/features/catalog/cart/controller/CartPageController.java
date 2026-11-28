@@ -5,15 +5,18 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import vn.demo.nike.features.catalog.cart.service.CartService;
+import vn.demo.nike.features.catalog.product.service.ProductListService;
 
 @Controller
 @RequiredArgsConstructor
 public class CartPageController {
     private final CartService cartService;
+    private final ProductListService productListService;
 
     @GetMapping("/cart")
     public String cartPage(Model model) {
         model.addAttribute("cart", cartService.getCurrentCart());
+        model.addAttribute("recommendedProducts", productListService.getProductList(null, "newest", 0).getContent());
         return "user/cart";
     }
 }

@@ -11,3 +11,4 @@
 <script src="${env}/js/customer/components/header.js"></script>
 <script src="${env}/js/customer/components/footer.js"></script>
 <script src="${env}/js/customer/components/overlay-panels.js"></script>
+<script src="${env}/js/customer/components/wishlist.js"></script>

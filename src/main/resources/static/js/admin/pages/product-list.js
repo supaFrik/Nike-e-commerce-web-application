@@ -1,314 +1,467 @@
+/**
+ * NIKE ADMIN V2 — MATRIX INVENTORY MANAGEMENT (product-list.js)
+ * 2D Colorway × Size Stock Adjustment, Real-time Facets, Drawer Optimistic Locking
+ */
 (function () {
-  const grid = document.getElementById("productGrid");
-  const quickView = document.getElementById("quickView");
-  const searchInput = document.getElementById("searchInventory");
-  const totalCount = document.getElementById("inventoryTotal");
-  const filterHost = document.getElementById("categoryFilters");
-  const pagination = document.getElementById("pagination");
-  let products = [];
-  let activeCategory = "Tất cả";
-  let selectedId = null;
-  const PAGE_SIZE = 20;
+  "use strict";
+
+  const PAGE_SIZE = 15;
+  let allProducts = [];
+  let filteredList = [];
   let currentPage = 1;
-  const pages = (n) => Math.max(1, Math.ceil(n / PAGE_SIZE));
-  const clampPage = (total) => { if (currentPage > total) currentPage = total; if (currentPage < 1) currentPage = 1; };
+  let activeStatus = "ALL";
+  let activeCategory = "ALL";
+  let activeMatrixData = null;
+  let tableTools = null;
 
-  function ctx() {
-    return (window.APP_CTX || "").replace(/\/$/, "");
-  }
-
-  function buildCsrfHeaders() {
-    const token = window.APP_CSRF?.token;
-    const headerName = window.APP_CSRF?.headerName;
-    return token && headerName ? { [headerName]: token } : {};
-  }
-
-  async function loadProducts(options = {}) {
-    const cacheBust = options.cacheBust ? `?t=${Date.now()}` : "";
-    const response = await fetch(`${ctx()}/admin/api/page-data/products${cacheBust}`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store"
-    });
-    if (!response.ok) {
-      throw new Error("Không thể tải dữ liệu kho sản phẩm.");
+  function initTableTools() {
+    const table = document.getElementById("productTable");
+    if (table && window.AdminTableTools) {
+      tableTools = AdminTableTools.setupTableEnhancements({
+        tableEl: table,
+        entityName: "sản phẩm",
+        columnToggleBtnId: "productColumnToggleBtn"
+      });
     }
-    products = await response.json();
-    const all = filteredProducts();
-    const totalPages = pages(all.length);
-    clampPage(totalPages);
-    const preferredSelectedId = options.preferredSelectedId ?? selectedId;
-    selectedId = all.some((product) => product.id === preferredSelectedId)
-      ? preferredSelectedId
-      : (all.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)[0]?.id || all[0]?.id || null);
-    renderCategoryFilters();
-    renderGrid();
   }
 
-  function filteredProducts() {
-    const query = (searchInput?.value || "").trim().toLowerCase();
-    return products.filter((product) => {
-      const matchesCategory = activeCategory === "Tất cả" || product.categoryName === activeCategory;
-      const haystack = [product.name, product.categoryName, product.description, product.statusLabel].join(" ").toLowerCase();
-      return matchesCategory && haystack.includes(query);
-    });
+  const elements = {
+    tableBody: document.getElementById("productTableBody"),
+    searchInput: document.getElementById("searchInventory"),
+    countBadge: document.getElementById("productCountBadge"),
+    statusTabs: document.getElementById("statusFilterTabs"),
+    categoryRow: document.getElementById("categoryFilterRow"),
+    pagination: document.getElementById("pagination"),
+    kpiTotalProducts: document.getElementById("kpiTotalProducts"),
+    kpiTotalUnits: document.getElementById("kpiTotalUnits"),
+    kpiLowStock: document.getElementById("kpiLowStock"),
+    kpiOutOfStock: document.getElementById("kpiOutOfStock"),
+    drawerBackdrop: document.getElementById("matrixDrawerBackdrop"),
+    drawer: document.getElementById("matrixDrawer"),
+    drawerCloseBtn: document.getElementById("matrixDrawerCloseBtn"),
+    drawerCancelBtn: document.getElementById("matrixDrawerCancelBtn"),
+    drawerSaveBtn: document.getElementById("matrixDrawerSaveBtn"),
+    drawerProductImg: document.getElementById("drawerProductImg"),
+    drawerProductName: document.getElementById("drawerProductName"),
+    drawerProductSub: document.getElementById("drawerProductSub"),
+    drawerBody: document.getElementById("matrixDrawerBody")
+  };
+
+  async function loadProducts() {
+    try {
+      const url = `${AdminApi.ctx()}/admin/api/page-data/products?t=${Date.now()}`;
+      allProducts = await AdminApi.fetchJson(url);
+      calculateKpis();
+      renderCategoryFilters();
+      applyFilters();
+    } catch (err) {
+      console.error("Lỗi khi tải kho sản phẩm:", err);
+      AdminToast.error("Không thể tải danh sách sản phẩm: " + err.message);
+    }
+  }
+
+  function calculateKpis() {
+    let totalUnits = 0;
+    let lowStock = 0;
+    let outOfStock = 0;
+
+    for (const p of allProducts) {
+      const st = Number(p.stock) || 0;
+      totalUnits += st;
+      if (st === 0) {
+        outOfStock++;
+      } else if (st <= 10) {
+        lowStock++;
+      }
+    }
+
+    if (elements.kpiTotalProducts) elements.kpiTotalProducts.textContent = allProducts.length.toLocaleString("vi-VN");
+    if (elements.kpiTotalUnits) elements.kpiTotalUnits.textContent = totalUnits.toLocaleString("vi-VN");
+    if (elements.kpiLowStock) elements.kpiLowStock.textContent = lowStock.toLocaleString("vi-VN");
+    if (elements.kpiOutOfStock) elements.kpiOutOfStock.textContent = outOfStock.toLocaleString("vi-VN");
   }
 
   function renderCategoryFilters() {
-    if (!filterHost) {
-      return;
-    }
-    const categories = ["Tất cả", ...new Set(products.map((product) => product.categoryName).filter(Boolean))];
-    filterHost.innerHTML = categories.map((category) => `
-      <button class="chip ${category === activeCategory ? "is-active" : ""}" type="button" data-category="${category}">${category}</button>
-    `).join("");
+    if (!elements.categoryRow) return;
 
-    filterHost.querySelectorAll("[data-category]").forEach((button) => {
-      button.addEventListener("click", () => {
-        activeCategory = button.dataset.category;
+    const categories = ["ALL", ...new Set(allProducts.map(p => p.categoryName).filter(Boolean))];
+    elements.categoryRow.innerHTML = categories.map(cat => {
+      const label = cat === "ALL" ? "Tất cả danh mục" : cat;
+      const isActive = cat === activeCategory;
+      return `<button class="av2-chip ${isActive ? "is-active" : ""}" type="button" data-cat="${AdminApi.escapeHtml(cat)}">${AdminApi.escapeHtml(label)}</button>`;
+    }).join("");
+
+    elements.categoryRow.querySelectorAll("[data-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.cat;
         currentPage = 1;
         renderCategoryFilters();
-        renderGrid();
+        applyFilters();
       });
     });
   }
 
-  async function removeProduct(productId) {
-    const product = products.find((item) => item.id === productId);
-    const name = product?.name || `#${productId}`;
-    if (!window.confirm(`Xóa sản phẩm "${name}" khỏi kho? Hành động này không thể hoàn tác.`)) {
-      return;
-    }
+  function applyFilters() {
+    const q = (elements.searchInput?.value || "").trim().toLowerCase();
 
-    products = products.filter((item) => item.id !== productId);
-    const allAfter = filteredProducts();
-    clampPage(pages(allAfter.length));
-    if (selectedId === productId) {
-      const pageSlice = allAfter.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-      selectedId = pageSlice[0]?.id || allAfter[0]?.id || null;
-    }
-    renderCategoryFilters();
-    renderGrid();
+    filteredList = allProducts.filter(p => {
+      // Status filter
+      if (activeStatus === "ACTIVE" && p.stock <= 0) return false;
+      if (activeStatus === "FEW_LEFT" && (p.stock <= 0 || p.stock > 10)) return false;
+      if (activeStatus === "OUT_OF_STOCK" && p.stock > 0) return false;
 
-    const response = await fetch(`${ctx()}/admin/api/products/${productId}`, {
-      method: "DELETE",
-      headers: buildCsrfHeaders()
+      // Category filter
+      if (activeCategory !== "ALL" && p.categoryName !== activeCategory) return false;
+
+      // Search query
+      if (q) {
+        const hay = [p.name, p.categoryName, p.description, p.statusLabel].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
     });
 
-    if (!response.ok) {
-      let message = "Không thể xóa sản phẩm.";
-      try {
-        const errorBody = await response.json();
-        message = errorBody.message || errorBody.error || message;
-      } catch (error) {
-        // Keep generic message.
-      }
-      await loadProducts({ preferredSelectedId: productId, cacheBust: true });
-      throw new Error(message);
+    if (elements.countBadge) {
+      elements.countBadge.textContent = `${filteredList.length} / ${allProducts.length} sản phẩm`;
     }
 
-    await loadProducts({ preferredSelectedId: selectedId, cacheBust: true });
+    renderTable();
+    renderPagination();
   }
 
-  function renderQuickView(product) {
-    if (!quickView) {
-      return;
-    }
-    if (!product) {
-      quickView.innerHTML = `<div class="empty-state">Không có sản phẩm phù hợp với bộ lọc hiện tại.</div>`;
+  function renderTable() {
+    if (!elements.tableBody) return;
+
+    if (!filteredList.length) {
+      elements.tableBody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align:center; padding:48px 0; color:var(--av2-ink-500);">
+            Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.
+          </td>
+        </tr>
+      `;
       return;
     }
 
-    quickView.innerHTML = `
-      <div class="panel-header">
-        <div>
-          <h4>Xem nhanh</h4>
-          <p>Dữ liệu sản phẩm thật lấy trực tiếp từ hệ thống quản trị.</p>
-        </div>
-        <div class="card-actions">
-          <button class="btn btn-light" type="button" data-quick-delete="${product.id}">Xóa</button>
-          <a class="btn btn-dark" href="${window.AdminSuite.route(`admin/product/edit/${product.id}`)}">Chỉnh sửa</a>
-        </div>
-      </div>
-      <div class="media-card">
-        <img src="${window.AdminSuite.asset(product.imageUrl || "images/admin/products/air-max-dn8.avif")}" alt="${product.name}">
-        <div class="copy">
-          <div class="eyebrow">${product.categoryName}</div>
-          <h4>${product.name}</h4>
-          <p>${product.description || "Chưa có mô tả."}</p>
-        </div>
-      </div>
-      <div class="field-grid" style="margin-top: 16px;">
-        <div class="field-span-6">
-          <label>Giá gốc</label>
-          <input class="input" type="text" value="${window.AdminSuite.currency(product.price)}" readonly>
-        </div>
-        <div class="field-span-6">
-          <label>Giá bán</label>
-          <input class="input" type="text" value="${window.AdminSuite.currency(product.salePrice || product.price)}" readonly>
-        </div>
-        <div class="field-span-6">
-          <label>Tồn kho</label>
-          <input class="input" type="text" value="${product.stock}" readonly>
-        </div>
-        <div class="field-span-6">
-          <label>Trạng thái</label>
-          <input class="input" type="text" value="${product.statusLabel}" readonly>
-        </div>
-      </div>
-      <div style="margin-top: 16px;">
-        <label class="eyebrow" style="margin: 0 0 8px;">Màu sắc</label>
-        <div class="swatch-row">
-          ${product.colorNames.map((color) => `<span class="swatch"><span class="swatch-dot"></span>${color}</span>`).join("")}
-        </div>
-      </div>
-      <div style="margin-top: 16px;">
-        <label class="eyebrow" style="margin: 0 0 8px;">Kích cỡ</label>
-        <div class="chip-row">
-          ${product.sizes.map((size) => `<span class="chip">${size}</span>`).join("")}
-        </div>
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const paged = filteredList.slice(start, start + PAGE_SIZE);
+
+    elements.tableBody.innerHTML = paged.map((p, idx) => {
+      const fallbackImg = `${AdminApi.ctx()}/images/admin/feature/nike-just-do-it.webp`;
+      const img = AdminApi.safeUrl(p.imageUrl, fallbackImg);
+      const stock = Number(p.stock) || 0;
+
+      let stockBadgeCls = "av2-badge-success";
+      let stockLabel = `${stock} đôi`;
+      if (stock === 0) {
+        stockBadgeCls = "av2-badge-danger";
+        stockLabel = "Hết hàng";
+      } else if (stock <= 10) {
+        stockBadgeCls = "av2-badge-warn";
+        stockLabel = `${stock} đôi (Cạn)`;
+      }
+
+      const colorsCount = p.colorNames ? p.colorNames.length : 0;
+      const sizesCount = p.sizes ? p.sizes.length : 0;
+
+      return `
+        <tr data-product-id="${p.id}" data-id="${p.id}">
+          <td style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-400);">${start + idx + 1}</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img class="av2-thumb-sq" src="${img}" alt="${AdminApi.escapeHtml(p.name)}" onerror="this.src='${fallbackImg}'" />
+              <div>
+                <a href="${AdminApi.ctx()}/admin/product/edit/${p.id}" style="font-weight:600; font-size:0.88rem; color:var(--av2-ink-950); text-decoration:none;">
+                  ${AdminApi.escapeHtml(p.name)}
+                </a>
+                <div style="font-size:0.75rem; color:var(--av2-ink-500); font-family:var(--av2-font-mono);">ID: #${p.id}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="av2-badge av2-badge-neutral">${AdminApi.escapeHtml(p.categoryName || "Chưa phân loại")}</span>
+          </td>
+          <td style="text-align:right;">
+            <div style="font-family:var(--av2-font-mono); font-weight:700;">${AdminApi.currency(p.salePrice || p.price)}</div>
+            ${p.salePrice && p.salePrice < p.price ? `<div style="font-size:0.72rem; color:var(--av2-ink-400); text-decoration:line-through;">${AdminApi.currency(p.price)}</div>` : ""}
+          </td>
+          <td style="text-align:center;">
+            <span class="av2-badge ${stockBadgeCls}">${stockLabel}</span>
+          </td>
+          <td>
+            <div style="font-size:0.78rem; color:var(--av2-ink-700);">
+              <strong>${colorsCount}</strong> màu &bull; <strong>${sizesCount}</strong> size
+            </div>
+          </td>
+          <td>
+            <span class="av2-badge ${AdminApi.badgeClass(p.statusLabel)}">${AdminApi.escapeHtml(p.statusLabel)}</span>
+          </td>
+          <td style="text-align:right;">
+            <div style="display:inline-flex; align-items:center; gap:6px;">
+              <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 10px;" type="button" data-action="matrix" data-id="${p.id}">
+                Điều chỉnh kho
+              </button>
+              <a class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 8px;" href="${AdminApi.ctx()}/admin/product/edit/${p.id}" title="Sửa sản phẩm">
+                &#9998;
+              </a>
+              <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 8px; color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${p.id}" title="Xóa">
+                &times;
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    // Bind action buttons
+    elements.tableBody.querySelectorAll("[data-action='matrix']").forEach(btn => {
+      btn.addEventListener("click", () => openMatrixDrawer(Number(btn.dataset.id)));
+    });
+
+    elements.tableBody.querySelectorAll("[data-action='delete']").forEach(btn => {
+      btn.addEventListener("click", () => deleteProduct(Number(btn.dataset.id)));
+    });
+
+    if (tableTools) tableTools.wireRowCheckboxes();
+  }
+
+  function renderPagination() {
+    if (!elements.pagination) return;
+
+    const totalPages = Math.ceil(filteredList.length / PAGE_SIZE);
+    if (totalPages <= 1) {
+      elements.pagination.innerHTML = "";
+      return;
+    }
+
+    let html = "";
+    if (currentPage > 1) {
+      html += `<button class="av2-chip" type="button" data-page="${currentPage - 1}">&larr; Trước</button>`;
+    }
+
+    for (let p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
+        html += `<button class="av2-chip ${p === currentPage ? "is-active" : ""}" type="button" data-page="${p}">${p}</button>`;
+      } else if (p === currentPage - 2 || p === currentPage + 2) {
+        html += `<span style="padding:0 4px; color:var(--av2-ink-400);">...</span>`;
+      }
+    }
+
+    if (currentPage < totalPages) {
+      html += `<button class="av2-chip" type="button" data-page="${currentPage + 1}">Sau &rarr;</button>`;
+    }
+
+    elements.pagination.innerHTML = html;
+    elements.pagination.querySelectorAll("[data-page]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentPage = Number(btn.dataset.page);
+        renderTable();
+        renderPagination();
+      });
+    });
+  }
+
+  async function openMatrixDrawer(productId) {
+    if (!elements.drawerBackdrop) return;
+
+    elements.drawerBackdrop.classList.add("is-open");
+    elements.drawerBody.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="av2-skeleton" style="height:100px;"></div>
+        <div class="av2-skeleton" style="height:100px;"></div>
       </div>
     `;
 
-    quickView.querySelector("[data-quick-delete]")?.addEventListener("click", async () => {
-      try {
-        await removeProduct(product.id);
-      } catch (error) {
-        alert(error.message || "Không thể xóa sản phẩm.");
-      }
-    });
+    try {
+      const url = `${AdminApi.ctx()}/admin/api/products/${productId}/matrix`;
+      activeMatrixData = await AdminApi.fetchJson(url);
+
+      const fallbackImg = `${AdminApi.ctx()}/images/admin/feature/nike-just-do-it.webp`;
+      elements.drawerProductImg.src = AdminApi.safeUrl(activeMatrixData.imageUrl, fallbackImg);
+      elements.drawerProductName.textContent = activeMatrixData.productName;
+      elements.drawerProductSub.textContent = `${activeMatrixData.categoryName} &bull; Tổng tồn: ${activeMatrixData.totalStock} đôi`;
+
+      renderMatrixContent(activeMatrixData);
+    } catch (err) {
+      console.error("Lỗi khi tải ma trận biến thể:", err);
+      AdminToast.error("Không thể tải ma trận biến thể: " + err.message);
+      closeMatrixDrawer();
+    }
   }
 
-  function visiblePages(totalPages) {
-    if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
-    if (currentPage <= 4) return [1, 2, 3, 4, 5, "…", totalPages];
-    if (currentPage >= totalPages - 3) return [1, "…", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-    return [1, "…", currentPage - 1, currentPage, currentPage + 1, "…", totalPages];
-  }
+  function renderMatrixContent(matrix) {
+    if (!elements.drawerBody) return;
 
-  function renderPagination(total, totalPages) {
-    if (!pagination) return;
-    if (total <= PAGE_SIZE) {
-      pagination.innerHTML = "";
-      pagination.hidden = true;
+    if (!matrix.colorways || !matrix.colorways.length) {
+      elements.drawerBody.innerHTML = `<div style="padding:24px; text-align:center; color:var(--av2-ink-500);">Sản phẩm này chưa có biến thể màu sắc hoặc kích cỡ nào.</div>`;
       return;
     }
-    pagination.hidden = false;
-    const chevPrev = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 12 6 8l4.5-4"/></svg>';
-    const chevNext = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4 10 8l-4.5 4"/></svg>';
-    const pageBtns = visiblePages(totalPages).map((p) => {
-      if (p === "…") return '<span class="pg-ellipsis" aria-hidden="true">…</span>';
-      const active = p === currentPage;
-      return `<button class="pg-num${active ? " is-active" : ""}" type="button" data-page="${p}"${active ? ' aria-current="page"' : ""}>${p}</button>`;
+
+    elements.drawerBody.innerHTML = matrix.colorways.map(cw => {
+      const colorImg = AdminApi.safeUrl(cw.imageUrl, `${AdminApi.ctx()}/images/admin/feature/nike-just-do-it.webp`);
+      const hex = cw.hexCode ? cw.hexCode : "#111111";
+
+      const variantsHtml = (cw.variants || []).map(v => `
+        <div class="av2-variant-cell" style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:var(--av2-surface-subtle); border-radius:var(--av2-radius-sm); border:1px solid var(--av2-hairline);">
+          <div>
+            <div style="font-weight:700; font-size:0.85rem;">Size ${AdminApi.escapeHtml(v.size)}</div>
+            <div style="font-size:0.7rem; color:var(--av2-ink-500); font-family:var(--av2-font-mono);">SKU: ${AdminApi.escapeHtml(v.sku || "N/A")}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="av2-btn av2-btn-outline" type="button" style="padding:2px 8px; font-weight:700;" data-step="-1" data-variant-id="${v.variantId}">-</button>
+            <input class="av2-input" type="number" min="0" value="${v.stock}" 
+                   style="width:65px; text-align:center; padding:4px 6px; font-family:var(--av2-font-mono); font-weight:700;" 
+                   data-variant-input="${v.variantId}" data-version="${v.version || 0}" />
+            <button class="av2-btn av2-btn-outline" type="button" style="padding:2px 8px; font-weight:700;" data-step="1" data-variant-id="${v.variantId}">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <div style="margin-bottom:20px; background:var(--av2-surface-bezel); border:1px solid var(--av2-hairline); border-radius:var(--av2-radius-md); padding:16px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <span style="width:14px; height:14px; border-radius:50%; background:${hex}; border:1px solid rgba(0,0,0,0.15);"></span>
+            <span style="font-weight:700; font-size:0.92rem; color:var(--av2-ink-950);">${AdminApi.escapeHtml(cw.colorName)}</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+            ${variantsHtml}
+          </div>
+        </div>
+      `;
     }).join("");
-    pagination.innerHTML = ''
-      + `<button class="pg-nav" type="button" data-page="prev"${currentPage === 1 ? " disabled" : ""} aria-label="Previous page">${chevPrev}<span>Previous</span></button>`
-      + `<span class="pg-pages">${pageBtns}</span>`
-      + `<button class="pg-nav" type="button" data-page="next"${currentPage === totalPages ? " disabled" : ""} aria-label="Next page"><span>Next</span>${chevNext}</button>`;
-  }
 
-  function renderGrid() {
-    const all = filteredProducts();
-    const totalPages = pages(all.length);
-    clampPage(totalPages);
-    const start = (currentPage - 1) * PAGE_SIZE;
-    const visible = all.slice(start, start + PAGE_SIZE);
-
-    if (totalCount) {
-      totalCount.textContent = `${all.length} sản phẩm`;
-    }
-    if (!grid) {
-      return;
-    }
-    if (!all.length) {
-      grid.innerHTML = `<div class="empty-state">Không tìm thấy sản phẩm phù hợp.</div>`;
-      if (pagination) { pagination.innerHTML = ""; pagination.hidden = true; }
-      renderQuickView(null);
-      return;
-    }
-    if (all.length && !all.some((product) => product.id === selectedId)) {
-      selectedId = visible[0]?.id || all[0].id;
-    }
-
-    grid.innerHTML = visible.map((product) => `
-      <article class="product-card ${product.id === selectedId ? "is-selected" : ""}" data-id="${product.id}">
-        <div class="product-thumb">
-          <img src="${window.AdminSuite.asset(product.imageUrl || "images/admin/products/air-max-dn8.avif")}" alt="${product.name}">
-          <span class="overlay-label">${product.categoryName}</span>
-        </div>
-        <div class="product-body">
-          <div class="panel-header" style="margin-bottom: 10px;">
-            <div>
-              <h4 class="product-title">${product.name}</h4>
-              <p class="product-copy">${product.description || "Chưa có mô tả."}</p>
-            </div>
-            <span class="badge ${window.AdminSuite.badgeClass(product.statusLabel)}">${product.statusLabel}</span>
-          </div>
-          <div class="product-meta">
-            <span>${window.AdminSuite.currency(product.salePrice || product.price)}</span>
-            <span>${product.stock} tồn kho</span>
-          </div>
-          <div class="card-actions" style="margin-top: 12px;">
-            <button class="btn btn-light" type="button" data-open-id="${product.id}">Xem</button>
-            <button class="btn btn-light" type="button" data-remove-id="${product.id}">Xóa</button>
-            <a class="btn btn-dark" href="${window.AdminSuite.route(`admin/product/edit/${product.id}`)}">Sửa</a>
-          </div>
-        </div>
-      </article>
-    `).join("");
-
-    grid.querySelectorAll("[data-id]").forEach((card) => {
-      card.addEventListener("click", () => {
-        selectedId = Number(card.dataset.id);
-        renderGrid();
-      });
-    });
-
-    grid.querySelectorAll("[data-open-id]").forEach((button) => {
-      button.addEventListener("click", (event) => {
-        event.stopPropagation();
-        selectedId = Number(button.dataset.openId);
-        renderGrid();
-      });
-    });
-
-    grid.querySelectorAll("[data-remove-id]").forEach((button) => {
-      button.addEventListener("click", async (event) => {
-        event.stopPropagation();
-        try {
-          await removeProduct(Number(button.dataset.removeId));
-        } catch (error) {
-          alert(error.message || "Không thể xóa sản phẩm.");
+    // Bind step buttons
+    elements.drawerBody.querySelectorAll("[data-step]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const step = Number(btn.dataset.step);
+        const vId = btn.dataset.variantId;
+        const input = elements.drawerBody.querySelector(`[data-variant-input='${vId}']`);
+        if (input) {
+          const current = Math.max(0, Number(input.value) || 0);
+          input.value = Math.max(0, current + step);
         }
       });
     });
-
-    renderPagination(all.length, totalPages);
-    const selectedProduct = all.find((product) => product.id === selectedId) || visible[0] || null;
-    renderQuickView(selectedProduct);
   }
 
-  searchInput?.addEventListener("input", () => {
-    currentPage = 1;
-    renderGrid();
-  });
-
-  pagination?.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-page]");
-    if (!btn || btn.disabled) return;
-    const v = btn.dataset.page;
-    if (v === "prev" && currentPage > 1) currentPage--;
-    else if (v === "next") currentPage++;
-    else if (/^\d+$/.test(v)) { const n = Number(v); if (n === currentPage) return; currentPage = n; }
-    else return;
-    renderGrid();
-  });
-
-  loadProducts().catch((error) => {
-    if (grid) {
-      grid.innerHTML = `<div class="empty-state">${error.message}</div>`;
+  function closeMatrixDrawer() {
+    if (elements.drawerBackdrop) {
+      elements.drawerBackdrop.classList.remove("is-open");
     }
-    if (quickView) {
-      quickView.innerHTML = `<div class="empty-state">Không thể tải xem nhanh sản phẩm.</div>`;
+    activeMatrixData = null;
+  }
+
+  async function saveMatrixStock() {
+    if (!activeMatrixData) return;
+
+    const inputs = elements.drawerBody.querySelectorAll("[data-variant-input]");
+    const items = [];
+
+    inputs.forEach(inp => {
+      const vId = Number(inp.dataset.variantInput);
+      const stock = Math.max(0, Number(inp.value) || 0);
+      const version = Number(inp.dataset.version) || 0;
+      items.push({
+        variantId: vId,
+        stock: stock,
+        expectedVersion: version
+      });
+    });
+
+    try {
+      elements.drawerSaveBtn.disabled = true;
+      elements.drawerSaveBtn.innerHTML = `<span>Đang lưu...</span>`;
+
+      const url = `${AdminApi.ctx()}/admin/api/products/${activeMatrixData.productId}/stock`;
+      const updated = await AdminApi.fetchJson(url, {
+        method: "PATCH",
+        body: JSON.stringify({ items })
+      });
+
+      AdminToast.success("Đã cập nhật tồn kho biến thể thành công!");
+      closeMatrixDrawer();
+
+      // Refresh product in memory
+      const p = allProducts.find(item => item.id === activeMatrixData.productId);
+      if (p) {
+        p.stock = updated.totalStock;
+        p.statusLabel = updated.statusLabel;
+      }
+      calculateKpis();
+      applyFilters();
+    } catch (err) {
+      console.error("Lỗi cập nhật tồn kho:", err);
+      AdminToast.error("Không thể lưu tồn kho: " + err.message);
+    } finally {
+      elements.drawerSaveBtn.disabled = false;
+      elements.drawerSaveBtn.innerHTML = `<span>Lưu cập nhật tồn kho</span>`;
     }
-  });
+  }
+
+  async function deleteProduct(productId) {
+    const product = allProducts.find(p => p.id === productId);
+    const name = product ? product.name : `#${productId}`;
+
+    const ok = await AdminModal.confirm({
+      title: "Xóa sản phẩm",
+      message: `Bạn có chắc chắn muốn xóa sản phẩm "${name}" khỏi hệ thống? Thao tác này không thể hoàn tác.`,
+      confirmText: "Xóa sản phẩm",
+      cancelText: "Hủy",
+      isDanger: true
+    });
+    if (!ok) return;
+
+    try {
+      const url = `${AdminApi.ctx()}/admin/api/products/${productId}`;
+      await AdminApi.fetchJson(url, { method: "DELETE" });
+      AdminToast.success(`Đã xóa sản phẩm "${name}" thành công.`);
+      allProducts = allProducts.filter(p => p.id !== productId);
+      calculateKpis();
+      applyFilters();
+    } catch (err) {
+      console.error("Lỗi khi xóa sản phẩm:", err);
+      AdminToast.error("Không thể xóa sản phẩm: " + err.message);
+    }
+  }
+
+  function init() {
+    // Search input
+    elements.searchInput?.addEventListener("input", () => {
+      currentPage = 1;
+      applyFilters();
+    });
+
+    // Status tabs
+    elements.statusTabs?.querySelectorAll("[data-status]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        elements.statusTabs.querySelectorAll(".av2-chip").forEach(c => c.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        activeStatus = btn.dataset.status;
+        currentPage = 1;
+        applyFilters();
+      });
+    });
+
+    // Drawer events
+    elements.drawerCloseBtn?.addEventListener("click", closeMatrixDrawer);
+    elements.drawerCancelBtn?.addEventListener("click", closeMatrixDrawer);
+    elements.drawerSaveBtn?.addEventListener("click", saveMatrixStock);
+
+    elements.drawerBackdrop?.addEventListener("click", (e) => {
+      if (e.target === elements.drawerBackdrop) {
+        closeMatrixDrawer();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && elements.drawerBackdrop?.classList.contains("is-open")) {
+        closeMatrixDrawer();
+      }
+    });
+
+    initTableTools();
+    loadProducts();
+  }
+
+  init();
 })();

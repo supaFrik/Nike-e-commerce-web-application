@@ -1,0 +1,81 @@
+/* ==========================================================================
+   NIKE ADMIN V2 — DESIGN TOKENS (tokens.css)
+   Soft Structuralism × Ethereal Monochromatic (Official Nike Brand Stack)
+   ========================================================================== */
+
+:root {
+  /* === Canvas & Surface Hierarchy === */
+  --av2-canvas: #f7f7f8;
+  --av2-surface-bezel: rgba(15, 17, 21, 0.035);
+  --av2-surface-core: #ffffff;
+  --av2-surface-subtle: #f1f2f4;
+  --av2-surface-obsidian: #0f1012;
+  --av2-surface-obsidian-soft: #1a1c20;
+  --av2-surface-glass: rgba(247, 247, 248, 0.88);
+  --av2-backdrop-scrim: rgba(15, 16, 18, 0.42);
+
+  /* === Ink & Typography Hierarchy === */
+  --av2-ink-950: #0f1012;
+  --av2-ink-700: #383b42;
+  --av2-ink-500: #6b707b;
+  --av2-ink-400: #595e69; /* Elevated contrast for WCAG AA >= 4.5:1 on canvas */
+  --av2-ink-inverse: #fafafa;
+  --av2-ink-inverse-muted: rgba(250, 250, 250, 0.65);
+
+  /* === Specular Rings & Hairlines (Zero harsh 1px #e5e5e5 borders) === */
+  --av2-hairline: rgba(15, 17, 21, 0.08);
+  --av2-hairline-strong: rgba(15, 17, 21, 0.16);
+  --av2-hairline-inverse: rgba(255, 255, 255, 0.12);
+  --av2-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --av2-specular-dark: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+
+  /* === Ambient Diffused Elevation === */
+  --av2-shadow-ambient: 0 1px 2px rgba(15, 17, 21, 0.03), 0 8px 24px -4px rgba(15, 17, 21, 0.05);
+  --av2-shadow-ambient-lg: 0 4px 6px -1px rgba(15, 17, 21, 0.04), 0 16px 36px -4px rgba(15, 17, 21, 0.08);
+  --av2-shadow-drawer: -12px 0 48px -8px rgba(15, 17, 21, 0.16), -1px 0 0 rgba(15, 17, 21, 0.06);
+  --av2-shadow-toast: 0 4px 12px rgba(15, 17, 21, 0.06), 0 16px 36px -8px rgba(15, 17, 21, 0.14);
+
+  /* === Brand & Semantic Status Accents === */
+  --av2-accent-volt: #d9fb00; /* Official Nike Volt */
+  --av2-accent-volt-contrast: #0f1012;
+  --av2-accent-crimson: #c8102e;
+  --av2-accent-crimson-bg: rgba(200, 16, 46, 0.08);
+  --av2-status-success: #0d7a4a;
+  --av2-status-success-bg: rgba(13, 122, 74, 0.09);
+  --av2-status-warn: #b4690e;
+  --av2-status-warn-bg: rgba(180, 105, 14, 0.10);
+  --av2-status-danger: #c8102e;
+  --av2-status-danger-bg: rgba(200, 16, 46, 0.09);
+  --av2-status-info: #1d4ed8;
+  --av2-status-info-bg: rgba(29, 78, 216, 0.09);
+
+  /* === Concentric Geometry & Layout Metrics (Shadcn Standardized Baseline) === */
+  --av2-radius-card: 10px;
+  --av2-radius-control: 6px;
+  --av2-radius-shell: 10px;
+  --av2-bezel-pad: 0px;
+  --av2-radius-core: 10px;
+  --av2-radius-md: 8px;
+  --av2-radius-sm: 6px;
+  --av2-radius-pill: 9999px;
+  --av2-sidebar-w: 250px;
+  --av2-drawer-w: 540px;
+  --av2-content-max: 1440px;
+
+  /* === Official Nike Brand Typography Scale === */
+  --av2-font-ui: "Helvetica Now Text", "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --av2-font-heading: "Helvetica Now Display", "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --av2-font-display: "Futura Condensed Extra Bold", "Nike Futura", "Barlow Condensed", "Inter", sans-serif;
+  --av2-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* === Fluid Spring Motion & Z-Index Discipline === */
+  --av2-ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+  --av2-dur-fast: 180ms;
+  --av2-dur-base: 320ms;
+  --av2-dur-slow: 600ms;
+  --av2-z-sticky: 20;
+  --av2-z-sidebar-mobile: 30;
+  --av2-z-drawer-backdrop: 40;
+  --av2-z-drawer: 45;
+  --av2-z-toast: 60;
+}

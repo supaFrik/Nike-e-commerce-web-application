@@ -14,6 +14,10 @@ import vn.demo.nike.shared.entity.BaseEntity;
 @AllArgsConstructor
 public class ProductVariant extends BaseEntity {
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
     @Column(length = 100)
     private String sku;
 

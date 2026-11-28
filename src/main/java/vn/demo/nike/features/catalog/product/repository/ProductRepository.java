@@ -18,6 +18,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @EntityGraph(attributePaths = {"category"})
     Optional<Product> findDetailById(Long id);
 
+    @EntityGraph(attributePaths = {"category", "colors"})
+    Optional<Product> findWithMatrixById(Long id);
+
     @Query(value = """
                 SELECT new vn.demo.nike.features.catalog.product.dto.request.ProductListItemView(
                     p.id,

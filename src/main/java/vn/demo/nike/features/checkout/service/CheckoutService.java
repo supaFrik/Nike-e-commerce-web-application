@@ -77,7 +77,7 @@ public class CheckoutService {
     }
 
     private boolean shouldFinalizeCartImmediately(PaymentMethod paymentMethod) {
-        return paymentMethod == PaymentMethod.COD;
+        return paymentMethod == PaymentMethod.COD || paymentMethod == PaymentMethod.CARD || paymentMethod == PaymentMethod.PAYPAL;
     }
 
     private PaymentMethod resolvePaymentMethod(PlaceCheckoutRequest request) {
@@ -98,7 +98,7 @@ public class CheckoutService {
                 .filter(quantity -> quantity != null)
                 .mapToInt(Integer::intValue)
                 .sum();
-        boolean paymentRequired = order.getPaymentMethod() != PaymentMethod.COD;
+        boolean paymentRequired = order.getPaymentMethod() == PaymentMethod.VNPAY;
         return new CheckoutInitiationResponse(
                 order.getId(),
                 itemCount,
@@ -306,7 +306,7 @@ public class CheckoutService {
     }
 
     private OrderStatus resolveInitialOrderStatus(PaymentMethod paymentMethod) {
-        if (paymentMethod == PaymentMethod.COD) {
+        if (paymentMethod == PaymentMethod.COD || paymentMethod == PaymentMethod.CARD || paymentMethod == PaymentMethod.PAYPAL) {
             return OrderStatus.PROCESSING;
         }
         return OrderStatus.PENDING_PAYMENT;

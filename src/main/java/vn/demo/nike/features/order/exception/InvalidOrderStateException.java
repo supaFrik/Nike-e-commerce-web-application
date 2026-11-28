@@ -4,6 +4,10 @@ import vn.demo.nike.features.order.enums.OrderStatus;
 
 public class InvalidOrderStateException extends RuntimeException {
 
+    public InvalidOrderStateException(String message) {
+        super(message);
+    }
+
     public InvalidOrderStateException(Long orderId,
                                       OrderStatus currentStatus,
                                       OrderStatus expectedStatus) {

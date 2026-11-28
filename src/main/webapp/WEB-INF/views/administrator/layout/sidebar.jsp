@@ -1,33 +1,50 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<aside class="admin-sidebar">
-    <a class="brand-lockup" href="${env}/admin">
-        <img src="${env}/images/admin/nike-icon-webpage.png" alt="Nike admin logo">
-        <div>
-            <div class="brand-title">Admin Nike</div>
+<aside class="av2-sidebar">
+    <a class="av2-brand" href="${env}/admin">
+        <img class="av2-brand-logo" src="${env}/images/admin/nike-icon-webpage.png" alt="Nike admin logo">
+        <div class="av2-brand-text">
+            <span class="av2-brand-title">NIKE DIRECT</span>
+            <span class="av2-brand-sub">COMMAND CENTER</span>
         </div>
     </a>
-    <div class="nav-section">
-        <div class="nav-label">Main</div>
-        <a class="nav-link" data-nav="dashboard" href="${env}/admin">
-            <span><strong>Dashboard</strong><small>Command center and launch overview</small></span><span>01</span>
+
+    <div class="av2-nav-section">
+        <div class="av2-nav-label">Core Operations</div>
+        <a class="av2-nav-link ${param.activeNav == 'dashboard' ? 'is-active' : ''}" data-nav="dashboard" href="${env}/admin">
+            <span>Dashboard</span>
+            <span class="av2-nav-link-sub">01</span>
         </a>
-        <a class="nav-link" data-nav="product-list" href="${env}/admin/product/list">
-            <span><strong>Product inventory</strong><small>Browse and inspect catalog stock</small></span><span>02</span>
+        <a class="av2-nav-link ${param.activeNav == 'orders' ? 'is-active' : ''}" data-nav="orders" href="${env}/admin/order/list">
+            <span>Orders</span>
+            <span class="av2-nav-link-sub">02</span>
         </a>
-        <a class="nav-link" data-nav="product-add" href="${env}/admin/product/add">
-            <span><strong>Add product</strong><small>Create launch-ready product shells</small></span><span>03</span>
+        <a class="av2-nav-link ${param.activeNav == 'products' ? 'is-active' : ''}" data-nav="product-list" href="${env}/admin/product/list">
+            <span>Inventory & Products</span>
+            <span class="av2-nav-link-sub">03</span>
         </a>
-        <a class="nav-link" data-nav="category-list" href="${env}/admin/category/list">
-            <span><strong>Categories</strong><small>Control catalog taxonomy</small></span><span>04</span>
-        </a>
-        <a class="nav-link" data-nav="orders" href="${env}/admin/order/list">
-            <span><strong>Order management</strong><small>Track fulfillment queues</small></span><span>05</span>
+        <a class="av2-nav-link ${param.activeNav == 'categories' ? 'is-active' : ''}" data-nav="category-list" href="${env}/admin/category/list">
+            <span>Categories</span>
+            <span class="av2-nav-link-sub">04</span>
         </a>
     </div>
-    <div class="nav-section">
-        <div class="nav-label">Switch</div>
-        <a class="nav-link" data-nav="storefront" href="${env}/">
-            <span><strong>User storefront</strong><small>Return to the customer-facing Nike experience</small></span><span>UI</span>
+
+    <div class="av2-nav-section">
+        <div class="av2-nav-label">Growth & Community</div>
+        <a class="av2-nav-link ${param.activeNav == 'coupons' ? 'is-active' : ''}" data-nav="coupons" href="${env}/admin/coupons">
+            <span>Coupons & Promos</span>
+            <span class="av2-nav-link-sub">05</span>
+        </a>
+        <a class="av2-nav-link ${param.activeNav == 'users' ? 'is-active' : ''}" data-nav="users" href="${env}/admin/users">
+            <span>Members & Customers</span>
+            <span class="av2-nav-link-sub">06</span>
+        </a>
+    </div>
+
+    <div class="av2-nav-section" style="margin-top: auto;">
+        <div class="av2-nav-label">Switch</div>
+        <a class="av2-nav-link" href="${env}/" target="_blank">
+            <span>View Storefront</span>
+            <span class="av2-nav-link-sub">UI ↗</span>
         </a>
     </div>
 </aside>
