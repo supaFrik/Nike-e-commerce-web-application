@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 @Controller
 public class AdminPageController {
 
-    @GetMapping("/admin")
+    @GetMapping({"/admin", "/admin/dashboard"})
     public String dashboard() {
         return "administrator/dashboard";
     }

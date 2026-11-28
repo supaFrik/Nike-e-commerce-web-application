@@ -67,4 +67,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             AND v.stock <= :threshold
             """)
     long countLowStockProducts(@Param("threshold") int threshold);
+
+    List<Product> findAllByCategoryIdOrderByNameAsc(Long categoryId);
+
+    List<Product> findAllByCategoryIdNotOrderByNameAsc(Long categoryId);
+
+    List<Product> findTop100ByCategoryIdOrderByNameAsc(Long categoryId);
+
+    List<Product> findTop100ByCategoryIdNotOrderByNameAsc(Long categoryId);
 }

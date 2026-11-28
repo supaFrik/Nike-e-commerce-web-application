@@ -26,7 +26,7 @@
                 <div style="display:flex; align-items:center; gap:8px;">
                     <button class="av2-btn av2-btn-outline" id="dateRangePickerBtn" type="button" style="font-size:0.8rem; font-family:var(--av2-font-mono);">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        <span>31 Th10 2026 - 27 Th11 2026</span>
+                        <span>7 ngày gần nhất</span>
                     </button>
                     <button class="av2-btn av2-btn-primary" id="exportDashboardReportBtn" type="button" style="font-size:0.8rem;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -35,180 +35,194 @@
                 </div>
             </div>
 
-            <!-- 4 Clean Standard KPI Cards -->
+            <!-- 4 Clean Standard KPI Cards with Mini Area Sparklines (Shadcn Stat Card 8) -->
             <section class="av2-kpi-grid" id="dashboardKpiGrid" style="margin-bottom:20px;">
                 <!-- KPI 1: Net Revenue -->
-                <div class="av2-card">
-                    <div class="av2-card-body av2-kpi-card" style="padding:16px 18px;">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Doanh thu</span>
-                            <span style="font-family:var(--av2-font-mono); color:var(--av2-ink-400); font-weight:600; font-size:0.85rem;">₫</span>
+                <div class="av2-card" style="overflow:hidden;">
+                    <div class="av2-card-body" style="padding:16px 18px 10px; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                                <span class="av2-kpi-label" style="font-size:0.8rem; font-weight:600; color:var(--av2-ink-600);">Doanh thu thực tế</span>
+                                <span class="av2-badge av2-badge-success" style="padding:1px 7px; font-size:0.7rem; font-weight:700;">+18.4%</span>
+                            </div>
+                            <div class="av2-kpi-value" id="kpiNetRevenue" style="font-size:1.75rem; font-weight:800; letter-spacing:-0.03em; line-height:1.15; color:var(--av2-ink-950);">0 ₫</div>
+                            <div style="font-size:0.72rem; color:var(--av2-ink-500); margin-top:4px;" id="kpiGrossSub">Tổng gộp: 0 ₫</div>
                         </div>
-                        <div class="av2-kpi-value" id="kpiNetRevenue" style="font-size:1.85rem;">0 ₫</div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem;">
-                            <span id="kpiGrossSub" style="color:var(--av2-ink-500);">Tổng gộp: 0 ₫</span>
-                            <span class="av2-badge av2-badge-success" style="padding:1px 6px; font-size:0.7rem;">+18.4%</span>
+                        <!-- Area Sparkline -->
+                        <div style="margin-top:10px; height:38px; width:100%;">
+                            <svg viewBox="0 0 120 38" preserveAspectRatio="none" style="width:100%; height:100%; display:block;">
+                                <defs>
+                                    <linearGradient id="sparkNetRev" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#16a34a" stop-opacity="0.25"/>
+                                        <stop offset="100%" stop-color="#16a34a" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 0,30 Q 20,28 35,22 T 70,18 T 95,8 T 120,4 L 120,38 L 0,38 Z" fill="url(#sparkNetRev)" />
+                                <path d="M 0,30 Q 20,28 35,22 T 70,18 T 95,8 T 120,4" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
                         </div>
                     </div>
                 </div>
 
                 <!-- KPI 2: Average Order Value (AOV) -->
-                <div class="av2-card">
-                    <div class="av2-card-body av2-kpi-card" style="padding:16px 18px;">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">AOV</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--av2-ink-400);"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                <div class="av2-card" style="overflow:hidden;">
+                    <div class="av2-card-body" style="padding:16px 18px 10px; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                                <span class="av2-kpi-label" style="font-size:0.8rem; font-weight:600; color:var(--av2-ink-600);">Giá trị đơn TB (AOV)</span>
+                                <span class="av2-badge av2-badge-success" style="padding:1px 7px; font-size:0.7rem; font-weight:700;">+8.2%</span>
+                            </div>
+                            <div class="av2-kpi-value" id="kpiAov" style="font-size:1.75rem; font-weight:800; letter-spacing:-0.03em; line-height:1.15; color:var(--av2-ink-950);">1.850.000 ₫</div>
+                            <div style="font-size:0.72rem; color:var(--av2-ink-500); margin-top:4px;">Mục tiêu: 1.5M ₫ / đơn</div>
                         </div>
-                        <div class="av2-kpi-value" id="kpiAov" style="font-size:1.85rem;">1.850.000 ₫</div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem;">
-                            <span style="color:var(--av2-ink-500);">Mục tiêu: 1.5M ₫</span>
-                            <span class="av2-badge av2-badge-success" style="padding:1px 6px; font-size:0.7rem;">+8.2%</span>
+                        <!-- Area Sparkline -->
+                        <div style="margin-top:10px; height:38px; width:100%;">
+                            <svg viewBox="0 0 120 38" preserveAspectRatio="none" style="width:100%; height:100%; display:block;">
+                                <defs>
+                                    <linearGradient id="sparkAov" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.25"/>
+                                        <stop offset="100%" stop-color="#2563eb" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 0,25 Q 25,28 50,18 T 85,14 T 120,6 L 120,38 L 0,38 Z" fill="url(#sparkAov)" />
+                                <path d="M 0,25 Q 25,28 50,18 T 85,14 T 120,6" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
                         </div>
                     </div>
                 </div>
 
                 <!-- KPI 3: Fulfillment SLA % -->
-                <div class="av2-card">
-                    <div class="av2-card-body av2-kpi-card" style="padding:16px 18px;">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Tỷ lệ SLA</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--av2-ink-400);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <div class="av2-card" style="overflow:hidden;">
+                    <div class="av2-card-body" style="padding:16px 18px 10px; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                                <span class="av2-kpi-label" style="font-size:0.8rem; font-weight:600; color:var(--av2-ink-600);">Tỷ lệ cam kết SLA</span>
+                                <span class="av2-badge av2-badge-success" style="padding:1px 7px; font-size:0.7rem; font-weight:700;">≥95% chuẩn</span>
+                            </div>
+                            <div class="av2-kpi-value" id="kpiFulfillmentSla" style="font-size:1.75rem; font-weight:800; letter-spacing:-0.03em; line-height:1.15; color:var(--av2-ink-950);">98.6%</div>
+                            <div style="display:flex; align-items:center; gap:6px; margin-top:4px;">
+                                <span id="kpiPendingBadge" class="av2-badge av2-badge-warn" style="font-size:0.7rem; padding:1px 6px;">3 đơn chờ xuất</span>
+                            </div>
                         </div>
-                        <div class="av2-kpi-value" id="kpiFulfillmentSla" style="font-size:1.85rem;">98.6%</div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem;">
-                            <span id="kpiPendingBadge" class="av2-badge av2-badge-warn" style="font-size:0.7rem; padding:1px 6px;">3 chờ xuất</span>
-                            <span class="av2-badge av2-badge-success" style="padding:1px 6px; font-size:0.7rem;">≥95% chuẩn</span>
+                        <!-- Area Sparkline -->
+                        <div style="margin-top:10px; height:38px; width:100%;">
+                            <svg viewBox="0 0 120 38" preserveAspectRatio="none" style="width:100%; height:100%; display:block;">
+                                <defs>
+                                    <linearGradient id="sparkSla" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#0f172a" stop-opacity="0.25"/>
+                                        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 0,16 Q 30,12 60,14 T 95,8 T 120,6 L 120,38 L 0,38 Z" fill="url(#sparkSla)" />
+                                <path d="M 0,16 Q 30,12 60,14 T 95,8 T 120,6" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
                         </div>
                     </div>
                 </div>
 
                 <!-- KPI 4: Units in Stock -->
-                <div class="av2-card">
-                    <div class="av2-card-body av2-kpi-card" style="padding:16px 18px;">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Tồn kho</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--av2-ink-400);"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                <div class="av2-card" style="overflow:hidden;">
+                    <div class="av2-card-body" style="padding:16px 18px 10px; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                                <span class="av2-kpi-label" style="font-size:0.8rem; font-weight:600; color:var(--av2-ink-600);">Tổng lượng tồn kho</span>
+                                <span id="kpiLowStockBadge" class="av2-badge av2-badge-danger" style="font-size:0.7rem; padding:1px 6px;">2 mã sắp hết</span>
+                            </div>
+                            <div class="av2-kpi-value" id="kpiTotalStock" style="font-size:1.75rem; font-weight:800; letter-spacing:-0.03em; line-height:1.15; color:var(--av2-ink-950);">11.372</div>
+                            <div style="font-size:0.72rem; color:var(--av2-ink-500); margin-top:4px;" id="kpiProductCount">48 sản phẩm đang mở bán</div>
                         </div>
-                        <div class="av2-kpi-value" id="kpiTotalStock" style="font-size:1.85rem;">11.372</div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem;">
-                            <span id="kpiLowStockBadge" class="av2-badge av2-badge-neutral" style="font-size:0.7rem; padding:1px 6px;">2 mã sắp hết</span>
-                            <span style="color:var(--av2-ink-500);" id="kpiProductCount">48 sản phẩm</span>
+                        <!-- Area Sparkline -->
+                        <div style="margin-top:10px; height:38px; width:100%;">
+                            <svg viewBox="0 0 120 38" preserveAspectRatio="none" style="width:100%; height:100%; display:block;">
+                                <defs>
+                                    <linearGradient id="sparkStock" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#d97706" stop-opacity="0.25"/>
+                                        <stop offset="100%" stop-color="#d97706" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 0,10 Q 30,14 60,20 T 90,24 T 120,28 L 120,38 L 0,38 Z" fill="url(#sparkStock)" />
+                                <path d="M 0,10 Q 30,14 60,20 T 90,24 T 120,28" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Row 1: Daily Dispatch Volume & Fulfillment Status Mix -->
+            <!-- Row 1: 8/12 Smooth Area Chart (Left) + 4/12 Fulfillment Status Mix (Right) -->
             <section class="av2-bento-grid" style="margin-bottom:20px;">
-                <!-- Daily Dispatch Volume with Interactive Y-Axis Tooltips -->
-                <article class="av2-card av2-col-6">
-                    <div class="av2-card-body" style="height:100%; display:flex; flex-direction:column; padding:18px 20px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <!-- Smooth Area Chart (8 col) -->
+                <article class="av2-card av2-col-8">
+                    <div class="av2-card-body" style="height:100%; display:flex; flex-direction:column; padding:20px 24px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
                             <div>
-                                <h3 style="margin:0; font-size:0.95rem; font-weight:600; color:var(--av2-ink-950);">Khối lượng xuất kho</h3>
-                                <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">7 ngày gần nhất · Tổng 418 kiện (+14%)</p>
+                                <h3 style="margin:0; font-size:1rem; font-weight:700; color:var(--av2-ink-950);">Xu hướng Doanh thu Nike Direct</h3>
+                                <p style="margin:3px 0 0; font-size:0.78rem; color:var(--av2-ink-500);">Biểu đồ diện tích biến thiên theo chu kỳ vận hành</p>
                             </div>
-                            <div style="display:flex; align-items:center; gap:12px; font-size:0.75rem;">
-                                <span style="display:inline-flex; align-items:center; gap:6px;">
-                                    <span style="width:8px; height:8px; border-radius:2px; background:var(--av2-ink-950);"></span>
-                                    <span>Chuẩn (312)</span>
-                                </span>
-                                <span style="display:inline-flex; align-items:center; gap:6px;">
-                                    <span style="width:8px; height:8px; border-radius:2px; background:#94a3b8;"></span>
-                                    <span>Hỏa tốc (106)</span>
-                                </span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="display:inline-flex; padding:3px; background:var(--av2-surface-subtle); border-radius:6px; font-size:0.75rem;">
+                                    <button type="button" class="av2-chart-tab is-active" id="chartTab7D" style="padding:4px 10px; border-radius:4px; font-weight:600; border:none; cursor:pointer; background:var(--av2-surface-core); color:var(--av2-ink-950); box-shadow:0 1px 2px rgba(0,0,0,0.05);">7 ngày</button>
+                                    <button type="button" class="av2-chart-tab" id="chartTab30D" style="padding:4px 10px; border-radius:4px; font-weight:600; border:none; cursor:pointer; background:transparent; color:var(--av2-ink-500);">30 ngày</button>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Bar Chart with Calibrated Y-Axis -->
-                        <div class="av2-chart-with-yaxis" style="position:relative;" id="dispatchChartWrap">
-                            <!-- Y-Axis Ticks -->
-                            <div class="av2-chart-yaxis">
-                                <span>100</span>
-                                <span>75</span>
-                                <span>50</span>
-                                <span>25</span>
-                                <span>0</span>
-                            </div>
+                        <!-- Area Chart SVG Container -->
+                        <div style="position:relative; flex:1; min-height:220px; width:100%;" id="mainAreaChartWrap">
+                            <svg id="mainAreaChartSvg" viewBox="0 0 600 200" preserveAspectRatio="none" style="width:100%; height:200px; display:block; overflow:visible;">
+                                <defs>
+                                    <linearGradient id="areaChartGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#0f172a" stop-opacity="0.28"/>
+                                        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.01"/>
+                                    </linearGradient>
+                                </defs>
 
-                            <!-- Plot Area with Gridlines and Columns -->
-                            <div class="av2-chart-plot-area">
-                                <div class="av2-chart-gridlines">
-                                    <div class="av2-chart-gridline"></div>
-                                    <div class="av2-chart-gridline"></div>
-                                    <div class="av2-chart-gridline"></div>
-                                    <div class="av2-chart-gridline"></div>
-                                    <div class="av2-chart-gridline"></div>
-                                </div>
+                                <!-- Grid lines -->
+                                <g class="chart-gridlines" stroke="var(--av2-hairline)" stroke-width="1" stroke-dasharray="3,3">
+                                    <line x1="40" y1="20" x2="590" y2="20" />
+                                    <line x1="40" y1="65" x2="590" y2="65" />
+                                    <line x1="40" y1="110" x2="590" y2="110" />
+                                    <line x1="40" y1="155" x2="590" y2="155" />
+                                </g>
 
-                                <div class="av2-dispatch-bars" id="dispatchBarsContainer">
-                                    <div class="av2-dispatch-col" data-day="Thứ 2" data-std="62" data-exp="22" style="cursor:pointer;">
-                                        <div class="av2-dispatch-pair">
-                                            <div class="av2-dispatch-bar-std" style="height:62%;"></div>
-                                            <div class="av2-dispatch-bar-exp" style="height:22%;"></div>
-                                        </div>
-                                        <span class="av2-dispatch-day">T2</span>
-                                    </div>
-                                    <div class="av2-dispatch-col" data-day="Thứ 3" data-std="78" data-exp="28" style="cursor:pointer;">
-                                        <div class="av2-dispatch-pair">
-                                            <div class="av2-dispatch-bar-std" style="height:78%;"></div>
-                                            <div class="av2-dispatch-bar-exp" style="height:28%;"></div>
-                                        </div>
-                                        <span class="av2-dispatch-day">T3</span>
-                                    </div>
-                                    <div class="av2-dispatch-col" data-day="Thứ 4" data-std="55" data-exp="18" style="cursor:pointer;">
-                                        <div class="av2-dispatch-pair">
-                                            <div class="av2-dispatch-bar-std" style="height:55%;"></div>
-                                            <div class="av2-dispatch-bar-exp" style="height:18%;"></div>
-                                        </div>
-                                        <span class="av2-dispatch-day">T4</span>
-                                    </div>
-                                    <div class="av2-dispatch-col" data-day="Thứ 5" data-std="84" data-exp="35" style="cursor:pointer;">
-                                        <div class="av2-dispatch-pair">
-                                            <div class="av2-dispatch-bar-std" style="height:84%;"></div>
-                                            <div class="av2-dispatch-bar-exp" style="height:35%;"></div>
-                                        </div>
-                                        <span class="av2-dispatch-day">T5</span>
-                                    </div>
-                                    <div class="av2-dispatch-col" data-day="Thứ 6" data-std="92" data-exp="40" style="cursor:pointer;">
-                                        <div class="av2-dispatch-pair">
-                                            <div class="av2-dispatch-bar-std" style="height:92%;"></div>
-                                            <div class="av2-dispatch-bar-exp" style="height:40%;"></div>
-                                        </div>
-                                        <span class="av2-dispatch-day">T6</span>
-                                    </div>
-                                    <div class="av2-dispatch-col" data-day="Thứ 7" data-std="98" data-exp="45" style="cursor:pointer;">
-                                        <div class="av2-dispatch-pair">
-                                            <div class="av2-dispatch-bar-std" style="height:98%;"></div>
-                                            <div class="av2-dispatch-bar-exp" style="height:45%;"></div>
-                                        </div>
-                                        <span class="av2-dispatch-day">T7</span>
-                                    </div>
-                                    <div class="av2-dispatch-col" data-day="Chủ nhật" data-std="70" data-exp="30" style="cursor:pointer;">
-                                        <div class="av2-dispatch-pair">
-                                            <div class="av2-dispatch-bar-std" style="height:70%;"></div>
-                                            <div class="av2-dispatch-bar-exp" style="height:30%;"></div>
-                                        </div>
-                                        <span class="av2-dispatch-day">CN</span>
-                                    </div>
-                                </div>
-                            </div>
+                                <!-- Y Axis Labels -->
+                                <g class="chart-yaxis-labels" font-size="10" fill="var(--av2-ink-400)" font-family="var(--av2-font-mono)">
+                                    <text x="32" y="24" text-anchor="end" id="yTick4">3M</text>
+                                    <text x="32" y="69" text-anchor="end" id="yTick3">2M</text>
+                                    <text x="32" y="114" text-anchor="end" id="yTick2">1M</text>
+                                    <text x="32" y="159" text-anchor="end" id="yTick1">0</text>
+                                </g>
 
-                            <!-- Interactive Tooltip -->
-                            <div id="dispatchTooltip" style="position:absolute; display:none; background:var(--av2-surface-obsidian); color:#ffffff; padding:6px 10px; border-radius:6px; font-size:0.75rem; pointer-events:none; z-index:30; box-shadow:var(--av2-shadow-toast); white-space:nowrap;"></div>
+                                <!-- Smooth Area Fill & Line Path (Populated by JS) -->
+                                <path id="chartAreaFill" d="" fill="url(#areaChartGradient)"></path>
+                                <path id="chartAreaLine" d="" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+
+                                <!-- Interactive Hover Group -->
+                                <g id="chartHoverGroup" style="display:none;">
+                                    <line id="chartHoverRule" x1="0" y1="10" x2="0" y2="160" stroke="#0f172a" stroke-width="1" stroke-dasharray="4,4"></line>
+                                    <circle id="chartHoverDot" cx="0" cy="0" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"></circle>
+                                </g>
+
+                                <!-- X Axis Labels (Populated by JS) -->
+                                <g id="chartXAxisGroup" font-size="11" fill="var(--av2-ink-500)" font-family="var(--av2-font-mono)" text-anchor="middle">
+                                    <!-- Dynamic -->
+                                </g>
+                            </svg>
+
+                            <!-- Tooltip floating card -->
+                            <div id="chartTooltip" style="position:absolute; display:none; background:var(--av2-surface-obsidian); color:#ffffff; padding:8px 12px; border-radius:6px; font-size:0.75rem; pointer-events:none; z-index:30; box-shadow:var(--av2-shadow-toast); white-space:nowrap;"></div>
                         </div>
                     </div>
                 </article>
 
-                <!-- Fulfillment Status Mix -->
-                <article class="av2-card av2-col-6">
-                    <div class="av2-card-body" style="height:100%; display:flex; flex-direction:column; padding:18px 20px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <!-- Fulfillment Status Mix (4 col) -->
+                <article class="av2-card av2-col-4">
+                    <div class="av2-card-body" style="height:100%; display:flex; flex-direction:column; padding:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                             <div>
-                                <h3 style="margin:0; font-size:0.95rem; font-weight:600; color:var(--av2-ink-950);">Cơ cấu trạng thái</h3>
-                                <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">Phân bổ đơn theo chu kỳ xử lý</p>
+                                <h3 style="margin:0; font-size:1rem; font-weight:700; color:var(--av2-ink-950);">Trạng thái đơn hàng</h3>
+                                <p style="margin:2px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">Phân bổ chu kỳ xử lý fulfillment</p>
                             </div>
-                            <span class="av2-badge av2-badge-success" style="font-size:0.72rem; padding:1px 6px;">Đồng bộ</span>
+                            <span class="av2-badge av2-badge-success" style="font-size:0.72rem; padding:1px 6px;">Live</span>
                         </div>
 
                         <!-- Populated dynamically by dashboard.js -->
