@@ -55,6 +55,41 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             """)
     Page<ProductListItemView> findProductList(@Param("categoryId") Long categoryId, Pageable pageable);
 
+    @Query(value = """
+                SELECT new vn.demo.nike.features.catalog.product.dto.request.ProductListItemView(
+                    p.id,
+                    p.name,
+                    p.price,
+                    p.salePrice,
+                    CASE
+                        WHEN p.salePrice IS NOT NULL AND p.salePrice > 0
+                        THEN true
+                        ELSE false
+                    END,
+                    p.productStatus,
+                    p.type,
+                    COALESCE(c.name, 'Uncategorized'),
+                    (
+                        SELECT MIN(pi.url)
+                        FROM ProductImage pi
+                        WHERE pi.color.product.id = p.id
+                        AND pi.isMainForColor = true
+                    ),
+                    SIZE(p.colors)
+                )
+                FROM Product p
+                LEFT JOIN p.category c
+                WHERE (:type IS NULL OR LOWER(p.type) = LOWER(:type) OR LOWER(p.type) LIKE CONCAT('%', LOWER(:type), '%'))
+                AND p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT)
+            """,
+            countQuery = """
+                SELECT COUNT(p)
+                FROM Product p
+                WHERE (:type IS NULL OR LOWER(p.type) = LOWER(:type) OR LOWER(p.type) LIKE CONCAT('%', LOWER(:type), '%'))
+                AND p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT)
+            """)
+    Page<ProductListItemView> findProductListByType(@Param("type") String type, Pageable pageable);
+
     @EntityGraph(attributePaths = {"colors"})
     List<Product> findWithColorsAndImagesByIdIn(List<Long> ids);
 

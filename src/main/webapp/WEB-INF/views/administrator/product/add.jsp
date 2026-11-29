@@ -60,9 +60,13 @@
                                     <div class="av2-form-group">
                                         <label class="av2-label" for="productType">Phân loại đối tượng</label>
                                         <select class="av2-select" id="productType">
+                                            <option value="Running Shoes">Giày chạy bộ (Running Shoes)</option>
+                                            <option value="Basketball Shoes">Giày bóng rổ (Basketball Shoes)</option>
+                                            <option value="Football Boots">Giày đá bóng (Football Boots)</option>
+                                            <option value="Training Shoes">Giày tập luyện (Training Shoes)</option>
+                                            <option value="Men's Shoes">Giày nam (Men's Shoes)</option>
+                                            <option value="Women's Shoes">Giày nữ (Women's Shoes)</option>
                                             <option value="UNISEX">UNISEX (Nam &amp; Nữ)</option>
-                                            <option value="MEN">MEN (Nam)</option>
-                                            <option value="WOMEN">WOMEN (Nữ)</option>
                                         </select>
                                     </div>
                                 </div>
@@ -117,8 +121,9 @@
                             <!-- Colorway Creation -->
                             <div style="margin-bottom:16px;">
                                 <label class="av2-label" style="margin-bottom:6px; display:block;">1. Màu sắc sản phẩm</label>
-                                <div style="display:flex; gap:8px;">
-                                    <input class="av2-input" id="colorInput" type="text" placeholder="Nhập tên phối màu (ví dụ: Chicago, Triple White, Panda)..." style="flex:1;">
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <input type="color" id="colorHexInput" value="#111111" title="Chọn mã màu (Hex)" style="width:38px; height:38px; border:1px solid var(--av2-hairline); border-radius:6px; padding:2px; cursor:pointer; background:#fff; flex-shrink:0;">
+                                    <input class="av2-input" id="colorInput" type="text" placeholder="Nhập tên phối màu..." style="flex:1;">
                                     <button class="av2-btn av2-btn-outline av2-btn-sm" id="addColorButton" type="button">+ Thêm màu</button>
                                 </div>
                                 <div class="swatch-row" id="colorList" style="margin-top:10px;"></div>

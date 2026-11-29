@@ -185,7 +185,7 @@
                                             <h3 class="product-title" id="running-${status.index + 1}-title">
                                                 <a href="${env}/product-detail?id=${product.id}" style="text-decoration:none; color:inherit;">${product.name}</a>
                                             </h3>
-                                            <p class="product-type" id="running-${status.index + 1}-desc">${product.type}</p>
+                                            <p class="product-type" id="running-${status.index + 1}-desc">${product.type == 'Running Shoes' ? 'Giày chạy bộ' : product.type}</p>
                                             <p class="product-price" aria-label="Price: ${cfmt:format(product.price)} Vietnamese Dong">
                                                 ${cfmt:format(product.price)}
                                             </p>
@@ -195,8 +195,8 @@
                             </c:when>
                             <c:otherwise>
                                 <div class="running-empty-state" role="status" aria-live="polite">
-                                    <span class="running-empty-badge">No products found</span>
-                                    <p class="running-empty-copy">Running category currently has no products to show.</p>
+                                    <span class="running-empty-badge">Chưa có sản phẩm</span>
+                                    <p class="running-empty-copy">Hiện chưa có sản phẩm giày chạy bộ nào.</p>
                                 </div>
                             </c:otherwise>
                         </c:choose>

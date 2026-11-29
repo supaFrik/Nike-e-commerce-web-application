@@ -1,11 +1,11 @@
 package vn.demo.nike.features.catalog.product.enums;
 
 public enum ProductStatus {
-    ACTIVE("Just in"),
-    DRAFT("Coming soon"),
-    FEW_LEFT("Few left"),
-    OUT_OF_STOCK("Sold out"),
-    DISCONTINUED("No longer available");
+    ACTIVE("Mới ra mắt"),
+    DRAFT("Sắp ra mắt"),
+    FEW_LEFT("Còn ít hàng"),
+    OUT_OF_STOCK("Hết hàng"),
+    DISCONTINUED("Ngừng mở bán");
 
     private final String displayName;
 

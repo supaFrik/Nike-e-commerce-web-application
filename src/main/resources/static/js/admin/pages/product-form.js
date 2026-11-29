@@ -391,7 +391,7 @@
     colorList.innerHTML = state.colors.length
       ? state.colors.map((color) => `
           <span class="swatch">
-            <span class="swatch-dot"></span>${color.colorName}
+            <span class="swatch-dot" style="display:inline-block; width:14px; height:14px; border-radius:50%; background-color: ${color.hexCode || '#111111'}; border: 1px solid rgba(0,0,0,0.15); vertical-align:middle; margin-right:6px; flex-shrink:0;"></span><span style="vertical-align:middle;">${color.colorName}</span>
             <button class="swatch-remove" type="button" data-remove-color="${color.colorName}" aria-label="Remove ${color.colorName} colorway">&times;</button>
           </span>
         `).join("")
@@ -832,7 +832,7 @@
     }
     state.colors.push({
       colorName: value,
-      hexCode: null,
+      hexCode: document.getElementById("colorHexInput")?.value || "#111111",
       displayOrder: state.colors.length,
       images: [],
       variants: []

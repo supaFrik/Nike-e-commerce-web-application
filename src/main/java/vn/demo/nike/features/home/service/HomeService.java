@@ -1,12 +1,14 @@
 package vn.demo.nike.features.home.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import vn.demo.nike.features.catalog.category.dto.response.RunningSectionView;
-import vn.demo.nike.features.catalog.category.exception.CategoryNotFoundException;
-import vn.demo.nike.features.catalog.category.service.CategoryService;
 import vn.demo.nike.features.catalog.product.dto.request.ProductListItemView;
-import vn.demo.nike.features.catalog.product.service.ProductListService;
+import vn.demo.nike.features.catalog.product.dto.response.ProductQueryResponseMapper;
+import vn.demo.nike.features.catalog.product.repository.ProductRepository;
 
 import java.util.List;
 
@@ -14,18 +16,20 @@ import java.util.List;
 @RequiredArgsConstructor
 public class HomeService {
 
-    private final CategoryService categoryService;
-    private final ProductListService productListService;
+    private final ProductRepository productRepository;
+    private final ProductQueryResponseMapper productQueryResponseMapper;
+
+    public static volatile String runningSectionType = "Running Shoes";
 
     public RunningSectionView getRunningSection() {
         try {
-            Long runningCategoryId = categoryService.getCategoryIdByName("Running");
-            List<ProductListItemView> products = productListService.getProductList(runningCategoryId, "newest").stream()
-                    .limit(8)
-                    .toList();
-            return new RunningSectionView(runningCategoryId, "Running", products);
-        } catch (CategoryNotFoundException ex) {
-            return new RunningSectionView(null, "Running", List.of());
+            Pageable pageable = PageRequest.of(0, 8, Sort.by("createDate").descending());
+            List<ProductListItemView> products = productRepository.findProductListByType(runningSectionType, pageable)
+                    .map(productQueryResponseMapper::toProductListItemView)
+                    .getContent();
+            return new RunningSectionView(null, "Giày chạy bộ", products);
+        } catch (Exception ex) {
+            return new RunningSectionView(null, "Giày chạy bộ", List.of());
         }
     }
 }

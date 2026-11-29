@@ -139,7 +139,20 @@ public class CartService {
             throw new InactiveVariantException(variant.getId());
         }
         if (variant.getStock() == null || variant.getStock() <= 0) {
-            throw new InsufficientStockException("Variant is out of stock");
+            throw new InsufficientStockException("Phiên bản sản phẩm đã hết hàng");
+        }
+        ProductColor color = variant.getColor();
+        if (color != null && color.getProduct() != null) {
+            Product product = color.getProduct();
+            if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK) {
+                throw new InsufficientStockException("Sản phẩm '" + product.getName() + "' hiện đã hết hàng.");
+            }
+            if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.DISCONTINUED) {
+                throw new InactiveVariantException("Sản phẩm '" + product.getName() + "' đã ngừng mở bán.");
+            }
+            if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.DRAFT) {
+                throw new InactiveVariantException("Sản phẩm '" + product.getName() + "' chưa mở bán.");
+            }
         }
     }
 

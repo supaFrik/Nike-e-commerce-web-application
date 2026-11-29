@@ -355,19 +355,47 @@ public class CheckoutService {
                     .orElseThrow(() -> new InvalidCheckoutRequestException("Variant not found : " + variantId));
 
             if (!variant.getActive()) {
-                throw new InvalidCheckoutRequestException("Variant not active: " + variantId);
+                throw new InvalidCheckoutRequestException("Phiên bản sản phẩm không còn hoạt động: " + variantId);
+            }
+
+            ProductColor color = variant.getColor();
+            if (color != null && color.getProduct() != null) {
+                Product product = color.getProduct();
+                if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK) {
+                    throw new InvalidCheckoutRequestException("Sản phẩm '" + product.getName() + "' hiện đã hết hàng.");
+                }
+                if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.DISCONTINUED) {
+                    throw new InvalidCheckoutRequestException("Sản phẩm '" + product.getName() + "' đã ngừng mở bán.");
+                }
+                if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.DRAFT) {
+                    throw new InvalidCheckoutRequestException("Sản phẩm '" + product.getName() + "' chưa mở bán.");
+                }
             }
 
             Integer requestedQuantity = cartItem.getQuantity();
             Integer currentStock = variant.getStock();
 
             if (variant.getStock() == null || variant.getStock() < requestedQuantity) {
-                throw new InvalidCheckoutRequestException("Insufficient stock: " + variantId);
+                throw new InvalidCheckoutRequestException("Số lượng tồn kho không đủ: " + variantId);
             }
 
             Integer newStock = currentStock - requestedQuantity;
             variant.setStock(newStock);
             cartItem.setVariant(variant);
+
+            if (color != null && color.getProduct() != null) {
+                Product product = color.getProduct();
+                int remainingStock = product.getColors().stream()
+                        .flatMap(c -> c.getVariants().stream())
+                        .filter(v -> Boolean.TRUE.equals(v.getActive()))
+                        .mapToInt(v -> v.getId().equals(variantId) ? newStock : (v.getStock() != null ? v.getStock() : 0))
+                        .sum();
+                if (remainingStock <= 0) {
+                    product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK);
+                } else if (remainingStock <= 5 && product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE) {
+                    product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT);
+                }
+            }
         }
     }
 

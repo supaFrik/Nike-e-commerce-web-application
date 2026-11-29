@@ -231,7 +231,7 @@
                                             data-color-name="${fn:escapeXml(color.colorName)}"
                                             data-sold-out="${colorSoldOut}"
                                             aria-pressed="${status.first ? 'true' : 'false'}"
-                                            aria-label="Select color ${fn:escapeXml(color.colorName)}${colorSoldOut ? ' sold out' : ''}">
+                                            aria-label="Chọn màu ${fn:escapeXml(color.colorName)}${colorSoldOut ? ' sold out' : ''}">
                                         <c:choose>
                                             <c:when test="${colorPreviewImage != null}">
                                                 <img class="color-option-image"
@@ -345,13 +345,13 @@
                     <div class="product-summary">
                         <ul class="product-bullets">
                             <li>
-                                Colour Shown:
+                                Màu sắc hiển thị:
                                 <span id="selected-color-detail">
                                     <c:if test="${not empty selectedColor}">${selectedColor.colorName}</c:if>
                                 </span>
                             </li>
-                            <li>Style: ${product.id}</li>
-                            <li>Country/Region of Origin: Indonesia</li>
+                            <li>Mã kiểu dáng: ${product.id}</li>
+                            <li>Quốc gia/Khu vực xuất xứ: Indonesia</li>
                         </ul>
 
                         <a href="#product-story" class="product-details-link">Xem chi tiết sản phẩm</a>
@@ -441,25 +441,57 @@
                 <h2 id="wearing-title">Xem Người khác diện sản phẩm này</h2>
                 <p>Tải ảnh của bạn hoặc tag @Nike trên Instagram để có cơ hội được giới thiệu.</p>
             </div>
-            <button type="button" class="upload-btn">Tải ảnh lên</button>
+            <div class="wearing-head-actions">
+                <button type="button" class="upload-btn">Tải ảnh lên</button>
+                <div class="wearing-carousel-controls">
+                    <button type="button" class="carousel-arrow-btn" id="wearingPrevBtn" aria-label="Ảnh trước">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="carousel-arrow-btn" id="wearingNextBtn" aria-label="Ảnh tiếp theo">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
         </div>
-        <div class="wearing-grid">
-            <article class="wearing-card">
-                <img src="${env}/images/social/Andre F.png" alt="Khách hàng phối sản phẩm Nike">
-                <span>@andre_f</span>
-            </article>
-            <article class="wearing-card">
-                <img src="${env}/images/social/Browskin.png" alt="Khách hàng mang giày Nike">
-                <span>@browskin</span>
-            </article>
-            <article class="wearing-card">
-                <img src="${env}/images/social/Leeho.png" alt="Street style with Nike sneakers">
-                <span>@leeho</span>
-            </article>
-            <article class="wearing-upload-card">
-                <strong>Be one of the first to show your style.</strong>
-                <span aria-hidden="true">+</span>
-            </article>
+        <div class="wearing-carousel-wrapper" id="wearingCarouselWrapper">
+            <div class="wearing-track" id="wearingTrack">
+                <article class="wearing-card">
+                    <img src="${env}/images/social/Andre F.png" alt="Khách hàng phối sản phẩm Nike" loading="lazy">
+                    <span>@andre_f</span>
+                </article>
+                <article class="wearing-card">
+                    <img src="${env}/images/social/Browskin.png" alt="Khách hàng mang giày Nike" loading="lazy">
+                    <span>@browskin</span>
+                </article>
+                <article class="wearing-card">
+                    <img src="${env}/images/social/Bukulocal.png" alt="Phong cách thể thao Nike" loading="lazy">
+                    <span>@bukulocal</span>
+                </article>
+                <article class="wearing-card">
+                    <img src="${env}/images/social/Ceedee Lamp.png" alt="Thời trang đường phố cùng Nike" loading="lazy">
+                    <span>@ceedeelamp</span>
+                </article>
+                <article class="wearing-card">
+                    <img src="${env}/images/social/Chester Ayala.png" alt="Outfit năng động cùng giày Nike" loading="lazy">
+                    <span>@chesterayala</span>
+                </article>
+                <article class="wearing-card">
+                    <img src="${env}/images/social/DaFrontPorch.png" alt="Phối đồ cá tính với Nike" loading="lazy">
+                    <span>@dafrontporch</span>
+                </article>
+                <article class="wearing-card">
+                    <img src="${env}/images/social/ICL.png" alt="Trải nghiệm sneaker Nike" loading="lazy">
+                    <span>@icl</span>
+                </article>
+                <article class="wearing-card">
+                    <img src="${env}/images/social/Leeho.png" alt="Street style with Nike sneakers" loading="lazy">
+                    <span>@leeho</span>
+                </article>
+                <article class="wearing-upload-card">
+                    <strong>Hãy là một trong những người đầu tiên chia sẻ phong cách của bạn.</strong>
+                    <span aria-hidden="true">+</span>
+                </article>
+            </div>
         </div>
     </div>
 </section>
@@ -468,6 +500,7 @@
 
 <template id="productDetailPayload">
 {
+  "productStatus": "${product.productStatus}",
   "defaultProductImage": "${env}/images/products/default-product.avif",
   "defaultProductName": "${fn:escapeXml(product.name)}",
   "colors": [

@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Shadcn UI Style Toast Component
+   ========================================================================== */
+
+.shadcn-toast-viewport {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 420px;
+    width: calc(100vw - 48px);
+    z-index: 99999;
+    pointer-events: none;
+    box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+    .shadcn-toast-viewport {
+        bottom: 16px;
+        right: 16px;
+        left: 16px;
+        width: auto;
+    }
+}
+
+.shadcn-toast {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #e4e4e7;
+    background-color: #ffffff;
+    color: #09090b;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(16px) scale(0.96);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.shadcn-toast.is-open {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+.shadcn-toast.is-closing {
+    transform: translateY(12px) scale(0.95);
+    opacity: 0;
+}
+
+/* Variants */
+.shadcn-toast--default {
+    border-color: #e4e4e7;
+    background: #ffffff;
+}
+
+.shadcn-toast--destructive {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+    color: #991b1b;
+}
+
+.shadcn-toast--destructive .shadcn-toast__title {
+    color: #991b1b;
+}
+
+.shadcn-toast--destructive .shadcn-toast__desc {
+    color: #b91c1c;
+}
+
+.shadcn-toast--success {
+    border-color: #bbf7d0;
+    background-color: #f0fdf4;
+    color: #166534;
+}
+
+.shadcn-toast--success .shadcn-toast__title {
+    color: #166534;
+}
+
+.shadcn-toast--success .shadcn-toast__desc {
+    color: #15803d;
+}
+
+.shadcn-toast--warning {
+    border-color: #fed7aa;
+    background-color: #fffbeb;
+    color: #9a3412;
+}
+
+.shadcn-toast--warning .shadcn-toast__title {
+    color: #9a3412;
+}
+
+.shadcn-toast--warning .shadcn-toast__desc {
+    color: #b45309;
+}
+
+/* Content */
+.shadcn-toast__content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.shadcn-toast__title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #09090b;
+    margin: 0;
+}
+
+.shadcn-toast__desc {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #71717a;
+    margin: 0;
+    word-break: break-word;
+}
+
+/* Actions */
+.shadcn-toast__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.shadcn-toast__action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid #e4e4e7;
+    background: #ffffff;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #09090b;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.shadcn-toast__action-btn:hover {
+    background-color: #f4f4f5;
+    border-color: #d4d4d8;
+}
+
+.shadcn-toast__close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: none;
+    background: transparent;
+    color: #a1a1aa;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s ease;
+}
+
+.shadcn-toast__close-btn:hover {
+    color: #09090b;
+}
+
+.shadcn-toast__close-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+}

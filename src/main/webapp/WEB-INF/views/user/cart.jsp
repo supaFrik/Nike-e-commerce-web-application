@@ -230,7 +230,7 @@
             <div class="recommendations-top-bar">
                 <h2 class="recommendations-heading">Bạn có thể thích</h2>
                 <div class="recommendations-nav-actions">
-                    <button type="button" class="skip-recommendations-link" id="skipRecommendationsBtn">Bỏ qua gợi ý</button>
+                    
                     <div class="carousel-nav-arrows">
                         <button type="button" class="carousel-arrow-btn" id="recomPrevBtn" aria-label="Gợi ý trước">
                             <i class="fas fa-chevron-left"></i>

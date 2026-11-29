@@ -10,16 +10,16 @@ document.addEventListener("DOMContentLoaded", function () {
 function initializeMobileNav() {
   const mobileMenuBtn = document.querySelector(".mobile-menu-btn");
   const mobileMenuOverlay = document.getElementById("mobileMenuOverlay");
-  const mobileMenuContent = document.querySelector(".mobile-menu-content");
+  const mobileMenuContent = document.querySelector(".mobile-menu-content") || mobileMenuOverlay;
   const toggleButtons = document.querySelectorAll("[data-mobile-menu-toggle]");
   const mobileSearchBtn = document.querySelector(".mobile-search-btn");
   const globalSearchForm = document.getElementById("globalSearchForm");
-  const mobileMenuLinks = mobileMenuOverlay.querySelectorAll("a[href]");
   const body = document.body;
 
-  if (!mobileMenuBtn || !mobileMenuOverlay || !mobileMenuContent) {
+  if (!mobileMenuBtn || !mobileMenuOverlay) {
     return;
   }
+  const mobileMenuLinks = mobileMenuOverlay.querySelectorAll("a[href]");
 
   function handleEscapeKey(event) {
     if (event.key === "Escape") {
@@ -28,7 +28,7 @@ function initializeMobileNav() {
   }
 
   function handleClickOutside(event) {
-    if (!mobileMenuContent.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
+    if (!mobileMenuOverlay.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
       closeMobileMenu();
     }
   }
@@ -47,6 +47,21 @@ function initializeMobileNav() {
     body.style.width = "";
     window.scrollTo(0, parseInt(scrollY || "0", 10) * -1);
   }
+
+  
+    const mobileAccountToggle = document.getElementById("mobileAccountToggle");
+    const mobileSubBack = document.getElementById("mobileSubBack");
+    const mobilePanelsWrapper = document.getElementById("mobilePanelsWrapper");
+
+    mobileAccountToggle?.addEventListener("click", function (e) {
+      e.stopPropagation();
+      mobilePanelsWrapper?.classList.add("show-account");
+    });
+
+    mobileSubBack?.addEventListener("click", function (e) {
+      e.stopPropagation();
+      mobilePanelsWrapper?.classList.remove("show-account");
+    });
 
   function openMobileMenu() {
     if (window.innerWidth > MOBILE_NAV_BREAKPOINT) {
@@ -68,6 +83,8 @@ function initializeMobileNav() {
   }
 
   function closeMobileMenu() {
+    const mobilePanelsWrapper = document.getElementById("mobilePanelsWrapper");
+    mobilePanelsWrapper?.classList.remove("show-account");
     const wasOpen = mobileMenuOverlay.classList.contains("active");
 
     mobileMenuOverlay.classList.remove("active");

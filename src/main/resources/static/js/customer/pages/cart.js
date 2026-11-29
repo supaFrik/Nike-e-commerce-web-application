@@ -194,8 +194,16 @@ function applyCartSummary(summary) {
   }
 
   const checkoutBtn = document.getElementById("checkoutBtn");
+  const hasUnavailableItems = summary.items && summary.items.some(function(item) {
+    return !item.active || (item.stock != null && item.stock <= 0) || item.productStatus === 'OUT_OF_STOCK' || item.productStatus === 'DISCONTINUED';
+  });
   if (checkoutBtn) {
-    checkoutBtn.disabled = count === 0;
+    checkoutBtn.disabled = count === 0 || hasUnavailableItems;
+    if (hasUnavailableItems) {
+      checkoutBtn.title = "Vui lòng xóa các sản phẩm hết hàng hoặc ngừng mở bán để tiếp tục thanh toán.";
+    } else {
+      checkoutBtn.removeAttribute("title");
+    }
   }
 
   // Update Free shipping progress
@@ -236,11 +244,14 @@ function renderCartItems(items) {
   list.innerHTML = items
     .map(function (item) {
       const imageUrl = resolveCartImageUrl(item.imageUrl);
-      const minusDisabled = item.quantity <= 1 ? "disabled" : "";
-      const plusDisabled = !item.active || item.quantity >= (item.stock || 0) ? "disabled" : "";
+      const isUnavailable = !item.active || (item.stock != null && item.stock <= 0) || item.productStatus === 'OUT_OF_STOCK' || item.productStatus === 'DISCONTINUED';
+      const unavailableMsg = item.productStatus === 'DISCONTINUED' ? 'Sản phẩm đã ngừng mở bán' : 'Sản phẩm hiện đã hết hàng';
+      const warningHtml = isUnavailable ? `<div class="cart-item-alert" style="color: #dc2626; font-size: 13px; font-weight: 500; margin-top: 6px; display: flex; align-items: center; gap: 4px;"><i class="fas fa-exclamation-circle"></i> ${unavailableMsg}. Vui lòng xóa món này khỏi giỏ.</div>` : '';
+      const minusDisabled = (item.quantity <= 1 || isUnavailable) ? "disabled" : "";
+      const plusDisabled = (!item.active || isUnavailable || item.quantity >= (item.stock || 0)) ? "disabled" : "";
 
       return `
-        <div class="cart-item" data-cart-item-id="${item.cartItemId}">
+        <div class="cart-item${isUnavailable ? ' is-unavailable' : ''}" data-cart-item-id="${item.cartItemId}">
           <div class="item-image" data-view-product="${item.productId}">
             <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.productName)}">
           </div>
@@ -251,6 +262,7 @@ function renderCartItems(items) {
                 <p class="item-category">${escapeHtml(item.categoryName)}</p>
                 <p class="item-color">${escapeHtml(item.colorName)}</p>
                 <p class="item-size">Kích cỡ: ${escapeHtml(item.size)}</p>
+                ${warningHtml}
               </div>
               <div class="item-price">${formatCurrency(item.lineTotal)}</div>
             </div>

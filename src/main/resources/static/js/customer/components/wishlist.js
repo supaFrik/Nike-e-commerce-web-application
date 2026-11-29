@@ -8,7 +8,7 @@
     const STORAGE_KEY = 'nike_favourites_items';
 
     /* =========================================================================
-       1. Unified Header Attached Toast Panel (Added to Bag & Added to Favourites)
+       1. Unified Header Attached Toast Panel (Đã thêm vào giỏ hàng & Đã thêm vào mục Yêu thích)
        ========================================================================= */
     const NikeToast = {
         timer: null,
@@ -28,9 +28,9 @@
                             <div class="toast-status-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             </div>
-                            <span class="toast-title-text" id="toastTitleText">Added to Bag</span>
+                            <span class="toast-title-text" id="toastTitleText">Đã thêm vào giỏ hàng</span>
                         </div>
-                        <button type="button" class="toast-close-btn" id="toastCloseBtn" aria-label="Close notification">
+                        <button type="button" class="toast-close-btn" id="toastCloseBtn" aria-label="Đóng thông báo">
                             <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                         </button>
                     </div>
@@ -89,7 +89,7 @@
             const isBag = options.type === 'bag';
 
             if (titleText) {
-                titleText.textContent = options.title || (isBag ? 'Added to Bag' : 'Added to Favourites');
+                titleText.textContent = options.title || (isBag ? 'Đã thêm vào giỏ hàng' : 'Đã thêm vào mục Yêu thích');
             }
 
             if (thumb) {
@@ -141,13 +141,13 @@
                     const viewBagUrl = options.viewBagUrl || (appCtx + '/cart');
                     const checkoutUrl = options.checkoutUrl || (appCtx + '/checkout');
                     actions.innerHTML = `
-                        <a href="${viewBagUrl}" class="toast-btn-secondary">View Bag (${count})</a>
-                        <a href="${checkoutUrl}" class="toast-btn-primary">Checkout</a>
+                        <a href="${viewBagUrl}" class="toast-btn-secondary">Xem giỏ hàng (${count})</a>
+                        <a href="${checkoutUrl}" class="toast-btn-primary">Thanh toán</a>
                     `;
                 } else {
                     const viewFavUrl = options.viewFavUrl || (appCtx + '/favourites');
                     actions.innerHTML = `
-                        <a href="${viewFavUrl}" class="toast-btn-secondary">View Favourites</a>
+                        <a href="${viewFavUrl}" class="toast-btn-secondary">Xem mục Yêu thích</a>
                     `;
                 }
             }
@@ -235,7 +235,7 @@
                 this.updateDetailButton(product.id, true);
                 NikeToast.show({
                     type: 'favourite',
-                    title: 'Added to Favourites',
+                    title: 'Đã thêm vào mục Yêu thích',
                     name: newItem.name,
                     subtitle: newItem.subtitle,
                     size: newItem.size,
@@ -273,11 +273,11 @@
                 if (isFav) {
                     detailBtn.classList.add('is-favourited');
                     detailBtn.classList.add('is-active');
-                    if (textSpan) textSpan.textContent = 'Favourited';
+                    if (textSpan) textSpan.textContent = 'Đã yêu thích';
                 } else {
                     detailBtn.classList.remove('is-favourited');
                     detailBtn.classList.remove('is-active');
-                    if (textSpan) textSpan.textContent = 'Favourite';
+                    if (textSpan) textSpan.textContent = 'Yêu thích';
                 }
             }
         },
@@ -301,7 +301,7 @@
             const count = items.length;
 
             if (countLabel) {
-                countLabel.textContent = count + ' ' + (count === 1 ? 'Item' : 'Items');
+                countLabel.textContent = count + ' Sản phẩm';
             }
 
             if (count === 0) {
@@ -324,7 +324,7 @@
                             <a href="${item.url || '#'}" aria-label="${escapeHtml(item.name)}">
                                 <img src="${item.img || ''}" alt="${escapeHtml(item.name)}" class="fav-card-image" loading="lazy" />
                             </a>
-                            <button type="button" class="fav-card-remove-btn" data-product-id="${item.id}" aria-label="Remove from Favourites">
+                            <button type="button" class="fav-card-remove-btn" data-product-id="${item.id}" aria-label="Xóa khỏi mục Yêu thích">
                                 <svg viewBox="0 0 24 24" width="20" height="20">
                                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                                 </svg>
@@ -338,7 +338,7 @@
                             <div class="fav-card-price">${escapeHtml(item.price || '')}</div>
                         </div>
                         <div class="fav-card-action">
-                            <a href="${item.url || '#'}" class="fav-card-add-to-bag">Add to Bag</a>
+                            <button type="button" class="fav-card-add-to-bag" data-product-id="${item.id}" data-variant-id="${item.variantId || ''}" data-url="${escapeHtml(item.url || '#')}">Thêm vào giỏ hàng</button>
                         </div>
                     </div>
                 `;
@@ -361,6 +361,97 @@
                         NikeWishlist.remove(id);
                         NikeWishlist.renderFavouritesPage();
                     }
+                });
+            });
+
+            // Bind Add to Bag buttons on Favourites page
+            container.querySelectorAll('.fav-card-add-to-bag').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const variantId = btn.dataset.variantId;
+                    const url = btn.dataset.url;
+                    const prodId = btn.dataset.productId;
+                    const item = items.find(it => String(it.id) === String(prodId));
+
+                    // If no variantId chosen, redirect to product detail
+                    if (!variantId) {
+                        window.location.href = url && url !== '#' ? url : ('/product-detail?id=' + prodId);
+                        return;
+                    }
+
+                    // Has variantId: add directly to bag!
+                    btn.disabled = true;
+                    btn.textContent = 'Đang thêm...';
+
+                    const csrfTokenMeta = document.querySelector('meta[name="_csrf"]');
+                    const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (csrfTokenMeta && csrfHeaderMeta) {
+                        headers[csrfHeaderMeta.getAttribute('content')] = csrfTokenMeta.getAttribute('content');
+                    }
+
+                    fetch('/api/cart/items', {
+                        method: 'POST',
+                        headers: headers,
+                        body: JSON.stringify({ variantId: Number(variantId), quantity: 1 }),
+                        credentials: 'same-origin'
+                    })
+                    .then(res => {
+                        if (res.status === 401 || (res.url && res.url.includes('/login'))) {
+                            return Promise.reject({ authRequired: true, message: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.' });
+                        }
+                        if (!res.ok) {
+                            return res.json().then(err => Promise.reject(err)).catch(() => Promise.reject({ message: 'Không thể thêm vào giỏ hàng.' }));
+                        }
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (!data.success) {
+                            alert(data.message || 'Thêm vào giỏ hàng thất bại.');
+                            return;
+                        }
+
+                        // Update badges in header
+                        document.querySelectorAll('.cart-count').forEach(badge => {
+                            badge.textContent = data.itemCount;
+                            badge.style.display = data.itemCount > 0 ? 'inline-flex' : 'none';
+                        });
+
+                        // Show Header attached dropdown notification toast
+                        const appCtx = (document.getElementById('appRuntime') && document.getElementById('appRuntime').dataset.appCtx) || '';
+                        NikeToast.show({
+                            type: 'bag',
+                            title: 'Đã thêm vào giỏ hàng',
+                            name: item ? item.name : 'Sản phẩm Nike',
+                            subtitle: item ? item.subtitle : '',
+                            size: item ? item.size : '',
+                            price: item ? item.price : '',
+                            img: item ? item.img : '',
+                            cartCount: data.itemCount,
+                            viewBagUrl: appCtx + '/cart',
+                            checkoutUrl: appCtx + '/checkout'
+                        });
+
+                        btn.textContent = 'Đã thêm!';
+                        setTimeout(() => {
+                            btn.textContent = 'Thêm vào giỏ hàng';
+                        }, 1800);
+                    })
+                    .catch(err => {
+                        console.error('Favourites add to bag error:', err);
+                        if (err.authRequired) {
+                            window.location.href = '/login?continue=' + encodeURIComponent(window.location.pathname);
+                        } else {
+                            alert(err.message || err.error || 'Lỗi thêm vào giỏ hàng.');
+                        }
+                    })
+                    .finally(() => {
+                        btn.disabled = false;
+                        if (btn.textContent === 'Đang thêm...') {
+                            btn.textContent = 'Thêm vào giỏ hàng';
+                        }
+                    });
                 });
             });
         }
@@ -431,7 +522,8 @@
                 color: colorLabel,
                 price: detailBtn.dataset.productPrice,
                 img: mainImg,
-                url: window.location.href
+                url: window.location.href,
+                variantId: selectedVariantId || ''
             };
 
             setTimeout(() => {

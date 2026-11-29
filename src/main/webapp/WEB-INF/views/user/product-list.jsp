@@ -62,7 +62,7 @@
                                 <c:when test="${not empty selectedCategoryName}">
                                     <c:out value="${selectedCategoryName}"/>
                                 </c:when>
-                                <c:otherwise>All Shoes</c:otherwise>
+                                <c:otherwise>Tất cả</c:otherwise>
                             </c:choose>
                         </span>
                         <span id="page-title-count"><c:out value=" ${totalProducts}"/></span>
@@ -138,11 +138,11 @@
                             </c:forEach>
                         </form>
                     </div>
-                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="gender">Gender</button>
-                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="sale">Sale</button>
-                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="size">Size</button>
-                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="colour">Colour</button>
-                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="sports">Sports</button>
+                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="gender">Giới tính</button>
+                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="sale">Giảm giá</button>
+                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="size">Kích cỡ</button>
+                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="colour">Màu sắc</button>
+                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="sports">Thể thao</button>
                     </div>
                     <span id="sort-desc" class="sr-only">Change the order products are displayed</span>
                 </div>
@@ -153,7 +153,7 @@
                 <div class="left-nav-categories" role="navigation" aria-labelledby="categories-title">
                     <div class="left-nav-container">
                         <div class="categories__content">
-                            <h2 id="categories-title" class="sr-only">Product Categories</h2>
+                            <h2 id="categories-title" class="sr-only">Danh mục sản phẩm</h2>
                             <!-- Dynamic categories list -->
                             <c:forEach var="cat" items="${categories}">
                                 <a href="${env}/products/list?categoryId=${cat.id}<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>"
@@ -187,7 +187,7 @@
                                             <div aria-expanded="false" aria-label="Filter by gender" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="gender-filter-desc">
                                                 <div class="trigger-content__label">
-                                                    Gender
+                                                    Giới tính
                                                     <span class="filter-group_count"></span>
                                                 </div>
                                                 <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
@@ -205,12 +205,12 @@
                                             <label class="filter-option">
                                                 <input type="checkbox" name="genders" value="MEN"
                                                        <c:if test="${fn:contains(selectedGenders, ',MEN,')}">checked</c:if>>
-                                                <span>Men</span>
+                                                <span>Nam</span>
                                             </label>
                                             <label class="filter-option">
                                                 <input type="checkbox" name="genders" value="WOMEN"
                                                        <c:if test="${fn:contains(selectedGenders, ',WOMEN,')}">checked</c:if>>
-                                                <span>Women</span>
+                                                <span>Nữ</span>
                                             </label>
                                             <label class="filter-option">
                                                 <input type="checkbox" name="genders" value="UNISEX"
@@ -224,7 +224,7 @@
                                             <div aria-expanded="false" aria-label="Filter by sale offers" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="sale-filter-desc">
                                                 <div class="trigger-content__label">
-                                                    Sale &amp; Offers
+                                                    Ưu đãi &amp; Giảm giá
                                                     <span class="filter-group_count"></span>
                                                 </div>
                                                 <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
@@ -242,7 +242,7 @@
                                             <label class="filter-option">
                                                 <input type="checkbox" name="sale" value="true"
                                                        <c:if test="${param.sale == 'true'}">checked</c:if>>
-                                                <span>Sale</span>
+                                                <span>Giảm giá</span>
                                             </label>
                                         </div>
                                     </div>
@@ -251,7 +251,7 @@
                                             <div aria-expanded="false" aria-label="Filter by shoe size" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="size-filter-desc">
                                                 <div class="trigger-content__label">
-                                                    Size
+                                                    Kích cỡ
                                                     <span class="filter-group_count"></span>
                                                 </div>
                                                 <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
@@ -285,10 +285,10 @@
                                     </div>
                                     <div class="filters-group__close" data-mobile-filter-key="colour" aria-expanded="false">
                                         <span class="filters-group-btn">
-                                            <div aria-expanded="false" aria-label="Filter by colour" role="button"
+                                            <div aria-expanded="false" aria-label="Lọc theo màu sắc" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="colour-filter-desc">
                                                 <div class="trigger-content__label">
-                                                    Colour
+                                                    Màu sắc
                                                     <span class="filter-group_count"></span>
                                                 </div>
                                                 <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
@@ -315,7 +315,7 @@
                                                     </c:forEach>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <p class="filter-note">Waiting for backend colour options.</p>
+                                                    <p class="filter-note">Đang cập nhật lựa chọn màu sắc.</p>
                                                 </c:otherwise>
                                             </c:choose>
                                         </div>
@@ -325,7 +325,7 @@
                                             <div aria-expanded="false" aria-label="Filter by shoe height" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="height-filter-desc">
                                                 <div class="trigger-content__label">
-                                                    Shoe Height
+                                                    Chiều cao giày
                                                     <span class="filter-group_count"></span>
                                                 </div>
                                                 <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
@@ -343,17 +343,17 @@
                                             <label class="filter-option">
                                                 <input type="checkbox" name="shoeHeights" value="LOW_TOP"
                                                        <c:if test="${fn:contains(selectedShoeHeights, ',LOW_TOP,')}">checked</c:if>>
-                                                <span>Low top</span>
+                                                <span>Cổ thấp</span>
                                             </label>
                                             <label class="filter-option">
                                                 <input type="checkbox" name="shoeHeights" value="MID_TOP"
                                                        <c:if test="${fn:contains(selectedShoeHeights, ',MID_TOP,')}">checked</c:if>>
-                                                <span>Mid top</span>
+                                                <span>Cổ lửng</span>
                                             </label>
                                             <label class="filter-option">
                                                 <input type="checkbox" name="shoeHeights" value="HIGH_TOP"
                                                        <c:if test="${fn:contains(selectedShoeHeights, ',HIGH_TOP,')}">checked</c:if>>
-                                                <span>High top</span>
+                                                <span>Cổ cao</span>
                                             </label>
                                         </div>
                                     </div>
@@ -362,7 +362,7 @@
                                             <div aria-expanded="false" aria-label="Filter by shoe width" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="width-filter-desc">
                                                 <div class="trigger-content__label">
-                                                    Width
+                                                    Độ rộng
                                                     <span class="filter-group_count"></span>
                                                 </div>
                                                 <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
@@ -380,17 +380,17 @@
                                             <label class="filter-option">
                                                 <input type="checkbox" name="widths" value="REGULAR"
                                                        <c:if test="${fn:contains(selectedWidths, ',REGULAR,')}">checked</c:if>>
-                                                <span>Regular</span>
+                                                <span>Tiêu chuẩn</span>
                                             </label>
                                             <label class="filter-option">
                                                 <input type="checkbox" name="widths" value="WIDE"
                                                        <c:if test="${fn:contains(selectedWidths, ',WIDE,')}">checked</c:if>>
-                                                <span>Wide</span>
+                                                <span>Rộng</span>
                                             </label>
                                             <label class="filter-option">
                                                 <input type="checkbox" name="widths" value="EXTRA_WIDE"
                                                        <c:if test="${fn:contains(selectedWidths, ',EXTRA_WIDE,')}">checked</c:if>>
-                                                <span>Extra wide</span>
+                                                <span>Rất rộng</span>
                                             </label>
                                         </div>
                                     </div>
@@ -399,7 +399,7 @@
                                             <div aria-expanded="false" aria-label="Filter by sport" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="sports-filter-desc">
                                                 <div class="trigger-content__label">
-                                                    Sports
+                                                    Môn thể thao
                                                     <span class="filter-group_count"></span>
                                                 </div>
                                                 <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
@@ -417,39 +417,39 @@
                                             <label class="filter-option">
                                                 <input type="checkbox" name="sports" value="LIFESTYLE"
                                                        <c:if test="${fn:contains(selectedSports, ',LIFESTYLE,')}">checked</c:if>>
-                                                <span>Lifestyle</span>
+                                                <span>Thời trang</span>
                                             </label>
                                             <label class="filter-option">
                                                 <input type="checkbox" name="sports" value="RUNNING"
                                                        <c:if test="${fn:contains(selectedSports, ',RUNNING,')}">checked</c:if>>
-                                                <span>Running</span>
+                                                <span>Chạy bộ</span>
                                             </label>
                                             <label class="filter-option">
                                                 <input type="checkbox" name="sports" value="TRAINING_GYM"
                                                        <c:if test="${fn:contains(selectedSports, ',TRAINING_GYM,')}">checked</c:if>>
-                                                <span>Training &amp; gym</span>
+                                                <span>Tập luyện &amp; Gym</span>
                                             </label>
                                             <label class="filter-option">
                                                 <input type="checkbox" name="sports" value="BASKETBALL"
                                                        <c:if test="${fn:contains(selectedSports, ',BASKETBALL,')}">checked</c:if>>
-                                                <span>Basketball</span>
+                                                <span>Bóng rổ</span>
                                             </label>
                                             <label class="filter-option filter-option--more" hidden>
                                                 <input type="checkbox" name="sports" value="FOOTBALL"
                                                        <c:if test="${fn:contains(selectedSports, ',FOOTBALL,')}">checked</c:if>>
-                                                <span>Football</span>
+                                                <span>Bóng đá</span>
                                             </label>
                                             <label class="filter-option filter-option--more" hidden>
                                                 <input type="checkbox" name="sports" value="TENNIS"
                                                        <c:if test="${fn:contains(selectedSports, ',TENNIS,')}">checked</c:if>>
-                                                <span>Tennis</span>
+                                                <span>Quần vợt</span>
                                             </label>
                                             <label class="filter-option filter-option--more" hidden>
                                                 <input type="checkbox" name="sports" value="SKATEBOARDING"
                                                        <c:if test="${fn:contains(selectedSports, ',SKATEBOARDING,')}">checked</c:if>>
-                                                <span>Skateboarding</span>
+                                                <span>Trượt ván</span>
                                             </label>
-                                            <button class="filter-more-btn" type="button" data-sports-toggle="false">+More</button>
+                                            <button class="filter-more-btn" type="button" data-sports-toggle="false">+Xem thêm</button>
                                         </div>
                                     </div>
                                 </div>
@@ -468,7 +468,7 @@
                                     <c:when test="${not empty selectedCategoryName}">
                                         <c:out value="${selectedCategoryName}"/>
                                     </c:when>
-                                    <c:otherwise>All Shoes</c:otherwise>
+                                    <c:otherwise>Tất cả</c:otherwise>
                                 </c:choose>
                             </span>
                             <span id="page-title-count-legacy"><c:out value=" ${totalProducts}"/></span>
@@ -592,12 +592,25 @@
                                                 </div>
                                                 <div class="product-card__count-wrapper" data-testid="product-card__count-wrapper">
                                                     <div class="product-card__count-item">
-                                                        <button class="product-card__colorway-btn" type="button"
-                                                                aria-label="View color options for ${product.name}">
-                                                            <div aria-label="Available in ${product.colorCount} color" class="product-card__product-count">
-                                                                ${product.colorCount} Colour<c:if test="${product.colorCount > 1}">s</c:if>
-                                                            </div>
-                                                        </button>
+                                                        <div class="shadcn-avatar-group" aria-label="Lựa chọn màu sắc (${product.colorCount} màu)">
+                                            <c:set var="displayLimit" value="${product.colorCount > 3 ? 3 : product.colorCount}" />
+                                            <c:set var="baseIdx" value="${product.id % 12}" />
+                                            <c:forEach var="i" begin="0" end="${displayLimit - 1}">
+                                                <c:set var="cIdx" value="${(baseIdx + i * 3) % 12}" />
+                                                <c:set var="hex" value="${cIdx == 0 ? '#111111' : (cIdx == 1 ? '#FFFFFF' : (cIdx == 2 ? '#DC2626' : (cIdx == 3 ? '#2563EB' : (cIdx == 4 ? '#6B7280' : (cIdx == 5 ? '#CCFF00' : (cIdx == 6 ? '#F97316' : (cIdx == 7 ? '#F5F5DC' : (cIdx == 8 ? '#15803D' : (cIdx == 9 ? '#EC4899' : (cIdx == 10 ? '#0F172A' : '#7C3AED'))))))))))}" />
+                                                <div class="shadcn-avatar" data-color="${hex}">
+                                                    <span class="shadcn-avatar-color" style="background-color: ${hex};"></span>
+                                                </div>
+                                            </c:forEach>
+                                            <c:if test="${product.colorCount > 3}">
+                                                <div class="shadcn-avatar-group-count" aria-label="Còn ${product.colorCount - 3} màu khác">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus">
+                                                        <path d="M5 12h14"></path>
+                                                        <path d="M12 5v14"></path>
+                                                    </svg>
+                                                </div>
+                                            </c:if>
+                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="product-card__price-wrapper">

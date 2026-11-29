@@ -47,6 +47,7 @@
   const defaultProductImage = payload.defaultProductImage;
   const defaultProductName = payload.defaultProductName;
   window.productDetailState = {
+    productStatus: payload.productStatus || "",
     colors: payload.colors || [],
     selectedColorIndex: 0,
     selectedVariantId: null,
@@ -193,8 +194,23 @@
     }
     const color = window.productDetailState.colors[window.productDetailState.selectedColorIndex];
     const colorSoldOut = Boolean(color && color.soldOut);
-    button.disabled = colorSoldOut || !window.productDetailState.selectedVariantId;
-    button.textContent = colorSoldOut ? "Hết hàng" : "Thêm vào giỏ hàng";
+    const productStatus = window.productDetailState.productStatus || "";
+    const isDiscontinued = productStatus === "DISCONTINUED";
+    const isOutOfStock = productStatus === "OUT_OF_STOCK" || colorSoldOut;
+
+    if (isDiscontinued) {
+      button.disabled = true;
+      button.textContent = "Ngừng mở bán";
+    } else if (isOutOfStock) {
+      button.disabled = true;
+      button.textContent = "Hết hàng";
+    } else if (!window.productDetailState.selectedVariantId) {
+      button.disabled = true;
+      button.textContent = "Thêm vào giỏ hàng";
+    } else {
+      button.disabled = false;
+      button.textContent = "Thêm vào giỏ hàng";
+    }
   }
 
   function renderColor(index) {
@@ -240,7 +256,40 @@
     updateAddToCartButton();
   }
 
+  
+  function initWearingCarousel() {
+    const wrapper = document.getElementById("wearingCarouselWrapper");
+    const prevBtn = document.getElementById("wearingPrevBtn");
+    const nextBtn = document.getElementById("wearingNextBtn");
+    if (!wrapper || !prevBtn || !nextBtn) return;
+
+    const updateButtons = () => {
+      const tolerance = 6;
+      const maxScroll = wrapper.scrollWidth - wrapper.clientWidth;
+      prevBtn.disabled = wrapper.scrollLeft <= tolerance;
+      nextBtn.disabled = wrapper.scrollLeft >= maxScroll - tolerance;
+    };
+
+    const getScrollAmount = () => {
+      const firstCard = wrapper.querySelector(".wearing-card");
+      return firstCard ? firstCard.offsetWidth + 16 : 316;
+    };
+
+    prevBtn.addEventListener("click", () => {
+      wrapper.scrollBy({ left: -getScrollAmount(), behavior: "smooth" });
+    });
+
+    nextBtn.addEventListener("click", () => {
+      wrapper.scrollBy({ left: getScrollAmount(), behavior: "smooth" });
+    });
+
+    wrapper.addEventListener("scroll", updateButtons, { passive: true });
+    window.addEventListener("resize", updateButtons, { passive: true });
+    updateButtons();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initWearingCarousel();
     document.querySelectorAll(".color-option[data-color-index]").forEach((button) => {
       button.addEventListener("click", () => renderColor(Number(button.dataset.colorIndex)));
     });

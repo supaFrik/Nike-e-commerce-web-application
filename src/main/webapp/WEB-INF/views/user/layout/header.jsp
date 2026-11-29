@@ -123,7 +123,7 @@
                                 <div class="dropdown-column">
                                     <h4>Giày</h4>
                                     <ul>
-                                        <li><a href="${env}/products/list?genders=MEN&categories=SHOES">Tất cả giày</a></li>
+                                        <li><a href="${env}/products/list?genders=MEN&categories=SHOES">Tất cả</a></li>
                                         <li><a href="${env}/products/list?genders=MEN&categories=SHOES&type=lifestyle">Lifestyle</a></li>
                                         <li><a href="${env}/products/list?genders=MEN&categories=SHOES&type=running">Chạy bộ</a></li>
                                         <li><a href="${env}/products/list?genders=MEN&categories=SHOES&type=basketball">Bóng rổ</a></li>
@@ -146,7 +146,7 @@
                                 <div class="dropdown-column">
                                     <h4>Giày</h4>
                                     <ul>
-                                        <li><a href="${env}/products/list?genders=WOMEN&categories=SHOES">Tất cả giày</a></li>
+                                        <li><a href="${env}/products/list?genders=WOMEN&categories=SHOES">Tất cả</a></li>
                                         <li><a href="${env}/products/list?genders=WOMEN&categories=SHOES&type=lifestyle">Lifestyle</a></li>
                                         <li><a href="${env}/products/list?genders=WOMEN&categories=SHOES&type=running">Chạy bộ</a></li>
                                     </ul>
@@ -168,7 +168,7 @@
                                 <div class="dropdown-column">
                                     <h4>Giày</h4>
                                     <ul>
-                                        <li><a href="${env}/products/list?segments=KIDS&categories=SHOES">Tất cả giày</a></li>
+                                        <li><a href="${env}/products/list?segments=KIDS&categories=SHOES">Tất cả</a></li>
                                         <li><a href="${env}/products/list?segments=KIDS&categories=SHOES&type=lifestyle">Lifestyle</a></li>
                                     </ul>
                                 </div>
@@ -223,7 +223,7 @@
                                 <line x1="3" y1="6" x2="21" y2="6"></line>
                                 <path d="M16 10a4 4 0 0 1-8 0"></path>
                             </svg>
-                            <span class="cart-count">${cartCount != null ? cartCount : 0}</span>
+                            <span class="cart-count"<c:if test="${empty cartCount or cartCount <= 0}"> style="display: none;"</c:if>>${cartCount != null ? cartCount : 0}</span>
                         </a>
                     </div>
                 </div>
@@ -266,7 +266,7 @@
                             <line x1="3" y1="6" x2="21" y2="6"></line>
                             <path d="M16 10a4 4 0 0 1-8 0"></path>
                         </svg>
-                        <span class="cart-count">${cartCount != null ? cartCount : 0}</span>
+                        <span class="cart-count"<c:if test="${empty cartCount or cartCount <= 0}"> style="display: none;"</c:if>>${cartCount != null ? cartCount : 0}</span>
                     </a>
                     <button class="mobile-menu-btn" type="button" data-mobile-menu-toggle aria-label="Menu">
                         <span></span>
@@ -276,97 +276,123 @@
                 </div>
             </div>
         </div>
+        <!-- Mobile Menu Backdrop -->
+        <div class="mobile-menu-backdrop" id="mobileMenuBackdrop" data-mobile-menu-toggle></div>
+
         <!-- Mobile Menu Overlay -->
         <div class="mobile-menu-overlay" id="mobileMenuOverlay">
-            <div class="mobile-menu-content">
-                <button class="mobile-menu-close" type="button" data-mobile-menu-toggle aria-label="Close menu">
-                    ✕
-                </button>
-                
-                <ul class="mobile-nav-menu">
-                    <li class="mobile-nav-item">
-                        <a href="${env}/products/list?sort=newest" class="mobile-nav-link">Mới & Nổi bật</a>
-                    </li>
-                    <li class="mobile-nav-item">
-                        <a href="${env}/products/list?genders=MEN&amp;sort=newest" class="mobile-nav-link">Nam</a>
-                    </li>
-                    <li class="mobile-nav-item">
-                        <a href="${env}/products/list?genders=WOMEN&amp;sort=newest" class="mobile-nav-link">Nữ</a>
-                    </li>
-                    <li class="mobile-nav-item">
-                        <a href="${env}/products/list?segments=KIDS&amp;sort=newest" class="mobile-nav-link">Trẻ em</a>
-                    </li>
-                    <li class="mobile-nav-item">
-                        <a href="${env}/products/list?sale=true&amp;sort=newest" class="mobile-nav-link">Giảm giá</a>
-                    </li>
-                    <li class="mobile-nav-item">
-                        <a href="${env}/products/list?segments=SNKRS&amp;sort=newest" class="mobile-nav-link">SNKRS</a>
-                    </li>
-                </ul>
-                
-                <!-- Jordan Brand Section -->
-                <div class="mobile-jordan-section">
-                    <a href="${env}/" class="mobile-jordan-brand">
-                        <img src="${env}/images/icons/air-jordan-logo.png" alt="Jordan" class="mobile-jordan-logo">
-                        Jordan
-                    </a>
-                </div>
-                
-                <!-- Nike Member Section -->
-                <div class="mobile-member-section">
-                    <p class="mobile-member-text">
-                        Trở thành thành viên Nike để nhận những sản phẩm, cảm hứng và câu chuyện tốt nhất trong thể thao.
-                        <a href="#" style="color: #111; text-decoration: underline;">Tìm hiểu thêm</a>
-                    </p>
-                    <c:choose>
-                        <c:when test="${isAuthenticated}">
-                            <div class="mobile-member-actions">
-                                <a href="${env}/profile" class="mobile-member-btn primary">Xin chào, <c:out value="${displayName}" /></a>
-                                <c:if test="${isAdmin}">
-                                    <a href="${env}/admin" class="mobile-member-btn secondary">Admin Suite</a>
-                                </c:if>
-                                <form action="${env}/logout" method="post" style="display:inline;">
-                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-                                    <button type="submit" class="mobile-member-btn secondary" style="border:none;cursor:pointer;">Đăng xuất</button>
-                                </form>
-                            </div>
-                        </c:when>
-                        <c:otherwise>
-                            <div class="mobile-member-actions">
+            <div class="mobile-panels-wrapper" id="mobilePanelsWrapper">
+                <!-- Panel 1: Main Menu -->
+                <div class="mobile-menu-panel mobile-panel-main">
+                    <c:if test="${isAuthenticated}">
+                        <button type="button" class="mobile-account-entry" id="mobileAccountToggle" aria-label="Xem tài khoản">
+                            <span class="account-entry-left">
+                                <svg class="account-user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                <span class="account-user-name">Chào, <c:out value="${displayName}" /></span>
+                            </span>
+                            <svg class="account-chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </button>
+                    </c:if>
+
+                    <ul class="mobile-nav-menu">
+                        <li class="mobile-nav-item">
+                            <a href="${env}/products/list?sort=newest" class="mobile-nav-link">
+                                <span>Mới & Nổi bật</span>
+                                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </a>
+                        </li>
+                        <li class="mobile-nav-item">
+                            <a href="${env}/products/list?genders=MEN&amp;sort=newest" class="mobile-nav-link">Nam</a>
+                        </li>
+                        <li class="mobile-nav-item">
+                            <a href="${env}/products/list?genders=WOMEN&amp;sort=newest" class="mobile-nav-link">Nữ</a>
+                        </li>
+                        <li class="mobile-nav-item">
+                            <a href="${env}/products/list?segments=KIDS&amp;sort=newest" class="mobile-nav-link">Trẻ em</a>
+                        </li>
+                        <li class="mobile-nav-item">
+                            <a href="${env}/products/list?search=jordan" class="mobile-nav-link">Jordan</a>
+                        </li>
+                        <li class="mobile-nav-item">
+                            <a href="${env}/products/list?segments=SNKRS&amp;sort=newest" class="mobile-nav-link">SNKRS</a>
+                        </li>
+                        <li class="mobile-nav-item">
+                            <a href="${env}/products/list?categories=CLOTHING" class="mobile-nav-link">Đồ thể thao</a>
+                        </li>
+                        <li class="mobile-nav-item">
+                            <a href="${env}/products/list?sale=true&amp;sort=newest" class="mobile-nav-link">Giảm giá</a>
+                        </li>
+                    </ul>
+
+                    <!-- Brands Section (Jordan & Converse) -->
+                    <div class="mobile-brand-list">
+                        <a href="${env}/products/list?search=jordan" class="mobile-brand-link">
+                            <img src="${env}/images/icons/air-jordan-logo.png" alt="Jordan" class="mobile-brand-icon">
+                            <span>Jordan</span>
+                        </a>
+                        <a href="${env}/products/list?search=converse" class="mobile-brand-link">
+                            <svg class="mobile-brand-icon converse-star" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+                            </svg>
+                            <span>Converse</span>
+                        </a>
+                    </div>
+
+                    <c:if test="${!isAuthenticated}">
+                        <!-- Nike Member CTA at bottom for guests -->
+                        <div class="mobile-member-guest-cta">
+                            <p class="member-guest-text">
+                                Trở thành thành viên Nike để nhận những sản phẩm, cảm hứng và câu chuyện tốt nhất trong thể thao.
+                            </p>
+                            <div class="member-guest-actions">
                                 <a href="${env}/login" class="mobile-member-btn primary">Tham gia</a>
                                 <a href="${env}/login" class="mobile-member-btn secondary">Đăng nhập</a>
                             </div>
-                        </c:otherwise>
-                    </c:choose>
+                        </div>
+                    </c:if>
                 </div>
-                
-                <div class="mobile-menu-footer">
-                    <div class="mobile-menu-links">
-                        <a href="#" class="mobile-menu-link">
-                            <svg viewBox="0 0 24 24" fill="none">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                            </svg>
-                            Trợ giúp
-                        </a>
-                        <a href="${env}/checkout" class="mobile-menu-link">
-                            <svg viewBox="0 0 24 24" fill="none">
-                                <path d="M19 7h-3V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zM10 5h4v2h-4V5zm8 15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9h2v1a1 1 0 0 0 2 0V9h4v1a1 1 0 0 0 2 0V9h2v11z"/>
-                            </svg>
-                            Giỏ hàng
-                        </a>
-                        <a href="#" class="mobile-menu-link">
-                            <svg viewBox="0 0 24 24" fill="none">
-                                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
-                            </svg>
-                            Đơn hàng
-                        </a>
-                        <a href="#" class="mobile-menu-link">
-                            <svg viewBox="0 0 24 24" fill="none">
-                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                            </svg>
-                            Tìm cửa hàng
-                        </a>
-                    </div>
+
+                <!-- Panel 2: Account Sub-Menu (Slides in when user clicks "Chào, {Name} >") -->
+                <div class="mobile-menu-panel mobile-panel-account">
+                    <button type="button" class="mobile-sub-back" id="mobileSubBack" aria-label="Quay lại menu chính">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        <span>Tất cả</span>
+                    </button>
+
+                    <h2 class="mobile-account-heading">Tài khoản của tôi</h2>
+
+                    <ul class="mobile-account-menu">
+                        <li>
+                            <a href="${env}/profile" class="account-menu-link">Hồ sơ cá nhân</a>
+                        </li>
+                        <li>
+                            <a href="${env}/profile" class="account-menu-link">Đơn hàng</a>
+                        </li>
+                        <li>
+                            <a href="${env}/favourites" class="account-menu-link">Yêu thích</a>
+                        </li>
+                        <li>
+                            <a href="${env}/cart" class="account-menu-link">Giỏ hàng</a>
+                        </li>
+                        <c:if test="${isAdmin}">
+                            <li>
+                                <a href="${env}/admin" class="account-menu-link admin-highlight">Admin Suite</a>
+                            </li>
+                        </c:if>
+                        <li class="logout-item">
+                            <form action="${env}/logout" method="post" style="margin:0;">
+                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                                <button type="submit" class="account-menu-link logout-btn">Đăng xuất</button>
+                            </form>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div>

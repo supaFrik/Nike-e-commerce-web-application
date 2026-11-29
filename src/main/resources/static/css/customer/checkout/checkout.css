@@ -34,7 +34,7 @@
 
 .checkout-right {
     position: sticky;
-    top: 32px;
+    top: 88px;
     height: fit-content;
     min-width: 0;
 }
@@ -1510,8 +1510,7 @@
    Right Column: Order Summary Sidebar (Ref 2)
    ========================================================================== */
 .order-summary-sidebar {
-    position: sticky;
-    top: 84px;
+    position: static;
     background: #ffffff;
     border: 1px solid #e5e5e5;
     border-radius: 10px;
