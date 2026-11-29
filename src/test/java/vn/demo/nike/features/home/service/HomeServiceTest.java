@@ -5,25 +5,28 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import vn.demo.nike.features.catalog.category.dto.response.RunningSectionView;
-import vn.demo.nike.features.catalog.category.exception.CategoryNotFoundException;
-import vn.demo.nike.features.catalog.category.service.CategoryService;
 import vn.demo.nike.features.catalog.product.dto.request.ProductListItemView;
-import vn.demo.nike.features.catalog.product.service.ProductListService;
+import vn.demo.nike.features.catalog.product.dto.response.ProductQueryResponseMapper;
+import vn.demo.nike.features.catalog.product.repository.ProductRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class HomeServiceTest {
 
-    @Mock private CategoryService categoryService;
-    @Mock private ProductListService productListService;
+    @Mock private ProductRepository productRepository;
+    @Mock private ProductQueryResponseMapper productQueryResponseMapper;
     @InjectMocks private HomeService homeService;
 
     private ProductListItemView view(long id) {
@@ -31,50 +34,37 @@ class HomeServiceTest {
     }
 
     @Test
-    void getRunningSection_returnsProductsWhenCategoryExists() {
-        when(categoryService.getCategoryIdByName("Running")).thenReturn(7L);
-        List<ProductListItemView> ten = IntStream.rangeClosed(1, 10).mapToObj(i -> view(i)).toList();
-        when(productListService.getProductList(7L, "newest")).thenReturn(new PageImpl<>(ten));
+    void getRunningSection_returnsProductsWhenExists() {
+        List<ProductListItemView> products = IntStream.rangeClosed(1, 8).mapToObj(i -> view((long) i)).toList();
+        Page<ProductListItemView> page = new PageImpl<>(products);
+
+        when(productRepository.findProductListByType(eq(HomeService.runningSectionType), any(Pageable.class))).thenReturn(page);
+        when(productQueryResponseMapper.toProductListItemView(any())).thenAnswer(inv -> inv.getArgument(0));
 
         RunningSectionView result = homeService.getRunningSection();
 
-        assertEquals(7L, result.getCategoryId());
-        assertEquals("Running", result.getCategoryName());
-        assertEquals(8, result.getProducts().size());
-        assertEquals(1L, result.getProducts().get(0).getId());
-    }
-
-    @Test
-    void getRunningSection_limitsToEight() {
-        when(categoryService.getCategoryIdByName("Running")).thenReturn(3L);
-        List<ProductListItemView> twenty = IntStream.rangeClosed(1, 20).mapToObj(i -> view(i)).toList();
-        when(productListService.getProductList(3L, "newest")).thenReturn(new PageImpl<>(twenty));
-
-        RunningSectionView result = homeService.getRunningSection();
-
+        assertEquals("Giày chạy bộ", result.getCategoryName());
         assertEquals(8, result.getProducts().size());
     }
 
     @Test
-    void getRunningSection_returnsEmptyWhenCategoryNotFound() {
-        when(categoryService.getCategoryIdByName("Running")).thenThrow(new CategoryNotFoundException("Running"));
+    void getRunningSection_returnsEmptyListWhenException() {
+        when(productRepository.findProductListByType(any(), any())).thenThrow(new RuntimeException("DB error"));
 
         RunningSectionView result = homeService.getRunningSection();
 
-        assertNull(result.getCategoryId());
-        assertEquals("Running", result.getCategoryName());
+        assertEquals("Giày chạy bộ", result.getCategoryName());
         assertTrue(result.getProducts().isEmpty());
-        verify(productListService, never()).getProductList(any(), any());
     }
 
     @Test
     void getRunningSection_returnsEmptyListWhenNoProducts() {
-        when(categoryService.getCategoryIdByName("Running")).thenReturn(9L);
-        when(productListService.getProductList(9L, "newest")).thenReturn(new PageImpl<>(List.of()));
+        when(productRepository.findProductListByType(eq(HomeService.runningSectionType), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
 
         RunningSectionView result = homeService.getRunningSection();
 
-        assertEquals(9L, result.getCategoryId());
+        assertEquals("Giày chạy bộ", result.getCategoryName());
         assertTrue(result.getProducts().isEmpty());
     }
 }
