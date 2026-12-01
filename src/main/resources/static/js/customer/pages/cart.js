@@ -195,7 +195,7 @@ function applyCartSummary(summary) {
 
   const checkoutBtn = document.getElementById("checkoutBtn");
   const hasUnavailableItems = summary.items && summary.items.some(function(item) {
-    return !item.active || (item.stock != null && item.stock <= 0) || item.productStatus === 'OUT_OF_STOCK' || item.productStatus === 'DISCONTINUED';
+    return !item.active || (item.stock != null && item.stock <= 0) || item.productStatus === 'OUT_OF_STOCK' || item.productStatus === 'DISCONTINUED' || item.productStatus === 'DRAFT';
   });
   if (checkoutBtn) {
     checkoutBtn.disabled = count === 0 || hasUnavailableItems;
@@ -244,8 +244,12 @@ function renderCartItems(items) {
   list.innerHTML = items
     .map(function (item) {
       const imageUrl = resolveCartImageUrl(item.imageUrl);
-      const isUnavailable = !item.active || (item.stock != null && item.stock <= 0) || item.productStatus === 'OUT_OF_STOCK' || item.productStatus === 'DISCONTINUED';
-      const unavailableMsg = item.productStatus === 'DISCONTINUED' ? 'Sản phẩm đã ngừng mở bán' : 'Sản phẩm hiện đã hết hàng';
+      const isUnavailable = !item.active || (item.stock != null && item.stock <= 0) || item.productStatus === 'OUT_OF_STOCK' || item.productStatus === 'DISCONTINUED' || item.productStatus === 'DRAFT';
+      const unavailableMsg = item.productStatus === 'DISCONTINUED'
+        ? 'Sản phẩm đã ngừng mở bán'
+        : item.productStatus === 'DRAFT'
+          ? 'Sản phẩm chưa mở bán'
+          : 'Sản phẩm hiện đã hết hàng';
       const warningHtml = isUnavailable ? `<div class="cart-item-alert" style="color: #dc2626; font-size: 13px; font-weight: 500; margin-top: 6px; display: flex; align-items: center; gap: 4px;"><i class="fas fa-exclamation-circle"></i> ${unavailableMsg}. Vui lòng xóa món này khỏi giỏ.</div>` : '';
       const minusDisabled = (item.quantity <= 1 || isUnavailable) ? "disabled" : "";
       const plusDisabled = (!item.active || isUnavailable || item.quantity >= (item.stock || 0)) ? "disabled" : "";

@@ -91,7 +91,8 @@ public class CheckoutPageViewService {
                 item.getQuantity(),
                 item.getLineTotal(),
                 null,
-                true
+                true,
+                product != null && product.getProductStatus() != null ? product.getProductStatus().name() : null
         );
     }
 

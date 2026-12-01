@@ -68,7 +68,7 @@ public class CartService {
         );
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public CartSummaryResponse getCurrentCart() {
         Long userId = requireCurrentUserId();
         User user = getCurrentUser(userId);
@@ -170,24 +170,8 @@ public class CartService {
         }
     }
 
-    private boolean isProductUnpurchasable(CartItem item) {
-        ProductVariant variant = item.getVariant();
-        Product product = variant != null && variant.getColor() != null ? variant.getColor().getProduct() : null;
-        ProductStatus status = product != null ? product.getProductStatus() : null;
-        return status != null && !status.isPurchasable();
-    }
-
     private CartSummaryResponse buildCartSummary(User user) {
         List<CartItem> rawItems = cartItemRepository.findByUser_Id(user.getId());
-        List<CartItem> unpurchasable = rawItems.stream()
-                .filter(this::isProductUnpurchasable)
-                .toList();
-        if (!unpurchasable.isEmpty()) {
-            cartItemRepository.deleteAll(unpurchasable);
-            rawItems = rawItems.stream()
-                    .filter(item -> !isProductUnpurchasable(item))
-                    .toList();
-        }
 
         List<CartItemViewResponse> items = rawItems.stream()
                 .map(this::mapCartItem)
@@ -214,7 +198,8 @@ public class CartService {
 
         BigDecimal unitPrice = resolveUnitPrice(cartItem);
         BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity()));
-        String categoryName = product.getCategory().getName() != null ? product.getCategory().getName() : null;
+        String categoryName = product.getCategory() != null ? product.getCategory().getName() : null;
+        String productStatus = product.getProductStatus() != null ? product.getProductStatus().name() : null;
         return new CartItemViewResponse(
                 cartItem.getId(),
                 product.getId(),
@@ -227,7 +212,8 @@ public class CartService {
                 cartItem.getQuantity(),
                 lineTotal,
                 variant.getStock(),
-                variant.getActive()
+                variant.getActive(),
+                productStatus
         );
     }
 

@@ -6,7 +6,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.demo.nike.features.catalog.cart.repository.CartItemRepository;
+import vn.demo.nike.features.catalog.product.entity.Product;
+import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
+import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
 import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.entity.OrderItem;
@@ -329,13 +332,34 @@ public class VNPayPaymentService {
             ProductVariant variant = productVariantRepository.findByIdForUpdate(variantId)
                     .orElseThrow(() -> new InvalidOrderStateException(order.getId(), order.getOrderStatus(), OrderStatus.PROCESSING));
 
+            ProductColor color = variant.getColor();
+            Product product = color != null ? color.getProduct() : null;
+            ProductStatus status = product != null ? product.getProductStatus() : null;
+            if (status != null && !status.isPurchasable()) {
+                throw new InvalidOrderStateException(order.getId(), order.getOrderStatus(), OrderStatus.PROCESSING);
+            }
+
             Integer requestedQuantity = item.getQuantity();
             Integer currentStock = variant.getStock();
             if (!Boolean.TRUE.equals(variant.getActive()) || currentStock == null || currentStock < requestedQuantity) {
                 throw new InvalidOrderStateException(order.getId(), order.getOrderStatus(), OrderStatus.PROCESSING);
             }
 
-            variant.setStock(currentStock - requestedQuantity);
+            int newStock = currentStock - requestedQuantity;
+            variant.setStock(newStock);
+
+            if (product != null) {
+                int remainingStock = product.getColors().stream()
+                        .flatMap(c -> c.getVariants().stream())
+                        .filter(v -> Boolean.TRUE.equals(v.getActive()))
+                        .mapToInt(v -> v.getId().equals(variantId) ? newStock : (v.getStock() != null ? v.getStock() : 0))
+                        .sum();
+                if (remainingStock <= 0) {
+                    product.setProductStatus(ProductStatus.OUT_OF_STOCK);
+                } else if (remainingStock <= 5 && product.getProductStatus() == ProductStatus.ACTIVE) {
+                    product.setProductStatus(ProductStatus.FEW_LEFT);
+                }
+            }
         }
     }
 

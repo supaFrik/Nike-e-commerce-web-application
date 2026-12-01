@@ -7,6 +7,7 @@
 <meta name="_csrf_header" content="${_csrf.headerName}">
 
 <c:set var="hasColors" value="${not empty product.colors}" />
+<c:set var="isProductUnavailable" value="${product.productStatus == 'OUT_OF_STOCK' or product.productStatus == 'DISCONTINUED' or product.productStatus == 'DRAFT'}" />
 <c:set var="hasSale" value="${not empty product.salePrice and product.salePrice lt product.price}" />
 <c:if test="${hasSale}">
     <c:set var="discountAmount" value="${product.price - product.salePrice}" />
@@ -32,7 +33,7 @@
 
     <jsp:include page="/WEB-INF/views/user/layout/css.jsp" />
         <link rel="stylesheet" href="${env}/css/customer/product-detail/index.css">
-    <script src="${env}/js/customer/components/add-to-cart.js"></script>
+    <script src="${env}/js/customer/components/add-to-cart.js?v=nike20261201g"></script>
 </head>
 <body class="product-detail-page is-loading">
 <jsp:include page="/WEB-INF/views/user/layout/header.jsp" />
@@ -154,7 +155,6 @@
             <section class="product-info" role="region" aria-labelledby="product-title">
                 <div class="product-info-card">
                     <div class="product-header">
-                        <c:set var="isProductUnavailable" value="${product.productStatus == 'OUT_OF_STOCK' or product.productStatus == 'DISCONTINUED' or product.productStatus == 'DRAFT'}" />
                         <div class="product-kicker-row">
                             <span class="product-kicker">
                                 <c:choose>
@@ -214,13 +214,19 @@
                             </div>
 
                             <div id="color-options" class="color-options-grid">
+                                <c:set var="selectedColorSoldOut" value="${isProductUnavailable}" />
                                 <c:forEach var="color" items="${product.colors}" varStatus="status">
                                     <c:set var="colorSoldOut" value="true" />
-                                    <c:forEach var="variant" items="${color.variants}">
-                                        <c:if test="${variant.active and variant.stock > 0}">
-                                            <c:set var="colorSoldOut" value="false" />
-                                        </c:if>
-                                    </c:forEach>
+                                    <c:if test="${not isProductUnavailable}">
+                                        <c:forEach var="variant" items="${color.variants}">
+                                            <c:if test="${variant.active and variant.stock > 0}">
+                                                <c:set var="colorSoldOut" value="false" />
+                                            </c:if>
+                                        </c:forEach>
+                                    </c:if>
+                                    <c:if test="${status.first}">
+                                        <c:set var="selectedColorSoldOut" value="${colorSoldOut}" />
+                                    </c:if>
                                     <c:set var="colorPreviewImage" value="${null}" />
                                     <c:if test="${not empty color.images}">
                                         <c:forEach var="colorImage" items="${color.images}">
@@ -261,7 +267,7 @@
                                     <span class="design-copy">Thiết kế<br>riêng</span>
                                 </button>
                             </div>
-                                <div class="sold-out-colour-alert" id="sold-out-colour-alert" role="status" hidden>
+                                <div class="sold-out-colour-alert" id="sold-out-colour-alert" role="status" <c:if test="${not selectedColorSoldOut}">hidden</c:if>>
                                 <strong>Hết hàng:</strong> Màu này hiện không có sẵn.
                             </div>
                         </div>
@@ -315,10 +321,17 @@
                     </div>
 
                     <div class="product-actions" role="group" aria-label="Product actions">
+                        <c:set var="ssrActionDisabled" value="${isProductUnavailable or selectedColorSoldOut}" />
                         <button id="add-to-cart-button"
                                 class="btn btn-primary btn-full add-to-cart"
-                                type="button">
-                            Thêm vào giỏ hàng
+                                type="button"
+                                <c:if test="${ssrActionDisabled}">disabled="disabled"</c:if>>
+                            <c:choose>
+                                <c:when test="${product.productStatus == 'DISCONTINUED'}">Ngừng mở bán</c:when>
+                                <c:when test="${product.productStatus == 'DRAFT'}">Sắp ra mắt</c:when>
+                                <c:when test="${product.productStatus == 'OUT_OF_STOCK' or selectedColorSoldOut}">Hết hàng</c:when>
+                                <c:otherwise>Thêm vào giỏ hàng</c:otherwise>
+                            </c:choose>
                         </button>
                         <button id="wishlist-button"
                                 class="btn btn-outline btn-full wishlist-btn"
@@ -511,18 +524,19 @@
 
 <template id="productDetailPayload">
 {
-  "productStatus": "${product.productStatus}",
   "defaultProductImage": "${env}/images/products/default-product.avif",
   "defaultProductName": "${fn:escapeXml(product.name)}",
   "productStatus": "${fn:escapeXml(product.productStatus)}",
   "colors": [
     <c:forEach var="color" items="${product.colors}" varStatus="colorStatus">
     <c:set var="payloadColorSoldOut" value="true" />
-    <c:forEach var="variant" items="${color.variants}">
-      <c:if test="${variant.active and variant.stock > 0}">
-        <c:set var="payloadColorSoldOut" value="false" />
-      </c:if>
-    </c:forEach>
+    <c:if test="${not isProductUnavailable}">
+      <c:forEach var="variant" items="${color.variants}">
+        <c:if test="${variant.active and variant.stock > 0}">
+          <c:set var="payloadColorSoldOut" value="false" />
+        </c:if>
+      </c:forEach>
+    </c:if>
     {
       "id": ${color.id},
       "colorName": "${fn:escapeXml(color.colorName)}",
@@ -557,6 +571,6 @@
 }
 </template>
 <jsp:include page="/WEB-INF/views/user/layout/js.jsp" />
-<script src="${env}/js/customer/pages/product-detail-page.js"></script>
+<script src="${env}/js/customer/pages/product-detail-page.js?v=nike20261201g"></script>
 </body>
 </html>

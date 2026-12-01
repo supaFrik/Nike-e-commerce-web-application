@@ -20,4 +20,5 @@ public class CartItemViewResponse {
     private final BigDecimal lineTotal;
     private final Integer stock;
     private final Boolean active;
+    private final String productStatus;
 }

@@ -46,14 +46,14 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                 FROM Product p
                 LEFT JOIN p.category c
                 WHERE (:categoryId IS NULL OR c.id = :categoryId)
-                AND p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT, vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK)
+                AND p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT)
             """,
             countQuery = """
                 SELECT COUNT(p)
                 FROM Product p
                 LEFT JOIN p.category c
                 WHERE (:categoryId IS NULL OR c.id = :categoryId)
-                AND p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT, vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK)
+                AND p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT)
             """)
     Page<ProductListItemView> findProductList(@Param("categoryId") Long categoryId, Pageable pageable);
 

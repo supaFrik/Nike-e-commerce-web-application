@@ -47,6 +47,24 @@ function buildCartHeaders() {
 }
 
 function addToCart() {
+  const productStatus = typeof productDetailState !== 'undefined' ? productDetailState.productStatus : '';
+  if (productStatus === 'OUT_OF_STOCK' || productStatus === 'DISCONTINUED' || productStatus === 'DRAFT') {
+    const statusMessage = productStatus === 'DISCONTINUED'
+      ? 'Sản phẩm này đã ngừng mở bán.'
+      : productStatus === 'DRAFT'
+        ? 'Sản phẩm này chưa mở bán.'
+        : 'Sản phẩm này hiện đã hết hàng.';
+    if (window.NikeToast && typeof window.NikeToast.show === 'function') {
+      window.NikeToast.show({
+        type: 'warning',
+        title: 'Không thể thêm vào giỏ',
+        name: statusMessage,
+        subtitle: ''
+      });
+    }
+    return;
+  }
+
   const selectedVariant = resolveSelectedVariant();
   if (!selectedVariant || !selectedVariant.id) {
     const sizeSelection = document.querySelector('.size-selection');
@@ -56,6 +74,18 @@ function addToCart() {
     }
     if (sizeSelection) {
       sizeSelection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return;
+  }
+
+  if (selectedVariant.active === false || (selectedVariant.stock != null && Number(selectedVariant.stock) <= 0)) {
+    if (window.NikeToast && typeof window.NikeToast.show === 'function') {
+      window.NikeToast.show({
+        type: 'warning',
+        title: 'Hết hàng',
+        name: 'Kích cỡ đã chọn hiện không còn hàng.',
+        subtitle: ''
+      });
     }
     return;
   }
@@ -181,9 +211,18 @@ function addToCart() {
     })
     .finally(function() {
       if (addToCartBtn) {
-        addToCartBtn.disabled = false;
-        if (addToCartBtn.textContent === 'Đang thêm...') {
-          addToCartBtn.textContent = originalText;
+        if (typeof window.updateAddToCartButton === 'function') {
+          const showingAdded = addToCartBtn.textContent === 'Đã thêm!';
+          window.updateAddToCartButton();
+          if (showingAdded && !addToCartBtn.disabled) {
+            addToCartBtn.textContent = 'Đã thêm!';
+          }
+        } else {
+          const currentStatus = typeof productDetailState !== 'undefined' ? productDetailState.productStatus : '';
+          addToCartBtn.disabled = currentStatus === 'OUT_OF_STOCK' || currentStatus === 'DISCONTINUED' || currentStatus === 'DRAFT';
+          if (addToCartBtn.textContent === 'Đang thêm...') {
+            addToCartBtn.textContent = originalText;
+          }
         }
       }
     });

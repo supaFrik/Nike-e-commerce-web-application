@@ -30,6 +30,8 @@ public interface ProductSearchRepository extends Repository<Product, Long> {
          OR LOWER(p.type) LIKE LOWER(CONCAT('%', :query, '%')))
     AND 
         (:category IS NULL OR LOWER(c.name) = LOWER(:category))
+    AND
+        p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT)
 """,
             countQuery = """
     SELECT COUNT(p.id)
@@ -41,6 +43,8 @@ public interface ProductSearchRepository extends Repository<Product, Long> {
          OR LOWER(p.type) LIKE LOWER(CONCAT('%', :query, '%')))
     AND
         (:category IS NULL OR LOWER(c.name) = LOWER(:category))
+    AND
+        p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT)
 """)
     Page<SearchProductProjection> search(
             @Param("query") String query,

@@ -286,6 +286,6 @@
 
 <script src="${env}/js/common/runtime.js"></script>
 <script src="${env}/js/customer/components/wishlist.js"></script>
-<script src="${env}/js/customer/pages/cart.js"></script>
+<script src="${env}/js/customer/pages/cart.js?v=nike20261201g"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
       return;
     }
     const total = images && images.length ? images.length : 1;
-    imageCountLabel.textContent = total + (total === 1 ? " view" : " views");
+    imageCountLabel.textContent = total + " ảnh";
   }
 
   function loadPayload() {
@@ -230,6 +230,8 @@
     button.textContent = "Thêm vào giỏ hàng";
   }
 
+  window.updateAddToCartButton = updateAddToCartButton;
+
   function renderColor(index) {
     const color = window.productDetailState.colors[index];
     if (!color) {
@@ -238,7 +240,8 @@
 
     window.productDetailState.selectedColorIndex = index;
     window.productDetailState.selectedVariantId = null;
-    const colorSoldOut = Boolean(color.soldOut);
+    const productStatus = window.productDetailState.productStatus;
+    const colorSoldOut = Boolean(color.soldOut) || productStatus === "OUT_OF_STOCK";
 
     const selectedColorLabel = document.getElementById("selected-color-label");
     if (selectedColorLabel) {
