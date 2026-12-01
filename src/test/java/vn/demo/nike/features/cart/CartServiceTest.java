@@ -12,12 +12,17 @@ import vn.demo.nike.features.catalog.cart.entity.CartItem;
 import vn.demo.nike.features.catalog.cart.exception.*;
 import vn.demo.nike.features.catalog.cart.repository.CartItemRepository;
 import vn.demo.nike.features.catalog.cart.service.CartService;
+import vn.demo.nike.features.catalog.product.entity.Product;
+import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
+import vn.demo.nike.features.catalog.product.enums.ProductStatus;
+import vn.demo.nike.features.catalog.product.exception.InvalidProductStatusException;
 import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
 import vn.demo.nike.features.user.entity.User;
 import vn.demo.nike.features.user.repository.UserRepository;
 import vn.demo.nike.features.user.request.CurrentUserProvider;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -227,5 +232,71 @@ public class CartServiceTest {
         // Verify
         verify(cartItemRepository).findByIdAndUser_Id(2L, 1L);
         verify(cartItemRepository, never()).save(any());
+    }
+
+    @Test
+    void addToCart_whenProductDiscontinued_shouldThrowInvalidProductStatusException() {
+        AddToCartRequest request = new AddToCartRequest();
+        request.setVariantId(99L);
+        request.setQuantity(1);
+
+        User mockUser = new User();
+        mockUser.setId(1L);
+
+        Product product = new Product();
+        product.setId(10L);
+        product.setProductStatus(ProductStatus.DISCONTINUED);
+
+        ProductColor color = new ProductColor();
+        color.setId(20L);
+        color.setProduct(product);
+
+        ProductVariant variant = new ProductVariant();
+        variant.setId(99L);
+        variant.setActive(true);
+        variant.setStock(10);
+        variant.setColor(color);
+
+        when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(mockUser));
+        when(productVariantRepository.findById(99L)).thenReturn(Optional.of(variant));
+
+        assertThrows(InvalidProductStatusException.class, () -> cartService.addToCart(request));
+        verify(cartItemRepository, never()).save(any());
+    }
+
+    @Test
+    void getCurrentCart_whenItemIsOutOfStockStatus_shouldRemoveItFromCart() {
+        User mockUser = new User();
+        mockUser.setId(1L);
+
+        Product product = new Product();
+        product.setId(10L);
+        product.setProductStatus(ProductStatus.OUT_OF_STOCK);
+
+        ProductColor color = new ProductColor();
+        color.setId(20L);
+        color.setProduct(product);
+
+        ProductVariant variant = new ProductVariant();
+        variant.setId(99L);
+        variant.setActive(true);
+        variant.setStock(10);
+        variant.setColor(color);
+
+        CartItem staleItem = new CartItem();
+        staleItem.setId(5L);
+        staleItem.setUser(mockUser);
+        staleItem.setVariant(variant);
+        staleItem.setQuantity(1);
+
+        when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(mockUser));
+        when(cartItemRepository.findByUser_Id(1L)).thenReturn(List.of(staleItem));
+
+        var summary = cartService.getCurrentCart();
+        assertTrue(summary.getItems().isEmpty());
+        assertEquals(0, summary.getItemCount());
+        verify(cartItemRepository).deleteAll(List.of(staleItem));
     }
 }

@@ -17,6 +17,10 @@ public enum ProductStatus {
         return displayName;
     }
 
+    public boolean isPurchasable() {
+        return this == ACTIVE || this == FEW_LEFT;
+    }
+
     @Override
     public String toString() {
         return displayName;

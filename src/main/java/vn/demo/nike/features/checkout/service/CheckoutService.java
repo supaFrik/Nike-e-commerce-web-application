@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
+import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
 import vn.demo.nike.features.user.entity.Address;
 import vn.demo.nike.features.user.entity.User;
@@ -189,6 +190,10 @@ public class CheckoutService {
 
             ProductColor color = variant.getColor();
             Product product = color.getProduct();
+            ProductStatus status = product != null ? product.getProductStatus() : null;
+            if (status != null && !status.isPurchasable()) {
+                throw new InvalidCheckoutRequestException("Product is no longer available: " + variantId);
+            }
             BigDecimal unitPrice = resolveCurrentPrice(cartItem);
             BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity()));
 

@@ -13,6 +13,7 @@ import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
+import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.shared.util.StringUtil;
 
 import java.util.HashMap;
@@ -135,7 +136,8 @@ public class ProductBuilderService {
     private void fillVariant(ProductVariant v, AdminProductVariantRequest req, ProductColor color) {
         v.setSku(req.getSku().trim());
         v.setSize(req.getSize().trim());
-        v.setStock(req.getStock());
+        boolean forceOutOfStock = color.getProduct() != null && color.getProduct().getProductStatus() == ProductStatus.OUT_OF_STOCK;
+        v.setStock(forceOutOfStock ? 0 : req.getStock());
         v.setActive(req.getActive());
         v.setColor(color);
     }

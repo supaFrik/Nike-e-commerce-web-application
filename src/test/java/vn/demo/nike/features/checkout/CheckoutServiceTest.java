@@ -11,6 +11,7 @@ import vn.demo.nike.features.catalog.cart.repository.CartItemRepository;
 import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
+import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
 import vn.demo.nike.features.checkout.dto.request.PlaceCheckoutRequest;
 import vn.demo.nike.features.checkout.dto.response.CheckoutInitiationResponse;
@@ -552,5 +553,24 @@ public class CheckoutServiceTest {
         checkoutService.placeOrder(req);
 
         verify(cartItemRepository, never()).deleteAll(anyList());
+    }
+
+    @Test void shouldRejectDiscontinuedProductAtCheckout() {
+        PlaceCheckoutRequest req = createValidRequest();
+        long userId = 1L; long variantId = 99L;
+        User u = userWithId(userId);
+        Address addr = savedAddress(userId);
+        CartItem ci = cartItemWithVariant(u, variantId, 1, 10, true, BigDecimal.valueOf(100), null);
+        ci.getVariant().getColor().getProduct().setProductStatus(ProductStatus.DISCONTINUED);
+
+        when(currentUserProvider.getCurrentUserId()).thenReturn(userId);
+        when(userRepository.findWithAddressesById(userId)).thenReturn(Optional.of(u));
+        when(addressRepository.findByUser_IdAndPrimaryAddressTrue(userId)).thenReturn(Optional.of(addr));
+        when(addressRepository.save(any(Address.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(cartItemRepository.findByUser_Id(userId)).thenReturn(List.of(ci));
+        when(productVariantRepository.findByIdForUpdate(variantId)).thenReturn(Optional.of(ci.getVariant()));
+
+        assertThrows(InvalidCheckoutRequestException.class, () -> checkoutService.placeOrder(req));
+        verify(orderRepository, never()).save(any());
     }
 }

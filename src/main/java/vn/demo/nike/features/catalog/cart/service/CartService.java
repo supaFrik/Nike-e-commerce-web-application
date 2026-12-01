@@ -8,6 +8,8 @@ import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
+import vn.demo.nike.features.catalog.product.enums.ProductStatus;
+import vn.demo.nike.features.catalog.product.exception.InvalidProductStatusException;
 import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
 import vn.demo.nike.features.user.entity.User;
 import vn.demo.nike.features.user.repository.UserRepository;
@@ -66,7 +68,7 @@ public class CartService {
         );
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public CartSummaryResponse getCurrentCart() {
         Long userId = requireCurrentUserId();
         User user = getCurrentUser(userId);
@@ -138,19 +140,22 @@ public class CartService {
         if (!Boolean.TRUE.equals(variant.getActive())) {
             throw new InactiveVariantException(variant.getId());
         }
+        Product product = variant.getColor() != null ? variant.getColor().getProduct() : null;
+        ProductStatus status = product != null ? product.getProductStatus() : null;
+        if (status != null && !status.isPurchasable()) {
+            throw new InvalidProductStatusException("Product is not available for purchase: " + status.getDisplayName());
+        }
         if (variant.getStock() == null || variant.getStock() <= 0) {
             throw new InsufficientStockException("Phiên bản sản phẩm đã hết hàng");
         }
-        ProductColor color = variant.getColor();
-        if (color != null && color.getProduct() != null) {
-            Product product = color.getProduct();
-            if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK) {
+        if (product != null) {
+            if (product.getProductStatus() == ProductStatus.OUT_OF_STOCK) {
                 throw new InsufficientStockException("Sản phẩm '" + product.getName() + "' hiện đã hết hàng.");
             }
-            if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.DISCONTINUED) {
+            if (product.getProductStatus() == ProductStatus.DISCONTINUED) {
                 throw new InactiveVariantException("Sản phẩm '" + product.getName() + "' đã ngừng mở bán.");
             }
-            if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.DRAFT) {
+            if (product.getProductStatus() == ProductStatus.DRAFT) {
                 throw new InactiveVariantException("Sản phẩm '" + product.getName() + "' chưa mở bán.");
             }
         }
@@ -165,8 +170,26 @@ public class CartService {
         }
     }
 
+    private boolean isProductUnpurchasable(CartItem item) {
+        ProductVariant variant = item.getVariant();
+        Product product = variant != null && variant.getColor() != null ? variant.getColor().getProduct() : null;
+        ProductStatus status = product != null ? product.getProductStatus() : null;
+        return status != null && !status.isPurchasable();
+    }
+
     private CartSummaryResponse buildCartSummary(User user) {
-        List<CartItemViewResponse> items = cartItemRepository.findByUser_Id(user.getId()).stream()
+        List<CartItem> rawItems = cartItemRepository.findByUser_Id(user.getId());
+        List<CartItem> unpurchasable = rawItems.stream()
+                .filter(this::isProductUnpurchasable)
+                .toList();
+        if (!unpurchasable.isEmpty()) {
+            cartItemRepository.deleteAll(unpurchasable);
+            rawItems = rawItems.stream()
+                    .filter(item -> !isProductUnpurchasable(item))
+                    .toList();
+        }
+
+        List<CartItemViewResponse> items = rawItems.stream()
                 .map(this::mapCartItem)
                 .toList();
 

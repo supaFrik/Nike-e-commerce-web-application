@@ -154,8 +154,16 @@
             <section class="product-info" role="region" aria-labelledby="product-title">
                 <div class="product-info-card">
                     <div class="product-header">
+                        <c:set var="isProductUnavailable" value="${product.productStatus == 'OUT_OF_STOCK' or product.productStatus == 'DISCONTINUED' or product.productStatus == 'DRAFT'}" />
                         <div class="product-kicker-row">
-                            <span class="product-kicker"><c:out value="${hasSale ? 'Member Exclusive' : 'Recycled Materials'}" /></span>
+                            <span class="product-kicker">
+                                <c:choose>
+                                    <c:when test="${product.productStatus == 'OUT_OF_STOCK'}">Hết hàng</c:when>
+                                    <c:when test="${product.productStatus == 'DISCONTINUED'}">Ngừng mở bán</c:when>
+                                    <c:when test="${product.productStatus == 'DRAFT'}">Sắp ra mắt</c:when>
+                                    <c:otherwise><c:out value="${hasSale ? 'Member Exclusive' : 'Recycled Materials'}" /></c:otherwise>
+                                </c:choose>
+                            </span>
                         </div>
 
                         <h1 class="product-title" id="product-title">${product.name}</h1>
@@ -273,18 +281,21 @@
                                 <c:choose>
                                     <c:when test="${not empty selectedVariants}">
                                         <c:forEach var="variant" items="${selectedVariants}">
+                                            <c:set var="variantDisabled" value="${isProductUnavailable or variant.stock <= 0 or not variant.active}" />
                                             <button type="button"
-                                                    class="size-btn size-option<c:if test='${variant.stock <= 0 or not variant.active}'> disabled out-of-stock</c:if>"
+                                                    class="size-btn size-option<c:if test='${variantDisabled}'> disabled out-of-stock</c:if>"
                                                     data-variant-id="${variant.id}"
                                                     data-size="${fn:escapeXml(variant.size)}"
                                                     data-stock="${variant.stock}"
                                                     role="radio"
                                                     aria-checked="false"
-                                                    <c:if test="${variant.stock <= 0 or not variant.active}">disabled="disabled"</c:if>>
+                                                    <c:if test="${variantDisabled}">disabled="disabled"</c:if>>
                                                 <span class="size-label">${variant.size}</span>
                                                 <span class="size-stock">
                                                     <c:choose>
-                                                         <c:when test="${variant.stock <= 0 or not variant.active}">Hết hàng</c:when>
+                                                         <c:when test="${product.productStatus == 'DISCONTINUED'}">Ngừng mở bán</c:when>
+                                                         <c:when test="${product.productStatus == 'DRAFT'}">Sắp ra mắt</c:when>
+                                                         <c:when test="${variantDisabled}">Hết hàng</c:when>
                                                          <c:when test="${variant.stock <= 3}">Còn ít</c:when>
                                                          <c:otherwise>Còn hàng</c:otherwise>
                                                     </c:choose>
@@ -503,6 +514,7 @@
   "productStatus": "${product.productStatus}",
   "defaultProductImage": "${env}/images/products/default-product.avif",
   "defaultProductName": "${fn:escapeXml(product.name)}",
+  "productStatus": "${fn:escapeXml(product.productStatus)}",
   "colors": [
     <c:forEach var="color" items="${product.colors}" varStatus="colorStatus">
     <c:set var="payloadColorSoldOut" value="true" />

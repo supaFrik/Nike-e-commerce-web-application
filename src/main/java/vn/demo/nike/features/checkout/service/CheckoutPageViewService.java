@@ -29,7 +29,7 @@ public class CheckoutPageViewService {
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
 
-    @Transactional(readOnly = true)
+    @Transactional
     public CheckoutPageResponse buildCheckoutPage(Long userId, Long orderId) {
         CartSummaryResponse cart = cartService.getCurrentCart();
         Optional<Order> order = resolveCheckoutOrder(userId, orderId, cart.getItemCount() > 0);

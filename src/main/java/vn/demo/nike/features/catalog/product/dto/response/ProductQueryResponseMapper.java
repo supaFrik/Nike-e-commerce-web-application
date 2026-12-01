@@ -22,7 +22,7 @@ public class ProductQueryResponseMapper {
 
     public ProductDetailResponse toProductDetailResponse(Product product) {
         String categoryName = product.getCategory() != null ? product.getCategory().getName() : "Uncategorized";
-        String status = product.getProductStatus() != null ? product.getProductStatus().getDisplayName() : "Unavailable";
+        String status = product.getProductStatus() != null ? product.getProductStatus().name() : "UNAVAILABLE";
 
         return new ProductDetailResponse(
                 product.getId(),
