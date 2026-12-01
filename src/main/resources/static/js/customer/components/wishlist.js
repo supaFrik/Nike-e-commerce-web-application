@@ -253,11 +253,25 @@
             this.updateDetailButton(productId, false);
         },
 
+        isUserAuthenticated: function () {
+            const runtime = document.getElementById('appRuntime');
+            return Boolean(runtime && runtime.dataset.authenticated === 'true');
+        },
+
         updateBadges: function () {
-            const count = this.getFavourites().length;
             const badges = document.querySelectorAll('.wishlist-badge');
+            if (!this.isUserAuthenticated()) {
+                badges.forEach(badge => {
+                    badge.textContent = '0';
+                    badge.classList.remove('is-visible');
+                    badge.style.display = 'none';
+                });
+                return;
+            }
+            const count = this.getFavourites().length;
             badges.forEach(badge => {
                 badge.textContent = count;
+                badge.style.display = '';
                 if (count > 0) {
                     badge.classList.add('is-visible');
                 } else {
@@ -484,10 +498,11 @@
             e.preventDefault();
 
             // Check if sizes exist and require size selection
+            let selectedVariantId = window.productDetailState?.selectedVariantId || '';
             const availableSizeBtns = document.querySelectorAll('.size-options .size-option:not(.disabled)');
             if (availableSizeBtns.length > 0) {
                 const activeSizeBtn = document.querySelector('.size-options .size-option.active, .size-options .size-option.selected, .size-options .size-option[aria-checked="true"]');
-                const selectedVariantId = window.productDetailState?.selectedVariantId || (activeSizeBtn && activeSizeBtn.dataset.variantId);
+                selectedVariantId = selectedVariantId || (activeSizeBtn && activeSizeBtn.dataset.variantId) || '';
 
                 if (!selectedVariantId && !activeSizeBtn) {
                     const sizeWrap = document.querySelector('.size-selection');

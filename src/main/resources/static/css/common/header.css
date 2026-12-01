@@ -1097,9 +1097,9 @@ body.menu-open {
    Nike Official Mobile Sidebar Navigation (2-Panel Slider)
    ========================================================================== */
 
-/* Prevent horizontal layout bleeding on mobile */
+/* Prevent horizontal layout bleeding on mobile without breaking position: sticky */
 html, body {
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   max-width: 100vw !important;
 }
 

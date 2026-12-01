@@ -52,8 +52,8 @@
         isHeaderHidden = false;
         header.classList.remove("header--hidden");
         document.body.classList.remove("header-is-hidden");
-        syncHeaderOffset();
       }
+      syncHeaderOffset();
       lastScrollY = currentScrollY;
       scrollTicking = false;
       return;
@@ -77,8 +77,10 @@
         isHeaderHidden = false;
         header.classList.remove("header--hidden");
         document.body.classList.remove("header-is-hidden");
-        syncHeaderOffset();
       }
+      syncHeaderOffset();
+    } else if (!isHeaderHidden) {
+      syncHeaderOffset();
     }
 
     lastScrollY = currentScrollY;
