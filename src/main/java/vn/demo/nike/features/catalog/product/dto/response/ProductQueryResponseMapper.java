@@ -57,7 +57,8 @@ public class ProductQueryResponseMapper {
                 product.getType(),
                 product.getCategoryName(),
                 ProductImageUrlResolverUtil.toPublicUrl(product.getHeroImg()),
-                product.getColorCount()
+                product.getColorCount(),
+                product.getColorHexes()
         );
     }
 

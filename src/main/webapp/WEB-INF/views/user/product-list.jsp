@@ -593,23 +593,30 @@
                                                 <div class="product-card__count-wrapper" data-testid="product-card__count-wrapper">
                                                     <div class="product-card__count-item">
                                                         <div class="shadcn-avatar-group" aria-label="Lựa chọn màu sắc (${product.colorCount} màu)">
-                                            <c:set var="displayLimit" value="${product.colorCount > 3 ? 3 : product.colorCount}" />
-                                            <c:set var="baseIdx" value="${product.id % 12}" />
-                                            <c:forEach var="i" begin="0" end="${displayLimit - 1}">
-                                                <c:set var="cIdx" value="${(baseIdx + i * 3) % 12}" />
-                                                <c:set var="hex" value="${cIdx == 0 ? '#111111' : (cIdx == 1 ? '#FFFFFF' : (cIdx == 2 ? '#DC2626' : (cIdx == 3 ? '#2563EB' : (cIdx == 4 ? '#6B7280' : (cIdx == 5 ? '#CCFF00' : (cIdx == 6 ? '#F97316' : (cIdx == 7 ? '#F5F5DC' : (cIdx == 8 ? '#15803D' : (cIdx == 9 ? '#EC4899' : (cIdx == 10 ? '#0F172A' : '#7C3AED'))))))))))}" />
-                                                <div class="shadcn-avatar" data-color="${hex}">
-                                                    <span class="shadcn-avatar-color" style="background-color: ${hex};"></span>
-                                                </div>
-                                            </c:forEach>
-                                            <c:if test="${product.colorCount > 3}">
-                                                <div class="shadcn-avatar-group-count" aria-label="Còn ${product.colorCount - 3} màu khác">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus">
-                                                        <path d="M5 12h14"></path>
-                                                        <path d="M12 5v14"></path>
-                                                    </svg>
-                                                </div>
-                                            </c:if>
+                                            <c:choose>
+                                                <c:when test="${not empty product.colorHexes}">
+                                                    <c:forEach var="hex" items="${product.colorHexes}" varStatus="st">
+                                                        <c:if test="${st.index < 3}">
+                                                            <div class="shadcn-avatar" data-color="${fn:escapeXml(hex)}">
+                                                                <span class="shadcn-avatar-color" style="background-color: ${fn:escapeXml(hex)};"></span>
+                                                            </div>
+                                                        </c:if>
+                                                    </c:forEach>
+                                                    <c:if test="${fn:length(product.colorHexes) > 3}">
+                                                        <div class="shadcn-avatar-group-count" aria-label="Còn ${fn:length(product.colorHexes) - 3} màu khác">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus">
+                                                                <path d="M5 12h14"></path>
+                                                                <path d="M12 5v14"></path>
+                                                            </svg>
+                                                        </div>
+                                                    </c:if>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <div class="shadcn-avatar" data-color="#111111">
+                                                        <span class="shadcn-avatar-color" style="background-color: #111111;"></span>
+                                                    </div>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </div>
                                                     </div>
                                                 </div>
@@ -870,6 +877,6 @@
     <jsp:include page="/WEB-INF/views/user/layout/js.jsp" />
     <script src="${env}/js/customer/components/carousel.js" defer></script>
     <script src="${env}/js/customer/pages/product-list-filters.js" defer></script>
-    <script src="${env}/js/customer/pages/product-list-infinite.js" defer></script>
+    <script src="${env}/js/customer/pages/product-list-infinite.js?v=nike20261201c" defer></script>
 </body>
 </html>

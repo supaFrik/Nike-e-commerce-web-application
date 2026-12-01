@@ -19,6 +19,16 @@ function initializeMobileNav() {
   if (!mobileMenuBtn || !mobileMenuOverlay) {
     return;
   }
+
+  const mobileMenuBackdrop = document.getElementById("mobileMenuBackdrop");
+  if (mobileMenuBackdrop && mobileMenuBackdrop.parentElement !== body) {
+    body.appendChild(mobileMenuBackdrop);
+  }
+  if (mobileMenuOverlay.parentElement !== body) {
+    body.appendChild(mobileMenuOverlay);
+  }
+  const mobileMenuBtnPlaceholder = document.createComment("mobile-menu-btn-placeholder");
+
   const mobileMenuLinks = mobileMenuOverlay.querySelectorAll("a[href]");
 
   function handleEscapeKey(event) {
@@ -34,18 +44,11 @@ function initializeMobileNav() {
   }
 
   function preventBodyScroll() {
-    const scrollY = window.scrollY;
-    body.style.position = "fixed";
-    body.style.top = `-${scrollY}px`;
-    body.style.width = "100%";
+    document.documentElement.classList.add("mobile-menu-scroll-lock");
   }
 
   function restoreBodyScroll() {
-    const scrollY = body.style.top;
-    body.style.position = "";
-    body.style.top = "";
-    body.style.width = "";
-    window.scrollTo(0, parseInt(scrollY || "0", 10) * -1);
+    document.documentElement.classList.remove("mobile-menu-scroll-lock");
   }
 
   
@@ -68,6 +71,10 @@ function initializeMobileNav() {
       return;
     }
 
+    if (mobileMenuBtn.parentNode && mobileMenuBtn.parentNode !== body) {
+      mobileMenuBtn.parentNode.insertBefore(mobileMenuBtnPlaceholder, mobileMenuBtn);
+      body.appendChild(mobileMenuBtn);
+    }
     mobileMenuOverlay.classList.add("active");
     mobileMenuBtn.classList.add("active");
     body.classList.add("menu-open");
@@ -89,6 +96,9 @@ function initializeMobileNav() {
 
     mobileMenuOverlay.classList.remove("active");
     mobileMenuBtn.classList.remove("active");
+    if (mobileMenuBtnPlaceholder.parentNode) {
+      mobileMenuBtnPlaceholder.parentNode.replaceChild(mobileMenuBtn, mobileMenuBtnPlaceholder);
+    }
     body.classList.remove("menu-open");
     toggleButtons.forEach(function (button) {
       button.setAttribute("aria-expanded", "false");
