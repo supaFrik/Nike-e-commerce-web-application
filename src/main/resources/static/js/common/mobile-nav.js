@@ -129,18 +129,20 @@ function initializeMobileNav() {
     });
   });
 
-  if (mobileSearchBtn && globalSearchForm) {
-    mobileSearchBtn.addEventListener("click", function (event) {
+  if (mobileSearchBtn) {
+    mobileSearchBtn.addEventListener("click", (event) => {
       event.preventDefault();
       closeMobileMenu();
 
-      const searchInput = globalSearchForm.querySelector('input[name="q"]');
-      if (searchInput) {
+      const searchInput = globalSearchForm?.querySelector('input[name="q"]');
+      if (searchInput && searchInput.offsetParent !== null) {
         searchInput.focus();
         searchInput.scrollIntoView({ block: "nearest", inline: "nearest" });
-      } else {
-        globalSearchForm.submit();
+        return;
       }
+
+      const baseEnv = window.APP_CTX ?? document.getElementById("appRuntime")?.dataset?.appCtx ?? "";
+      window.location.href = `${baseEnv}/search`;
     });
   }
 

@@ -316,7 +316,7 @@
                             <a href="${env}/products/list?segments=KIDS&amp;sort=newest" class="mobile-nav-link">Trẻ em</a>
                         </li>
                         <li class="mobile-nav-item">
-                            <a href="${env}/products/list?search=jordan" class="mobile-nav-link">Jordan</a>
+                            <a href="${env}/search?q=jordan" class="mobile-nav-link">Jordan</a>
                         </li>
                         <li class="mobile-nav-item">
                             <a href="${env}/products/list?segments=SNKRS&amp;sort=newest" class="mobile-nav-link">SNKRS</a>
@@ -331,11 +331,11 @@
 
                     <!-- Brands Section (Jordan & Converse) -->
                     <div class="mobile-brand-list">
-                        <a href="${env}/products/list?search=jordan" class="mobile-brand-link">
+                        <a href="${env}/search?q=jordan" class="mobile-brand-link">
                             <img src="${env}/images/icons/air-jordan-logo.png" alt="Jordan" class="mobile-brand-icon">
                             <span>Jordan</span>
                         </a>
-                        <a href="${env}/products/list?search=converse" class="mobile-brand-link">
+                        <a href="${env}/search?q=converse" class="mobile-brand-link">
                             <svg class="mobile-brand-icon converse-star" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
                             </svg>

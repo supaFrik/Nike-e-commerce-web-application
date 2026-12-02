@@ -25,22 +25,28 @@ public interface ProductSearchRepository extends Repository<Product, Long> {
     FROM Product p
     JOIN p.category c
     WHERE 
-        (:query IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))
-         OR LOWER(c.name) LIKE LOWER(CONCAT('%', :query, '%'))
-         OR LOWER(p.type) LIKE LOWER(CONCAT('%', :query, '%')))
+        (:query IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%')) ESCAPE '!'
+         OR LOWER(c.name) LIKE LOWER(CONCAT('%', :query, '%')) ESCAPE '!'
+         OR LOWER(p.type) LIKE LOWER(CONCAT('%', :query, '%')) ESCAPE '!')
     AND 
         (:category IS NULL OR LOWER(c.name) = LOWER(:category))
     AND
         p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT)
+    ORDER BY
+        CASE WHEN :sort = 'price-low' THEN (CASE WHEN p.salePrice IS NOT NULL AND p.salePrice > 0 AND p.salePrice < p.price THEN p.salePrice ELSE p.price END) END ASC,
+        CASE WHEN :sort = 'price-high' THEN (CASE WHEN p.salePrice IS NOT NULL AND p.salePrice > 0 AND p.salePrice < p.price THEN p.salePrice ELSE p.price END) END DESC,
+        CASE WHEN :sort = 'featured' THEN (CASE WHEN p.salePrice IS NOT NULL AND p.salePrice > 0 AND p.salePrice < p.price THEN 1 ELSE 0 END) END DESC,
+        p.createDate DESC,
+        p.id DESC
 """,
             countQuery = """
     SELECT COUNT(p.id)
     FROM Product p
     JOIN p.category c
     WHERE
-        (:query IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))
-         OR LOWER(c.name) LIKE LOWER(CONCAT('%', :query, '%'))
-         OR LOWER(p.type) LIKE LOWER(CONCAT('%', :query, '%')))
+        (:query IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%')) ESCAPE '!'
+         OR LOWER(c.name) LIKE LOWER(CONCAT('%', :query, '%')) ESCAPE '!'
+         OR LOWER(p.type) LIKE LOWER(CONCAT('%', :query, '%')) ESCAPE '!')
     AND
         (:category IS NULL OR LOWER(c.name) = LOWER(:category))
     AND
@@ -49,6 +55,7 @@ public interface ProductSearchRepository extends Repository<Product, Long> {
     Page<SearchProductProjection> search(
             @Param("query") String query,
             @Param("category") String category,
+            @Param("sort") String sort,
             Pageable pageable
     );
 }

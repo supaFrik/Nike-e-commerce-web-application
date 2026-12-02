@@ -1,8 +1,8 @@
 package vn.demo.nike.features.catalog.search.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vn.demo.nike.features.catalog.search.dto.request.ProductSearchRequest;
@@ -17,7 +17,7 @@ public class ProductSearchApiController {
     private final ProductSearchService productSearchService;
 
     @GetMapping({"/api/v1/products/search", "/api/products/search"})
-    public ResponseEntity<ProductSearchPageResponse> search(ProductSearchRequest criteria) {
+    public ResponseEntity<ProductSearchPageResponse> search(@Valid ProductSearchRequest criteria) {
         return ResponseEntity.ok(productSearchService.search(new ProductSearchCriteria(criteria)));
     }
 }

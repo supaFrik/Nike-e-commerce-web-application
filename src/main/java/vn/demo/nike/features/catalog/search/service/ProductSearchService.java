@@ -4,16 +4,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.demo.nike.features.catalog.search.dto.response.ProductSearchItemResponse;
 import vn.demo.nike.features.catalog.search.dto.response.ProductSearchPageResponse;
 import vn.demo.nike.features.catalog.search.entity.ProductSearchCriteria;
-import vn.demo.nike.features.catalog.search.repository.projection.SearchProductProjection;
 import vn.demo.nike.features.catalog.search.repository.ProductSearchRepository;
+import vn.demo.nike.features.catalog.search.repository.projection.SearchProductProjection;
 import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -22,18 +23,30 @@ public class ProductSearchService {
 
     private final ProductSearchRepository productSearchRepository;
 
+    @Transactional(readOnly = true)
     public ProductSearchPageResponse search(@NonNull ProductSearchCriteria criteria) {
-        Sort sort = resolveSort(criteria.getSort());
+        Pageable pageable = PageRequest.of(criteria.getPage() - 1, criteria.getPageSize());
 
-        Pageable pageable = buildPageable(criteria, sort);
-
-        Page<SearchProductProjection> page = productSearchRepository.search(criteria.getQuery(), criteria.getCategory(), pageable);
+        Page<SearchProductProjection> page = productSearchRepository.search(
+                escapeLike(criteria.getQuery()),
+                criteria.getCategory(),
+                criteria.getSort(),
+                pageable
+        );
 
         List<ProductSearchItemResponse> items = mapItems(page.getContent());
 
-        ProductSearchPageResponse response = buildResponse(criteria, page, items);
+        return buildResponse(criteria, page, items);
+    }
 
-        return response;
+    private String escapeLike(String query) {
+        if (query == null) {
+            return null;
+        }
+        return query
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_");
     }
 
     private ProductSearchPageResponse buildResponse(ProductSearchCriteria criteria, Page<SearchProductProjection> page, List<ProductSearchItemResponse> items) {
@@ -51,33 +64,20 @@ public class ProductSearchService {
 
     private List<ProductSearchItemResponse> mapItems(List<SearchProductProjection> content) {
         return content.stream().map(
-                p -> new ProductSearchItemResponse(
-                        p.getId(),
-                        p.getName(),
-                        p.getPrice(),
-                        p.getSalePrice(),
-                        p.getSalePrice() != null,
-                        p.getCategoryName(),
-                        ProductImageUrlResolverUtil.toPublicUrl(p.getImageUrl())
-                )
+                p -> {
+                    boolean hasSale = p.getSalePrice() != null
+                            && p.getSalePrice().compareTo(BigDecimal.ZERO) > 0
+                            && (p.getPrice() == null || p.getSalePrice().compareTo(p.getPrice()) < 0);
+                    return new ProductSearchItemResponse(
+                            p.getId(),
+                            p.getName(),
+                            p.getPrice(),
+                            p.getSalePrice(),
+                            hasSale,
+                            p.getCategoryName(),
+                            ProductImageUrlResolverUtil.toPublicUrl(p.getImageUrl())
+                    );
+                }
         ).toList();
-    }
-
-    private Pageable buildPageable(ProductSearchCriteria criteria, Sort sort) {
-        return PageRequest.of(
-                criteria.getPage() - 1,
-                criteria.getPageSize(),
-                sort
-        );
-    }
-
-    private Sort resolveSort(String sort) {
-        return switch (sort) {
-            case "price-low" -> Sort.by(Sort.Direction.ASC, "price");
-            case "price-high" -> Sort.by(Sort.Direction.DESC, "price");
-            case "newest" -> Sort.by(Sort.Direction.DESC, "createDate");
-            case "featured" -> Sort.by(Sort.Direction.DESC, "createDate");
-            default -> Sort.by(Sort.Direction.DESC, "createDate");
-        };
     }
 }

@@ -87,39 +87,6 @@
     scrollTicking = false;
   }
 
-  function bindGlobalSearchFallback() {
-    const form = document.getElementById("globalSearchForm");
-    if (!form) {
-      return;
-    }
-
-    const submitButton = form.querySelector(".search-icon-btn");
-    const input = document.getElementById("searchInput");
-
-    if (submitButton) {
-      submitButton.addEventListener("click", function () {
-        window.setTimeout(function () {
-          if (!document.hidden) {
-            form.requestSubmit ? form.requestSubmit() : form.submit();
-          }
-        }, 50);
-      });
-    }
-
-    if (input) {
-      input.addEventListener("keydown", function (event) {
-        if (event.key !== "Enter") {
-          return;
-        }
-        window.setTimeout(function () {
-          if (!document.hidden) {
-            form.requestSubmit ? form.requestSubmit() : form.submit();
-          }
-        }, 50);
-      });
-    }
-  }
-
   function bindMegaDropdown() {
     var navbar = document.querySelector(".navbar");
     var megaDropdown = document.getElementById("megaDropdown");
@@ -242,7 +209,6 @@
   function init() {
     syncHeaderOffset();
     syncStickyState();
-    bindGlobalSearchFallback();
     bindMegaDropdown();
     bindPageShowReload();
     bindFooterGuides();

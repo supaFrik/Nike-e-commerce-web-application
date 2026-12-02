@@ -1460,3 +1460,17 @@ body.menu-open .mobile-menu-backdrop {
   color: #e53e3e !important;
   font-weight: 600 !important;
 }
+
+@media (max-width: 768px) {
+  .mobile-actions .icon-btn,
+  .mobile-menu-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-content {
+    padding: 0 8px;
+  }
+}
