@@ -1,48 +1,99 @@
-/* Featured section styles moved from homepage.css */
+/* ==========================================================================
+   VIETWEAR LANDING PAGE — 2-UP EDITORIAL GRIDS (Featured & Creator Styled)
+   ========================================================================== */
 
-.featured-container {
-  margin: var(--size-spacing-xxxl) auto;
-}
-.featured-grid {
+.vw-two-up-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  aspect-ratio: 4/3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
-.featured-item {
+
+.vw-editorial-card {
   position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 960 / 1009;
   overflow: hidden;
-  cursor: pointer;
+  background-color: #f5f5f5;
 }
-.featured-item img {
+
+.vw-editorial-card__picture,
+.vw-editorial-card__img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+  transition: transform 0.45s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
-.featured-content {
+
+.vw-editorial-card:hover .vw-editorial-card__img {
+  transform: scale(1.02);
+}
+
+.vw-editorial-card__scrim {
   position: absolute;
-  bottom: 0;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(17, 17, 17, 0.72) 0%,
+    rgba(17, 17, 17, 0.22) 38%,
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+.vw-editorial-card__content {
+  position: absolute;
   left: 0;
   right: 0;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-  padding: var(--size-spacing-xl);
-  color: var(--color-white);
+  bottom: 0;
+  z-index: 2;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: #ffffff;
 }
-.featured-category {
-  font-size: var(--font-size-xs);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: var(--size-spacing-xs);
-  opacity: 0.9;
+
+.vw-editorial-card__kicker {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.94);
 }
-.featured-title {
-  font-size: var(--font-size-l);
-  font-weight: var(--font-weight-bold);
-  margin-bottom: var(--size-spacing-m);
-  color: var(--color-white);
+
+.vw-editorial-card__title {
+  margin: 0 0 14px;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #ffffff;
 }
-.featured-item--hero img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+
+@media (max-width: 1023px) {
+  .vw-editorial-card__content {
+    padding: 24px;
+  }
+
+  .vw-editorial-card__title {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .vw-two-up-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .vw-editorial-card {
+    aspect-ratio: 4 / 5;
+  }
+
+  .vw-editorial-card__content {
+    padding: 24px 20px;
+  }
 }

@@ -1,16 +1,16 @@
-// Mobile Navigation Utility
-// Handles mobile menu sidebar functionality
-
+// Mobile Navigation Utility — Nike Official 3-Level Drill-Down Drawer
 const MOBILE_NAV_BREAKPOINT = 1180;
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", () => {
   initializeMobileNav();
 });
 
 function initializeMobileNav() {
   const mobileMenuBtn = document.querySelector(".mobile-menu-btn");
   const mobileMenuOverlay = document.getElementById("mobileMenuOverlay");
-  const mobileMenuContent = document.querySelector(".mobile-menu-content") || mobileMenuOverlay;
+  const mobileMenuBackdrop = document.getElementById("mobileMenuBackdrop");
+  const mobileDrawerBack = document.getElementById("mobileDrawerBack");
+  const mobileDrawerBackLabel = document.getElementById("mobileDrawerBackLabel");
   const toggleButtons = document.querySelectorAll("[data-mobile-menu-toggle]");
   const mobileSearchBtn = document.querySelector(".mobile-search-btn");
   const globalSearchForm = document.getElementById("globalSearchForm");
@@ -20,151 +20,174 @@ function initializeMobileNav() {
     return;
   }
 
-  const mobileMenuBackdrop = document.getElementById("mobileMenuBackdrop");
   if (mobileMenuBackdrop && mobileMenuBackdrop.parentElement !== body) {
     body.appendChild(mobileMenuBackdrop);
   }
   if (mobileMenuOverlay.parentElement !== body) {
     body.appendChild(mobileMenuOverlay);
   }
-  const mobileMenuBtnPlaceholder = document.createComment("mobile-menu-btn-placeholder");
 
-  const mobileMenuLinks = mobileMenuOverlay.querySelectorAll("a[href]");
+  const panelsById = new Map();
+  mobileMenuOverlay.querySelectorAll("[data-panel-id]").forEach((panel) => {
+    panelsById.set(panel.dataset.panelId, panel);
+  });
 
-  function handleEscapeKey(event) {
+  const panelHistory = ["main"];
+
+  const syncDrawerPanels = () => {
+    const activeId = panelHistory[panelHistory.length - 1];
+    const behindSet = new Set(panelHistory.slice(0, -1));
+
+    panelsById.forEach((panel, id) => {
+      panel.classList.toggle("is-active", id === activeId);
+      panel.classList.toggle("is-behind", behindSet.has(id));
+      panel.setAttribute("aria-hidden", id === activeId ? "false" : "true");
+      if (id === activeId) {
+        panel.scrollTop = 0;
+      }
+    });
+
+    if (mobileDrawerBack && mobileDrawerBackLabel) {
+      if (panelHistory.length > 1) {
+        const parentId = panelHistory[panelHistory.length - 2];
+        const parentPanel = panelsById.get(parentId);
+        const parentTitle = parentPanel?.dataset?.panelTitle || "Tất cả";
+        mobileDrawerBackLabel.textContent = parentTitle;
+        mobileDrawerBack.hidden = false;
+      } else {
+        mobileDrawerBack.hidden = true;
+      }
+    }
+  };
+
+  const pushPanel = (targetId) => {
+    if (!targetId || !panelsById.has(targetId) || panelHistory[panelHistory.length - 1] === targetId) {
+      return;
+    }
+    panelHistory.push(targetId);
+    syncDrawerPanels();
+  };
+
+  const popPanel = () => {
+    if (panelHistory.length <= 1) {
+      return;
+    }
+    panelHistory.pop();
+    syncDrawerPanels();
+  };
+
+  const resetDrawerPanels = () => {
+    panelHistory.length = 0;
+    panelHistory.push("main");
+    syncDrawerPanels();
+  };
+
+  const handleEscapeKey = (event) => {
     if (event.key === "Escape") {
       closeMobileMenu();
     }
-  }
+  };
 
-  function handleClickOutside(event) {
+  const handleClickOutside = (event) => {
     if (!mobileMenuOverlay.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
       closeMobileMenu();
     }
-  }
-
-  function preventBodyScroll() {
-    document.documentElement.classList.add("mobile-menu-scroll-lock");
-  }
-
-  function restoreBodyScroll() {
-    document.documentElement.classList.remove("mobile-menu-scroll-lock");
-  }
-
-  
-    const mobileAccountToggle = document.getElementById("mobileAccountToggle");
-    const mobileSubBack = document.getElementById("mobileSubBack");
-    const mobilePanelsWrapper = document.getElementById("mobilePanelsWrapper");
-
-    mobileAccountToggle?.addEventListener("click", function (e) {
-      e.stopPropagation();
-      mobilePanelsWrapper?.classList.add("show-account");
-    });
-
-    mobileSubBack?.addEventListener("click", function (e) {
-      e.stopPropagation();
-      mobilePanelsWrapper?.classList.remove("show-account");
-    });
+  };
 
   function openMobileMenu() {
     if (window.innerWidth > MOBILE_NAV_BREAKPOINT) {
       return;
     }
 
-    if (mobileMenuBtn.parentNode && mobileMenuBtn.parentNode !== body) {
-      mobileMenuBtn.parentNode.insertBefore(mobileMenuBtnPlaceholder, mobileMenuBtn);
-      body.appendChild(mobileMenuBtn);
-    }
+    resetDrawerPanels();
     mobileMenuOverlay.classList.add("active");
     mobileMenuBtn.classList.add("active");
     body.classList.add("menu-open");
-    toggleButtons.forEach(function (button) {
-      button.setAttribute("aria-expanded", "true");
-    });
-    preventBodyScroll();
+    document.documentElement.classList.add("mobile-menu-scroll-lock");
+    toggleButtons.forEach((btn) => btn.setAttribute("aria-expanded", "true"));
 
     document.addEventListener("keydown", handleEscapeKey);
-    setTimeout(function () {
+    window.setTimeout(() => {
       document.addEventListener("click", handleClickOutside);
-    }, 100);
+    }, 60);
   }
 
   function closeMobileMenu() {
-    const mobilePanelsWrapper = document.getElementById("mobilePanelsWrapper");
-    mobilePanelsWrapper?.classList.remove("show-account");
     const wasOpen = mobileMenuOverlay.classList.contains("active");
-
     mobileMenuOverlay.classList.remove("active");
     mobileMenuBtn.classList.remove("active");
-    if (mobileMenuBtnPlaceholder.parentNode) {
-      mobileMenuBtnPlaceholder.parentNode.replaceChild(mobileMenuBtn, mobileMenuBtnPlaceholder);
-    }
     body.classList.remove("menu-open");
-    toggleButtons.forEach(function (button) {
-      button.setAttribute("aria-expanded", "false");
-    });
+    toggleButtons.forEach((btn) => btn.setAttribute("aria-expanded", "false"));
 
     document.removeEventListener("keydown", handleEscapeKey);
     document.removeEventListener("click", handleClickOutside);
 
     if (wasOpen) {
-      restoreBodyScroll();
+      document.documentElement.classList.remove("mobile-menu-scroll-lock");
+      window.setTimeout(resetDrawerPanels, 280);
     }
   }
 
-  window.toggleMobileMenu = function () {
-    const isOpen = mobileMenuOverlay.classList.contains("active");
-    if (isOpen) {
+  window.toggleMobileMenu = () => {
+    if (mobileMenuOverlay.classList.contains("active")) {
       closeMobileMenu();
     } else {
       openMobileMenu();
     }
   };
 
-  toggleButtons.forEach(function (button) {
-    button.addEventListener("click", function (event) {
+  toggleButtons.forEach((button) => {
+    button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
       window.toggleMobileMenu();
     });
   });
 
-  if (mobileSearchBtn) {
-    mobileSearchBtn.addEventListener("click", (event) => {
+  mobileDrawerBack?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    popPanel();
+  });
+
+  mobileMenuOverlay.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-drawer-push]");
+    if (trigger) {
       event.preventDefault();
-      closeMobileMenu();
+      event.stopPropagation();
+      pushPanel(trigger.dataset.drawerPush);
+    }
+  });
 
-      const searchInput = globalSearchForm?.querySelector('input[name="q"]');
-      if (searchInput && searchInput.offsetParent !== null) {
-        searchInput.focus();
-        searchInput.scrollIntoView({ block: "nearest", inline: "nearest" });
-        return;
-      }
-
-      const baseEnv = window.APP_CTX ?? document.getElementById("appRuntime")?.dataset?.appCtx ?? "";
-      window.location.href = `${baseEnv}/search`;
-    });
-  }
-
-  mobileMenuLinks.forEach(function (link) {
-    link.addEventListener("click", function (event) {
+  mobileMenuOverlay.querySelectorAll("a[href]").forEach((link) => {
+    link.addEventListener("click", (event) => {
       const href = (link.getAttribute("href") || "").trim();
-
       if (!href || href === "#") {
         event.preventDefault();
         return;
       }
-
-      window.setTimeout(function () {
-        closeMobileMenu();
-      }, 0);
+      window.setTimeout(closeMobileMenu, 0);
     });
   });
 
-  let resizeTimeout;
-  window.addEventListener("resize", function () {
-    clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(function () {
+  mobileSearchBtn?.addEventListener("click", (event) => {
+    event.preventDefault();
+    closeMobileMenu();
+
+    const searchInput = globalSearchForm?.querySelector('input[name="q"]');
+    if (searchInput && searchInput.offsetParent !== null) {
+      searchInput.focus();
+      searchInput.scrollIntoView({ block: "nearest", inline: "nearest" });
+      return;
+    }
+
+    const baseEnv = window.APP_CTX ?? document.getElementById("appRuntime")?.dataset?.appCtx ?? "";
+    window.location.href = `${baseEnv}/search`;
+  });
+
+  let resizeTimeout = null;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimeout);
+    resizeTimeout = window.setTimeout(() => {
       if (window.innerWidth > MOBILE_NAV_BREAKPOINT) {
         closeMobileMenu();
       }
@@ -173,13 +196,13 @@ function initializeMobileNav() {
 
   document.addEventListener("openMobileMenu", openMobileMenu);
   document.addEventListener("closeMobileMenu", closeMobileMenu);
+  syncDrawerPanels();
 }
 
-// Export functions for external use
-window.openMobileMenu = function () {
+window.openMobileMenu = () => {
   document.dispatchEvent(new CustomEvent("openMobileMenu"));
 };
 
-window.closeMobileMenu = function () {
+window.closeMobileMenu = () => {
   document.dispatchEvent(new CustomEvent("closeMobileMenu"));
 };

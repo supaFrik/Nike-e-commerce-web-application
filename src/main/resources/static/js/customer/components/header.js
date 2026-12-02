@@ -44,45 +44,16 @@
     }
 
     const currentScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
-    const scrollDelta = currentScrollY - lastScrollY;
 
-    // 1. Near the top of the page: always show header
-    if (currentScrollY <= TOP_THRESHOLD) {
-      if (isHeaderHidden) {
-        isHeaderHidden = false;
-        header.classList.remove("header--hidden");
-        document.body.classList.remove("header-is-hidden");
-      }
-      syncHeaderOffset();
-      lastScrollY = currentScrollY;
-      scrollTicking = false;
-      return;
+    // Match Nike VN fixed 60px navbar: hide utility topbar via sticky top: -38px
+    // while keeping the main navbar pinned on both scroll-down and scroll-up.
+    if (isHeaderHidden) {
+      isHeaderHidden = false;
+      header.classList.remove("header--hidden");
+      document.body.classList.remove("header-is-hidden");
     }
 
-    // 2. Check if mega dropdown is open - don't hide if user is interacting with menu
-    const megaDropdown = document.getElementById("megaDropdown");
-    const isMegaActive = megaDropdown && megaDropdown.classList.contains("active");
-
-    if (scrollDelta > SCROLL_DELTA_THRESHOLD && !isMegaActive) {
-      // Scrolling DOWN -> Slide UP (hide)
-      if (!isHeaderHidden) {
-        isHeaderHidden = true;
-        header.classList.add("header--hidden");
-        document.body.classList.add("header-is-hidden");
-        document.documentElement.style.setProperty("--header-visible-offset", "0px");
-      }
-    } else if (scrollDelta < -SCROLL_DELTA_THRESHOLD) {
-      // Scrolling UP -> Slide DOWN (reveal)
-      if (isHeaderHidden) {
-        isHeaderHidden = false;
-        header.classList.remove("header--hidden");
-        document.body.classList.remove("header-is-hidden");
-      }
-      syncHeaderOffset();
-    } else if (!isHeaderHidden) {
-      syncHeaderOffset();
-    }
-
+    syncHeaderOffset();
     lastScrollY = currentScrollY;
     scrollTicking = false;
   }
@@ -161,6 +132,21 @@
       // If re-entering navbar but not on a nav-item, keep current dropdown if coming from dropdown
       // The mouseenter on nav-item will handle switching; this just prevents immediate close
     });
+
+    // Close active desktop mega-menu when resizing into mobile/tablet breakpoint
+    window.addEventListener("resize", function () {
+      if (!isDesktop() && megaDropdown.classList.contains("active")) {
+        clearTimeout(hideTimer);
+        activeMenu = null;
+        navItems.forEach(function (item) {
+          item.classList.remove("is-hovered");
+        });
+        panels.forEach(function (panel) {
+          panel.classList.remove("active");
+        });
+        megaDropdown.classList.remove("active");
+      }
+    }, { passive: true });
 
     // Also handle nav-center mouseleave more precisely: only hide if not entering megaDropdown
     var navCenter = document.querySelector(".nav-center");

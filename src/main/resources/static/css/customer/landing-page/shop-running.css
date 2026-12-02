@@ -1,191 +1,111 @@
-/* Shop Running */
-.shop-running-section {
-  padding: var(--size-spacing-xxxl) 0;
-    --run-gap: var(--size-spacing-m);
-  --run-card-size: clamp(320px, 45vw, 560px);
-}
+/* ==========================================================================
+   VIETWEAR LANDING PAGE — TRAVEL ESSENTIALS PRODUCT RAIL (Nike Official Reference)
+   ========================================================================== */
 
-.shop-running-section .section-title {
-  text-align: left;
-  margin-bottom: 40px;
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-medium);
-  padding: 0 var(--size-spacing-xl);
-}
-
-.shop-running-carousel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: 0 var(--size-spacing-xl);
-}
-
-.shop-running-wrapper {
-  width: 100%;
+.vw-product-rail-wrap {
   overflow-x: auto;
   overflow-y: hidden;
   scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-.shop-running-wrapper::-webkit-scrollbar { display: none; }
-.shop-running-wrapper { -ms-overflow-style: none; scrollbar-width: none; }
-
-.shop-running-track {
-  display: flex;
-  gap: var(--run-gap);
-  width: 100%;
-  white-space: nowrap;
   scroll-snap-type: x mandatory;
-  padding: 0 var(--size-spacing-xs);
+  -webkit-overflow-scrolling: touch;
+  padding-inline: var(--vw-gutter);
+  padding-bottom: 18px;
+  scroll-padding-inline: var(--vw-gutter);
 }
 
-.running-card {
-  flex: 0 0 var(--run-card-size);
-  overflow: hidden;
-  cursor: pointer;
+.vw-product-rail-wrap::-webkit-scrollbar {
+  height: 5px;
+}
+
+.vw-product-rail-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vw-product-rail-wrap::-webkit-scrollbar-thumb {
+  background-color: rgba(17, 17, 17, 0.25);
+  border-radius: 9999px;
+}
+
+@media (min-width: 1920px) {
+  .vw-product-rail-wrap {
+    max-width: 1920px;
+    margin-inline: auto;
+  }
+}
+
+.vw-product-rail {
+  display: flex;
+  gap: 12px;
+}
+
+.vw-product-tile {
+  flex: 0 0 calc((100% - 24px) / 3.16);
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 12px;
+  text-decoration: none;
+  color: #111111;
 }
 
-.running-card .product-image {
+.vw-product-tile__media {
   width: 100%;
   aspect-ratio: 1 / 1;
+  background-color: #f5f5f5;
   overflow: hidden;
-  background: #f5f5f5;
-  position: relative;
 }
 
-.running-card .product-image a {
+.vw-product-tile__media img {
+  width: 100%;
+  height: 100%;
   display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.running-card .product-image img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
   object-position: center;
-  will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-.running-card .product-info {
-  padding: var(--size-spacing-m) var(--size-spacing-m) var(--size-spacing-l);
+.vw-product-tile:hover .vw-product-tile__media img {
+  transform: scale(1.03);
+}
+
+.vw-product-tile__meta {
   display: flex;
   flex-direction: column;
-  gap: var(--size-spacing-xs);
+  gap: 3px;
 }
 
-.running-card .product-title,
-.running-card .product-type,
-.running-card .product-price { color: #111; }
-
-.running-empty-state {
-  min-height: 320px;
-  width: 100%;
-  display: grid;
-  place-items: center;
-  gap: var(--size-spacing-s);
-  padding: var(--size-spacing-xxl) var(--size-spacing-l);
-  text-align: center;
-  background: linear-gradient(135deg, #f7f7f7 0%, #efefef 100%);
-  border-radius: 28px;
-}
-
-.running-empty-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.7rem 1.1rem;
-  border-radius: 999px;
-  background: #111;
-  color: #fff;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold, 600);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.running-empty-copy {
+.vw-product-tile__title {
   margin: 0;
-  max-width: 28rem;
-  color: #5f5f5f;
-  font-size: var(--font-size-s);
-  line-height: 1.6;
-  white-space: normal;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #111111;
 }
 
-.product-title {
-  font-size: clamp(var(--font-size-s), 2vw, var(--font-size-m));
-  font-weight: var(--font-weight-medium);
-  line-height: 1.35;
+.vw-product-tile__subtitle {
   margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #707072;
 }
 
-.product-title a {
-  text-decoration: none !important;
-  color: inherit !important;
+.vw-product-tile__price {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #111111;
 }
 
-.product-type {
-  font-size: clamp(var(--font-size-xs), 1.5vw, var(--font-size-s));
-  font-weight: var(--font-weight-normal);
-  opacity: .8;
-  margin: 0;
-  text-transform: capitalize;
-  letter-spacing: .4px;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  color: #666;
-}
-
-.product-price {
-  font-size: clamp(var(--font-size-s), 2vw, var(--font-size-m));
-  font-weight: var(--font-weight-semibold, 600);
-  margin: 0;
-  color: #111;
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .running-card:hover { transform:none; }
-  .running-card:hover .product-image img { transform:none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .running-card, .running-card .product-image img { transition: none !important; }
-}
-
-/* Breakpoints: tune card size & spacing */
-@media (min-width: 1440px) {
-  .shop-running-section { --run-card-size: 560px; --run-gap: var(--size-spacing-l); }
-}
-@media (max-width: 1199px) {
-  .shop-running-section { --run-card-size: clamp(340px, 50vw, 500px); }
-}
 @media (max-width: 1023px) {
-  .shop-running-section { --run-card-size: clamp(320px, 55vw, 460px); }
+  .vw-product-tile {
+    flex: 0 0 calc((100% - 12px) / 1.55);
+  }
 }
+
 @media (max-width: 767px) {
-  .shop-running-section { --run-card-size: clamp(300px, 70vw, 420px); }
-  .product-title { -webkit-line-clamp: 1; line-clamp: 1; }
-}
-@media (max-width: 575px) {
-  .shop-running-section { --run-card-size: calc(100vw - 60px); }
-  .shop-running-section .section-title { text-align:center; font-size: var(--font-size-l); margin-bottom: 28px; padding:0 var(--size-spacing-m); }
-}
-@media (max-width: 375px) {
-  .shop-running-section { --run-card-size: calc(100vw - 40px); }
-  .product-title { font-size: var(--font-size-s); }
-  .product-price { font-size: var(--font-size-s); }
+  .vw-product-tile {
+    flex: 0 0 76%;
+  }
 }
