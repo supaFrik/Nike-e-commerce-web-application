@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import vn.demo.nike.features.user.enums.Role;
 import vn.demo.nike.shared.entity.BaseEntity;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 
@@ -23,6 +24,15 @@ import java.util.List;
 public class User extends BaseEntity implements UserDetails {
     @Column(unique = true, nullable = false)
     private String username;
+
+    @Column(name = "first_name", length = 100)
+    private String firstName;
+
+    @Column(name = "last_name", length = 100)
+    private String lastName;
+
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Address> addresses;
@@ -48,6 +58,18 @@ public class User extends BaseEntity implements UserDetails {
             if (address.isPrimaryAddress()) return address;
         }
         return addresses.get(0);
+    }
+
+    @Transient
+    public String getDisplayName() {
+        String fullName = ((firstName != null ? firstName.trim() : "") + " " + (lastName != null ? lastName.trim() : "")).trim();
+        if (!fullName.isEmpty()) {
+            return fullName;
+        }
+        if (username != null && !username.isBlank()) {
+            return username;
+        }
+        return email;
     }
 
     @Override

@@ -5,8 +5,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -15,9 +17,13 @@ import java.io.Serializable;
 public class SignupForm implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    @NotBlank(message = "Tên người dùng không được để trống")
-    @Size(min = 3, max = 50, message = "Tên người dùng phải từ 3 đến 50 ký tự")
-    private String username;
+    @NotBlank(message = "Vui lòng nhập tên")
+    @Size(max = 50, message = "Tên tối đa 50 ký tự")
+    private String firstName;
+
+    @NotBlank(message = "Vui lòng nhập họ")
+    @Size(max = 50, message = "Họ tối đa 50 ký tự")
+    private String lastName;
 
     @NotBlank(message = "Email không được để trống")
     @Email(message = "Email không hợp lệ")
@@ -25,21 +31,20 @@ public class SignupForm implements Serializable {
 
     @NotBlank(message = "Mật khẩu không được để trống")
     @Pattern(
-            regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d@$!%*?&]{8,}$",
-            message = "Mật khẩu phải ≥8 ký tự, gồm chữ hoa, chữ thường và số"
+            regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)\\S{8,72}$",
+            message = "Mật khẩu phải từ 8 ký tự, gồm chữ hoa, chữ thường và số"
     )
     private String password;
 
-    @NotBlank(message = "Xác nhận mật khẩu không được để trống")
-    private String confirmPassword;
+    @NotNull(message = "Vui lòng chọn ngày sinh")
+    @Past(message = "Ngày sinh không hợp lệ")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dateOfBirth;
 
-    @AssertTrue(message = "Mật khẩu xác nhận không khớp")
-    public boolean isPasswordsMatching() {
-        if (password == null) return confirmPassword == null;
-        return password.equals(confirmPassword);
-    }
-
-    @NotBlank
-    @Pattern(regexp = "^\\d{8}$" ,message = "Code phải có đúng 8 chữ số")
+    @NotBlank(message = "Vui lòng nhập mã xác nhận")
+    @Pattern(regexp = "^\\d{8}$", message = "Mã xác nhận phải gồm đúng 8 chữ số")
     private String verificationCode;
+
+    @AssertTrue(message = "Bạn cần đồng ý với Chính sách bảo mật và Điều khoản sử dụng")
+    private boolean termsAccepted;
 }

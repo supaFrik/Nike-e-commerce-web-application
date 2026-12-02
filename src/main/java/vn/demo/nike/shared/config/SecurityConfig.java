@@ -29,6 +29,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import vn.demo.nike.features.auth.controller.AuthPageController;
 import vn.demo.nike.infras.security.jwt.converter.NikeJwtAuthenticationConverter;
 import vn.demo.nike.infras.security.jwt.properties.JwtProperties;
 import vn.demo.nike.infras.security.oauth.service.NikeOidcUserService;
@@ -75,7 +76,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.INCLUDE, DispatcherType.ERROR).permitAll()
 
-                        .requestMatchers("/", "/login", "/signup", "/search", "/favourites", "/wishlist", "/api/auth/signup-verification-code", "/api/auth/check-duplicate", "/api/v1/auth/verification-codes", "/api/v1/auth/availability", "/error", "/favicon.ico", "/slick/**", "/products/**", "/product-detail", "/api/products/search", "/api/v1/products/**", "/api/payments/vnpay/return", "/api/payments/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/videos/**", "/fonts/**", "/static/**", "/assets/**", "/uploads/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/", "/login", "/register", "/signup", "/search", "/favourites", "/wishlist", "/api/auth/lookup", "/api/auth/signup-verification-code", "/api/auth/forgot-password/code", "/api/auth/forgot-password/reset", "/api/auth/check-duplicate", "/api/v1/auth/verification-codes", "/api/v1/auth/availability", "/error", "/favicon.ico", "/slick/**", "/products/**", "/product-detail", "/api/products/search", "/api/v1/products/**", "/api/payments/vnpay/return", "/api/payments/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/videos/**", "/fonts/**", "/static/**", "/assets/**", "/uploads/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
                         .requestMatchers("/actuator/health",
                                 "/actuator/info",
@@ -88,7 +89,16 @@ public class SecurityConfig {
 
                         .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login")
-                        .failureUrl("/login?error=true")
+                        .failureHandler((request, response, exception) -> {
+                            String email = request.getParameter("email");
+                            if (email != null && !email.isBlank()) {
+                                request.getSession(true).setAttribute(
+                                        AuthPageController.LAST_LOGIN_EMAIL_ATTR,
+                                        email.trim().toLowerCase()
+                                );
+                            }
+                            response.sendRedirect(request.getContextPath() + "/login?error=true");
+                        })
                         .usernameParameter("email")
                         .defaultSuccessUrl("/", false)
                         .permitAll())

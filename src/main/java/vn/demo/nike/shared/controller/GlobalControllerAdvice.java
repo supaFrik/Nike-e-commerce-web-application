@@ -37,13 +37,7 @@ public class GlobalControllerAdvice {
         }
 
         return userRepository.findById(userId)
-                .map(user -> {
-                    String username = user.getUsername();
-                    if (username != null && !username.isBlank()) {
-                        return username;
-                    }
-                    return user.getEmail();
-                })
+                .map(vn.demo.nike.features.user.entity.User::getDisplayName)
                 .orElse("");
     }
 }
