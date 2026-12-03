@@ -3,40 +3,15 @@
  */
 (function (root) {
   function getContextPath() {
-    const runtime = document.getElementById("appRuntime");
-    if (runtime && runtime.dataset.appCtx) {
-      return runtime.dataset.appCtx.replace(/\/$/, "");
-    }
-    return (window.APP_CTX || "").replace(/\/$/, "");
-  }
-
-  function getCsrf() {
-    const runtime = document.getElementById("appRuntime");
-    if (runtime && runtime.dataset.csrfToken && runtime.dataset.csrfHeader) {
-      return {
-        token: runtime.dataset.csrfToken,
-        headerName: runtime.dataset.csrfHeader
-      };
-    }
-    return window.APP_CSRF || {};
+    return window.NikeRuntime.ctx();
   }
 
   function csrfHeaders() {
-    const csrf = getCsrf();
-    if (csrf.token && csrf.headerName) {
-      return { [csrf.headerName]: csrf.token };
-    }
-    return {};
+    return window.NikeRuntime.csrfHeaders();
   }
 
   function escapeHtml(str) {
-    if (str == null) return "";
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    return window.NikeRuntime.escapeHtml(str);
   }
 
   function safeUrl(url) {

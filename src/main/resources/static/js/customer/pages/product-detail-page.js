@@ -1,22 +1,10 @@
 (function () {
   function escapeHtml(value) {
-    return String(value || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    return window.NikeRuntime.escapeHtml(value);
   }
 
   function resolveImagePath(path) {
-    const normalized = String(path || "").trim();
-    if (!normalized) {
-      return normalized;
-    }
-    if (/^\/https?:\/\//i.test(normalized)) {
-      return normalized.slice(1);
-    }
-    return normalized;
+    return window.NikeRuntime.resolveImagePath(path);
   }
 
   function resolveInitialImage(images) {
@@ -362,35 +350,20 @@
       }
     });
 
-    const deliveryToggle = document.getElementById("delivery-returns-toggle");
-    const deliveryPanel = document.getElementById("delivery-returns-panel");
-    if (deliveryToggle && deliveryPanel) {
-      deliveryToggle.addEventListener("click", () => {
-        const expanded = deliveryToggle.getAttribute("aria-expanded") === "true";
-        deliveryToggle.setAttribute("aria-expanded", expanded ? "false" : "true");
-        deliveryPanel.hidden = expanded;
+    function bindAccordionToggle(toggleId, panelId) {
+      const toggle = document.getElementById(toggleId);
+      const panel = document.getElementById(panelId);
+      if (!toggle || !panel) return;
+      toggle.addEventListener("click", () => {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+        panel.hidden = expanded;
       });
     }
 
-    const reviewsToggle = document.getElementById("reviews-toggle");
-    const reviewsPanel = document.getElementById("reviews-panel");
-    if (reviewsToggle && reviewsPanel) {
-      reviewsToggle.addEventListener("click", () => {
-        const expanded = reviewsToggle.getAttribute("aria-expanded") === "true";
-        reviewsToggle.setAttribute("aria-expanded", expanded ? "false" : "true");
-        reviewsPanel.hidden = expanded;
-      });
-    }
-
-    const techSpecsToggle = document.getElementById("tech-specs-toggle");
-    const techSpecsPanel = document.getElementById("tech-specs-panel");
-    if (techSpecsToggle && techSpecsPanel) {
-      techSpecsToggle.addEventListener("click", () => {
-        const expanded = techSpecsToggle.getAttribute("aria-expanded") === "true";
-        techSpecsToggle.setAttribute("aria-expanded", expanded ? "false" : "true");
-        techSpecsPanel.hidden = expanded;
-      });
-    }
+    bindAccordionToggle("delivery-returns-toggle", "delivery-returns-panel");
+    bindAccordionToggle("reviews-toggle", "reviews-panel");
+    bindAccordionToggle("tech-specs-toggle", "tech-specs-panel");
 
     function bindCarouselScroll(wrapperId, prevBtnId, nextBtnId) {
       const wrapper = document.getElementById(wrapperId);

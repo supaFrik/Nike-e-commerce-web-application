@@ -281,7 +281,6 @@
       throw new Error("VNPay payment URL không hợp lệ.");
     }
 
-    console.info("[checkout] VNPay initiate redirect", { orderId, paymentUrl: data.paymentUrl });
     window.location.replace(data.paymentUrl);
   }
 
@@ -343,7 +342,6 @@
           return;
         }
         const targetUrl = `${ctx}/orders/${data.orderId}`;
-        console.info("[checkout] COD success redirect", { orderId: data.orderId, targetUrl });
         window.location.href = targetUrl;
         return;
       }
@@ -354,7 +352,6 @@
       }
 
       if (data.paymentUrl) {
-        console.info("[checkout] VNPay checkout redirect", { orderId: data.orderId, paymentUrl: data.paymentUrl });
         window.location.replace(data.paymentUrl);
         return;
       }

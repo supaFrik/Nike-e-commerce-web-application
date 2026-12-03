@@ -89,46 +89,35 @@ function showToast(message) {
    2. Helpers & Utilities
    ========================================================================= */
 function cartHeaders() {
-  const headers = {
+  return {
     Accept: "application/json",
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
+    ...window.NikeRuntime.csrfHeaders()
   };
-
-  const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute("content");
-  const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute("content");
-
-  if (csrfToken && csrfHeader) {
-    headers[csrfHeader] = csrfToken;
-  }
-
-  return headers;
 }
 
 function cartPageEnv() {
-  return (window.APP_CTX || "").replace(/\/$/, "");
+  return window.NikeRuntime.ctx();
 }
 
 function resolveCartImageUrl(imageUrl) {
-  if (!imageUrl) return "";
-  const normalized = String(imageUrl).trim();
-  if (!normalized) return "";
-  if (/^\/https?:\/\//i.test(normalized)) return normalized.slice(1);
-  if (/^https?:\/\//i.test(normalized)) return normalized;
-  return normalized.startsWith("/") ? `${cartPageEnv()}${normalized}` : `${cartPageEnv()}/${normalized}`;
+  return window.NikeRuntime.resolveImagePath(imageUrl);
 }
 
 function formatCurrency(value) {
-  const n = Math.round(Number(value || 0));
-  return n.toLocaleString("vi-VN") + "₫";
+  return window.NikeRuntime.formatVnd(value);
 }
 
 function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return window.NikeRuntime.escapeHtml(value);
+}
+
+function isCartItemUnavailable(item) {
+  return !item.active
+    || (item.stock != null && item.stock <= 0)
+    || item.productStatus === "OUT_OF_STOCK"
+    || item.productStatus === "DISCONTINUED"
+    || item.productStatus === "DRAFT";
 }
 
 function updateItemCountDisplay(count) {
@@ -194,9 +183,7 @@ function applyCartSummary(summary) {
   }
 
   const checkoutBtn = document.getElementById("checkoutBtn");
-  const hasUnavailableItems = summary.items && summary.items.some(function(item) {
-    return !item.active || (item.stock != null && item.stock <= 0) || item.productStatus === 'OUT_OF_STOCK' || item.productStatus === 'DISCONTINUED' || item.productStatus === 'DRAFT';
-  });
+  const hasUnavailableItems = Array.isArray(summary.items) && summary.items.some(isCartItemUnavailable);
   if (checkoutBtn) {
     checkoutBtn.disabled = count === 0 || hasUnavailableItems;
     if (hasUnavailableItems) {
@@ -244,7 +231,7 @@ function renderCartItems(items) {
   list.innerHTML = items
     .map(function (item) {
       const imageUrl = resolveCartImageUrl(item.imageUrl);
-      const isUnavailable = !item.active || (item.stock != null && item.stock <= 0) || item.productStatus === 'OUT_OF_STOCK' || item.productStatus === 'DISCONTINUED' || item.productStatus === 'DRAFT';
+      const isUnavailable = isCartItemUnavailable(item);
       const unavailableMsg = item.productStatus === 'DISCONTINUED'
         ? 'Sản phẩm đã ngừng mở bán'
         : item.productStatus === 'DRAFT'

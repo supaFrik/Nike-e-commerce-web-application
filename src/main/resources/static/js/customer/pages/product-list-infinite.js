@@ -47,14 +47,12 @@
   var statusMap = { ACTIVE: "Mới ra mắt", FEW_LEFT: "Còn ít hàng", OUT_OF_STOCK: "Hết hàng" };
 
   function escapeHtml(s){
-    return String(s == null ? "" : s)
-      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    return window.NikeRuntime.escapeHtml(s);
   }
 
   function formatVND(v){
     if(v == null || isNaN(Number(v))) return "";
-    return Math.round(Number(v)).toLocaleString("vi-VN") + "₫";
+    return window.NikeRuntime.formatVnd(v);
   }
 
   function renderColorThumbnails(colorThumbnails, heroImg, productName){
