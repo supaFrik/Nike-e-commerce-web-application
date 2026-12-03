@@ -1,11 +1,11 @@
 package vn.demo.nike.features.checkout;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
 import vn.demo.nike.features.catalog.cart.entity.CartItem;
 import vn.demo.nike.features.catalog.cart.repository.CartItemRepository;
@@ -14,6 +14,7 @@ import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
+import vn.demo.nike.features.catalog.product.service.ProductInventoryService;
 import vn.demo.nike.features.checkout.dto.request.PlaceCheckoutRequest;
 import vn.demo.nike.features.checkout.dto.response.CheckoutInitiationResponse;
 import vn.demo.nike.features.checkout.exception.InvalidCheckoutRequestException;
@@ -47,7 +48,19 @@ public class CheckoutServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private CurrentUserProvider currentUserProvider;
     @Mock private AddressRepository addressRepository;
-    @InjectMocks private CheckoutService checkoutService;
+    private CheckoutService checkoutService;
+
+    @BeforeEach
+    void setUp() {
+        checkoutService = new CheckoutService(
+                cartItemRepository,
+                new ProductInventoryService(productVariantRepository),
+                orderRepository,
+                userRepository,
+                currentUserProvider,
+                addressRepository
+        );
+    }
 
     private PlaceCheckoutRequest createValidRequest() {
         PlaceCheckoutRequest r = new PlaceCheckoutRequest();

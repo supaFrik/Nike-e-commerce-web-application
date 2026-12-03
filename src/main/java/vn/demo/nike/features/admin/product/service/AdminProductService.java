@@ -9,7 +9,6 @@ import org.springframework.web.multipart.MultipartFile;
 import vn.demo.nike.features.admin.product.dto.request.AdminProductColorRequest;
 import vn.demo.nike.features.admin.product.dto.request.AdminStockUpdateRequest;
 import vn.demo.nike.features.admin.product.dto.response.AdminProductVariantMatrixResponse;
-import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
 import java.util.ArrayList;
 import vn.demo.nike.features.admin.product.dto.response.AdminCreatedProductResponse;
 import vn.demo.nike.features.admin.product.dto.response.AdminProductCategoryOptionResponse;
@@ -26,6 +25,8 @@ import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.repository.ProductRepository;
+import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
+import vn.demo.nike.features.catalog.product.service.ProductInventoryService;
 import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
 import vn.demo.nike.shared.util.StringUtil;
 
@@ -45,7 +46,7 @@ public class AdminProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final CartItemRepository cartItemRepository;
-    private final ProductVariantRepository productVariantRepository;
+    private final ProductInventoryService productInventoryService;
     private final ProductValidationService productValidationService;
     private final ProductCleanupService productCleanupService;
     private final ProductBuilderService productBuilderService;
@@ -170,18 +171,7 @@ public class AdminProductService {
 
         List<AdminProductVariantMatrixResponse.ColorwayGroup> colorways = new ArrayList<>();
         for (ProductColor color : product.getColors()) {
-            String colorImg = null;
-            if (color.getImages() != null && !color.getImages().isEmpty()) {
-                for (ProductImage img : color.getImages()) {
-                    if (Boolean.TRUE.equals(img.getIsMainForColor())) {
-                        colorImg = ProductImageUrlResolverUtil.toPublicUrl(img.getUrl());
-                        break;
-                    }
-                }
-                if (colorImg == null) {
-                    colorImg = ProductImageUrlResolverUtil.toPublicUrl(color.getImages().get(0).getUrl());
-                }
-            }
+            String colorImg = ProductImageSelector.resolveColorMainImage(color);
             if (mainImg == null) {
                 mainImg = colorImg;
             }
@@ -245,24 +235,10 @@ public class AdminProductService {
                 throw new org.springframework.orm.ObjectOptimisticLockingFailureException(ProductVariant.class, variant.getId());
             }
 
-            variant.setStock(Math.max(0, item.stock()));
-            productVariantRepository.save(variant);
+            productInventoryService.updateVariantStock(variant, item.stock());
         }
 
-        int newTotalStock = product.getColors().stream()
-                .flatMap(c -> c.getVariants().stream())
-                .map(ProductVariant::getStock)
-                .filter(Objects::nonNull)
-                .reduce(0, Integer::sum);
-
-        if (newTotalStock == 0) {
-            product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK);
-        } else if (newTotalStock <= 10) {
-            product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT);
-        } else if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK
-                || product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT) {
-            product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE);
-        }
+        productInventoryService.syncProductStatus(product);
 
         productRepository.save(product);
         return getVariantMatrix(productId);

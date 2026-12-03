@@ -146,17 +146,6 @@ public class CartService {
         if (variant.getStock() == null || variant.getStock() <= 0) {
             throw new InsufficientStockException("Phiên bản sản phẩm đã hết hàng");
         }
-        if (product != null) {
-            if (product.getProductStatus() == ProductStatus.OUT_OF_STOCK) {
-                throw new InsufficientStockException("Sản phẩm '" + product.getName() + "' hiện đã hết hàng.");
-            }
-            if (product.getProductStatus() == ProductStatus.DISCONTINUED) {
-                throw new InactiveVariantException("Sản phẩm '" + product.getName() + "' đã ngừng mở bán.");
-            }
-            if (product.getProductStatus() == ProductStatus.DRAFT) {
-                throw new InactiveVariantException("Sản phẩm '" + product.getName() + "' chưa mở bán.");
-            }
-        }
     }
 
     private void ensureRequestedQuantityWithinStock(Integer quantity, ProductVariant variant) {

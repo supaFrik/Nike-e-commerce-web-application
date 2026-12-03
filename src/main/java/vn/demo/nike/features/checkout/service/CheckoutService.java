@@ -7,8 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
-import vn.demo.nike.features.catalog.product.enums.ProductStatus;
-import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
+import vn.demo.nike.features.catalog.product.service.ProductInventoryService;
 import vn.demo.nike.features.user.entity.Address;
 import vn.demo.nike.features.user.entity.User;
 import vn.demo.nike.features.user.repository.AddressRepository;
@@ -37,8 +36,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CheckoutService {
 
+    private static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("5000000");
+
     private final CartItemRepository cartItemRepository;
-    private final ProductVariantRepository productVariantRepository;
+    private final ProductInventoryService productInventoryService;
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
     private final CurrentUserProvider currentUserProvider;
@@ -188,22 +189,9 @@ public class CheckoutService {
         List<CheckoutItemSnapshot> orderItemSnapshots = new ArrayList<>();
         for (CartItem cartItem : cartItems) {
             Long variantId = cartItem.getVariant().getId();
-
-            ProductVariant variant = productVariantRepository.findByIdForUpdate(variantId)
-                    .orElseThrow(() ->
-                            new InvalidCheckoutRequestException("Variant not found: " + variantId)
-                    );
-
-            if (!variant.getActive() || variant.getStock() == null || variant.getStock() < cartItem.getQuantity()) {
-                throw new InvalidCheckoutRequestException("Product is no longer available: " + variantId);
-            }
-
+            ProductVariant variant = productInventoryService.lockPurchasableVariantForCheckout(variantId, cartItem.getQuantity());
             ProductColor color = variant.getColor();
             Product product = color.getProduct();
-            ProductStatus status = product != null ? product.getProductStatus() : null;
-            if (status != null && !status.isPurchasable()) {
-                throw new InvalidCheckoutRequestException("Product is no longer available: " + variantId);
-            }
             BigDecimal unitPrice = resolveCurrentPrice(cartItem);
             BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(cartItem.getQuantity()));
 
@@ -292,8 +280,7 @@ public class CheckoutService {
         }
 
         BigDecimal baseShippingCost = shippingMethod.getCost() == null ? BigDecimal.ZERO : shippingMethod.getCost();
-        BigDecimal freeShippingThreshold = new BigDecimal("5000000");
-        BigDecimal shippingCost = (shippingMethod == ShippingMethod.STANDARD && subtotal.compareTo(freeShippingThreshold) >= 0)
+        BigDecimal shippingCost = (shippingMethod == ShippingMethod.STANDARD && subtotal.compareTo(FREE_SHIPPING_THRESHOLD) >= 0)
                 ? BigDecimal.ZERO
                 : baseShippingCost;
 
@@ -369,52 +356,11 @@ public class CheckoutService {
 
     private void deductStock(List<CartItem> cartItems) {
         for (CartItem cartItem : cartItems) {
-            Long variantId = cartItem.getVariant().getId();
-            ProductVariant variant = productVariantRepository.findByIdForUpdate(variantId)
-                    .orElseThrow(() -> new InvalidCheckoutRequestException("Variant not found : " + variantId));
-
-            if (!variant.getActive()) {
-                throw new InvalidCheckoutRequestException("Phiên bản sản phẩm không còn hoạt động: " + variantId);
-            }
-
-            ProductColor color = variant.getColor();
-            if (color != null && color.getProduct() != null) {
-                Product product = color.getProduct();
-                if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK) {
-                    throw new InvalidCheckoutRequestException("Sản phẩm '" + product.getName() + "' hiện đã hết hàng.");
-                }
-                if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.DISCONTINUED) {
-                    throw new InvalidCheckoutRequestException("Sản phẩm '" + product.getName() + "' đã ngừng mở bán.");
-                }
-                if (product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.DRAFT) {
-                    throw new InvalidCheckoutRequestException("Sản phẩm '" + product.getName() + "' chưa mở bán.");
-                }
-            }
-
-            Integer requestedQuantity = cartItem.getQuantity();
-            Integer currentStock = variant.getStock();
-
-            if (variant.getStock() == null || variant.getStock() < requestedQuantity) {
-                throw new InvalidCheckoutRequestException("Số lượng tồn kho không đủ: " + variantId);
-            }
-
-            Integer newStock = currentStock - requestedQuantity;
-            variant.setStock(newStock);
-            cartItem.setVariant(variant);
-
-            if (color != null && color.getProduct() != null) {
-                Product product = color.getProduct();
-                int remainingStock = product.getColors().stream()
-                        .flatMap(c -> c.getVariants().stream())
-                        .filter(v -> Boolean.TRUE.equals(v.getActive()))
-                        .mapToInt(v -> v.getId().equals(variantId) ? newStock : (v.getStock() != null ? v.getStock() : 0))
-                        .sum();
-                if (remainingStock <= 0) {
-                    product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.OUT_OF_STOCK);
-                } else if (remainingStock <= 5 && product.getProductStatus() == vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE) {
-                    product.setProductStatus(vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT);
-                }
-            }
+            ProductVariant updated = productInventoryService.deductVariantStockForCheckout(
+                    cartItem.getVariant().getId(),
+                    cartItem.getQuantity()
+            );
+            cartItem.setVariant(updated);
         }
     }
 
