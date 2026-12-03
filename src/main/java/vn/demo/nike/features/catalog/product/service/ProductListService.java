@@ -20,15 +20,12 @@ import vn.demo.nike.features.catalog.product.dto.request.ProductListItemView;
 import vn.demo.nike.features.catalog.product.dto.response.ProductQueryResponseMapper;
 import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
-import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.features.catalog.product.repository.ProductRepository;
-import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -152,19 +149,18 @@ public class ProductListService {
             if (loaded == null) {
                 return item;
             }
-            return item.withColorData(extractColorHexes(loaded), extractColorThumbnails(loaded));
+            return item.withColorData(
+                    ProductImageSelector.extractColorHexes(loaded),
+                    ProductImageSelector.extractColorThumbnails(loaded)
+            );
         });
     }
 
     private ProductListItemView toProductListItemViewFromEntity(Product product) {
         boolean hasSale = product.getSalePrice() != null && product.getSalePrice().compareTo(BigDecimal.ZERO) > 0;
         String categoryName = product.getCategory() != null ? product.getCategory().getName() : "Uncategorized";
-        List<ProductColor> sortedColors = sortColors(product);
-        String heroImg = sortedColors.stream()
-                .map(this::resolveColorMainImage)
-                .filter(Objects::nonNull)
-                .findFirst()
-                .orElse(null);
+        List<ProductColor> sortedColors = ProductImageSelector.sortColors(product);
+        String heroImg = ProductImageSelector.resolveProductMainImage(product);
 
         return new ProductListItemView(
                 product.getId(),
@@ -177,8 +173,8 @@ public class ProductListService {
                 categoryName,
                 heroImg,
                 sortedColors.size(),
-                extractColorHexes(product),
-                extractColorThumbnails(product)
+                ProductImageSelector.extractColorHexes(product),
+                ProductImageSelector.extractColorThumbnails(product)
         );
     }
 
@@ -294,57 +290,6 @@ public class ProductListService {
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-    }
-
-    private List<ProductColor> sortColors(Product product) {
-        if (product.getColors() == null || product.getColors().isEmpty()) {
-            return List.of();
-        }
-        return product.getColors().stream()
-                .sorted(Comparator.comparing(
-                        ProductColor::getDisplayOrder,
-                        Comparator.nullsLast(Integer::compareTo)
-                ))
-                .toList();
-    }
-
-    private String resolveColorMainImage(ProductColor color) {
-        if (color.getImages() == null || color.getImages().isEmpty()) {
-            return null;
-        }
-        return color.getImages().stream()
-                .sorted(Comparator
-                        .comparing((ProductImage img) -> Boolean.TRUE.equals(img.getIsMainForColor()), Comparator.reverseOrder())
-                        .thenComparing(ProductImage::getOrderIndex, Comparator.nullsLast(Integer::compareTo)))
-                .map(ProductImage::getUrl)
-                .map(ProductImageUrlResolverUtil::toPublicUrl)
-                .filter(url -> url != null && !url.isBlank())
-                .findFirst()
-                .orElse(null);
-    }
-
-    private List<String> extractColorHexes(Product product) {
-        return sortColors(product).stream()
-                .map(ProductColor::getHexCode)
-                .filter(hex -> hex != null && !hex.isBlank())
-                .map(String::trim)
-                .toList();
-    }
-
-    private List<ProductListItemView.ColorThumbnail> extractColorThumbnails(Product product) {
-        return sortColors(product).stream()
-                .map(c -> {
-                    String imgUrl = resolveColorMainImage(c);
-                    if (imgUrl == null) return null;
-                    return new ProductListItemView.ColorThumbnail(
-                            c.getId(),
-                            c.getColorName(),
-                            c.getHexCode(),
-                            imgUrl
-                    );
-                })
-                .filter(Objects::nonNull)
-                .toList();
     }
 
     private Sort resolveSort(String sort) {

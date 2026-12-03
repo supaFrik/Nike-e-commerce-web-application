@@ -12,14 +12,11 @@ import vn.demo.nike.features.catalog.category.entity.Category;
 import vn.demo.nike.features.catalog.category.repository.CategoryRepository;
 import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
-import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.repository.ProductRepository;
-import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
+import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -129,23 +126,12 @@ public class AdminCategoryService {
     }
 
     private AdminCategoryProductItemResponse toCategoryProductItem(Product product) {
-        String imageUrl = null;
+        String imageUrl = ProductImageSelector.resolveProductMainImage(product);
         String sku = null;
         int totalStock = 0;
 
         if (product.getColors() != null) {
             for (ProductColor c : product.getColors()) {
-                if (imageUrl == null && c.getImages() != null && !c.getImages().isEmpty()) {
-                    for (ProductImage img : c.getImages()) {
-                        if (Boolean.TRUE.equals(img.getIsMainForColor())) {
-                            imageUrl = ProductImageUrlResolverUtil.toPublicUrl(img.getUrl());
-                            break;
-                        }
-                    }
-                    if (imageUrl == null) {
-                        imageUrl = ProductImageUrlResolverUtil.toPublicUrl(c.getImages().get(0).getUrl());
-                    }
-                }
                 if (c.getVariants() != null) {
                     for (ProductVariant v : c.getVariants()) {
                         if (sku == null && v.getSku() != null && !v.getSku().isBlank()) {

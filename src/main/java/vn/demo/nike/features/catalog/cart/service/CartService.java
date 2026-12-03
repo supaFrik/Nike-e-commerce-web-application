@@ -6,11 +6,11 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.demo.nike.features.catalog.cart.exception.*;
 import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
-import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.features.catalog.product.exception.InvalidProductStatusException;
 import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
+import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
 import vn.demo.nike.features.user.entity.User;
 import vn.demo.nike.features.user.repository.UserRepository;
 import vn.demo.nike.features.user.request.CurrentUserProvider;
@@ -22,10 +22,8 @@ import vn.demo.nike.features.catalog.cart.dto.response.AddToCartResponse;
 import vn.demo.nike.features.catalog.cart.dto.response.CartCountResponse;
 import vn.demo.nike.features.catalog.cart.dto.response.CartItemViewResponse;
 import vn.demo.nike.features.catalog.cart.dto.response.CartSummaryResponse;
-import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
 
 import java.math.BigDecimal;
-import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -205,7 +203,7 @@ public class CartService {
                 product.getId(),
                 product.getName(),
                 categoryName,
-                resolveCartImage(cartItem),
+                ProductImageSelector.resolveColorMainImage(color),
                 color.getColorName(),
                 variant.getSize(),
                 unitPrice,
@@ -215,34 +213,6 @@ public class CartService {
                 variant.getActive(),
                 productStatus
         );
-    }
-
-    private String resolveCartImage(CartItem cartItem) {
-        ProductColor color = cartItem.getVariant().getColor();
-        List<ProductImage> images = color.getImages();
-
-        if(images == null || images.isEmpty()) {
-            return null;
-        }
-
-        return images.stream()
-                .sorted(Comparator.comparing(
-                        ProductImage::getOrderIndex,
-                        Comparator.nullsLast(Comparator.naturalOrder())
-                ))
-                .filter(image -> Boolean.TRUE.equals(image.getIsMainForColor()))
-                .map(ProductImage::getUrl)
-                .map(ProductImageUrlResolverUtil::toPublicUrl)
-                .findFirst()
-                .orElseGet(() -> images.stream()
-                        .sorted(Comparator.comparing(
-                                ProductImage::getOrderIndex,
-                                Comparator.nullsLast(Integer::compareTo)
-                        ))
-                        .map(ProductImage::getUrl)
-                        .map(ProductImageUrlResolverUtil::toPublicUrl)
-                        .findFirst()
-                        .orElse(null));
     }
 
     private BigDecimal resolveUnitPrice(CartItem cartItem) {
