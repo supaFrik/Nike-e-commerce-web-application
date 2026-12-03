@@ -78,7 +78,7 @@
                             <div class="vw-hero-slide__scrim" aria-hidden="true"></div>
                         </div>
                         <div class="vw-hero-slide__overlay">
-                            <h1 class="vw-hero-slide__title">VĨ ĐẠI KHÔNG HỀ XA TẦM VỚI</h1>
+                            <h1 class="vw-hero-slide__title">GREATNESS IS NEVER OUT OF REACH</h1>
                             <p class="vw-hero-slide__body">Kỷ niệm 30 năm Jordan Brand x Space Jam — vượt qua mọi giới hạn bạn từng nghĩ.</p>
                             <div class="vw-hero-slide__actions">
                                 <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
@@ -97,7 +97,7 @@
                             <div class="vw-hero-slide__scrim" aria-hidden="true"></div>
                         </div>
                         <div class="vw-hero-slide__overlay">
-                            <h2 class="vw-hero-slide__title">KHÔNG BỎ LỠ NGÀY NÀO</h2>
+                            <h2 class="vw-hero-slide__title">NEVER MISS A DAY</h2>
                             <p class="vw-hero-slide__body">Thời tiết đổi thay, mục tiêu không đổi. Hệ thống Nike FIT đồng hành trên mọi cung đường.</p>
                             <div class="vw-hero-slide__actions">
                                 <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
@@ -604,7 +604,7 @@
         <!-- SPOTLIGHT (8x2 Desktop / 3-Col Mobile Icon Showcase) -->
         <section class="vw-section vw-container vw-spotlight" aria-labelledby="vw-spotlight-heading">
             <header class="vw-spotlight__header">
-                <h2 id="vw-spotlight-heading" class="vw-spotlight__title">TÂM ĐIỂM</h2>
+                <h2 id="vw-spotlight-heading" class="vw-spotlight__title">SPOTLIGHT</h2>
                 <p class="vw-spotlight__subtitle">Những thiết kế kinh điển kết hợp đổi mới tiên tiến giúp bạn làm chủ cuộc chơi.</p>
             </header>
 
