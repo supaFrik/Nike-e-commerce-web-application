@@ -214,10 +214,28 @@
                            <c:if test="${cart.itemCount == 0}">aria-disabled="true" tabindex="-1"</c:if>>
                             Thanh toán
                         </a>
-                        <a href="${env}/checkout?gateway=vnpay" class="vnpay-quick-btn" id="vnpayQuickBtn">
-                            <span>Thanh toán nhanh qua</span>
-                            <span class="vnpay-badge">VNPay <strong>QR</strong></span>
-                        </a>
+                        <c:choose>
+                            <c:when test="${codOnlyMaintenance}">
+                                <button type="button"
+                                        class="vnpay-quick-btn vnpay-quick-btn--disabled"
+                                        id="vnpayQuickBtn"
+                                        disabled
+                                        aria-disabled="true">
+                                    <span>Thanh toán nhanh qua</span>
+                                    <span class="vnpay-badge">VNPay <strong>QR</strong></span>
+                                    <span class="vnpay-maintenance-pill">Đang bảo trì</span>
+                                </button>
+                                <p class="vnpay-maintenance-note">
+                                    Cổng thanh toán VNPay đang bảo trì nâng cấp. Vui lòng nhấn <strong>Thanh toán</strong> để đặt hàng với COD.
+                                </p>
+                            </c:when>
+                            <c:otherwise>
+                                <a href="${env}/checkout?gateway=vnpay" class="vnpay-quick-btn" id="vnpayQuickBtn">
+                                    <span>Thanh toán nhanh qua</span>
+                                    <span class="vnpay-badge">VNPay <strong>QR</strong></span>
+                                </a>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
 
                     <div class="legal-disclaimer">

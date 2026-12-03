@@ -299,29 +299,35 @@
                     <!-- Payment Method Tabs -->
                     <div class="payment-tabs-group" role="radiogroup" aria-label="Phương thức thanh toán">
                         <!-- Credit or Debit Card -->
-                        <label class="payment-tab-pill selected" for="pm-card">
-                            <input type="radio" name="pay-method" id="pm-card" value="card" class="sr-only-radio" checked>
+                        <label class="payment-tab-pill<c:if test='${!codOnlyMaintenance}'> selected</c:if><c:if test='${codOnlyMaintenance}'> payment-tab-pill--disabled</c:if>" for="pm-card">
+                            <input type="radio" name="pay-method" id="pm-card" value="card" class="sr-only-radio"<c:if test="${!codOnlyMaintenance}"> checked</c:if><c:if test="${codOnlyMaintenance}"> disabled</c:if>>
                             <span class="payment-tab-inner">
                                 <svg width="20" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                     <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                                     <line x1="2" y1="10" x2="22" y2="10"></line>
                                 </svg>
                                 <span class="payment-tab-title">Thẻ tín dụng hoặc Thẻ ghi nợ</span>
+                                <c:if test="${codOnlyMaintenance}">
+                                    <span class="payment-maintenance-badge">Đang bảo trì</span>
+                                </c:if>
                             </span>
                         </label>
 
                         <!-- VNPay QR / Thẻ ngân hàng -->
-                        <label class="payment-tab-pill" for="pm-vnpay">
-                            <input type="radio" name="pay-method" id="pm-vnpay" value="vnpay" class="sr-only-radio">
+                        <label class="payment-tab-pill<c:if test='${codOnlyMaintenance}'> payment-tab-pill--disabled</c:if>" for="pm-vnpay">
+                            <input type="radio" name="pay-method" id="pm-vnpay" value="vnpay" class="sr-only-radio"<c:if test="${codOnlyMaintenance}"> disabled</c:if>>
                             <span class="payment-tab-inner">
                                 <img src="${env}/images/Bank/VNPay.png" alt="VNPay" class="payment-tab-icon">
                                 <span class="payment-tab-title">VNPay QR / Thẻ ngân hàng</span>
+                                <c:if test="${codOnlyMaintenance}">
+                                    <span class="payment-maintenance-badge">Đang bảo trì</span>
+                                </c:if>
                             </span>
                         </label>
 
                         <!-- Thanh toán khi nhận hàng (COD) -->
-                        <label class="payment-tab-pill" for="pm-cod">
-                            <input type="radio" name="pay-method" id="pm-cod" value="cod" class="sr-only-radio">
+                        <label class="payment-tab-pill<c:if test='${codOnlyMaintenance}'> selected</c:if>" for="pm-cod">
+                            <input type="radio" name="pay-method" id="pm-cod" value="cod" class="sr-only-radio"<c:if test="${codOnlyMaintenance}"> checked</c:if>>
                             <span class="payment-tab-inner">
                                 <svg width="20" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                     <path d="M3 10h18M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m3 8h8"/>
@@ -331,23 +337,42 @@
                         </label>
 
                         <!-- PayPal -->
-                        <label class="payment-tab-pill" for="pm-paypal">
-                            <input type="radio" name="pay-method" id="pm-paypal" value="paypal" class="sr-only-radio">
+                        <label class="payment-tab-pill<c:if test='${codOnlyMaintenance}'> payment-tab-pill--disabled</c:if>" for="pm-paypal">
+                            <input type="radio" name="pay-method" id="pm-paypal" value="paypal" class="sr-only-radio"<c:if test="${codOnlyMaintenance}"> disabled</c:if>>
                             <span class="payment-tab-inner">
                                 <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/paypal.svg" alt="PayPal" class="payment-tab-icon">
                                 <span class="payment-tab-title">PayPal</span>
+                                <c:if test="${codOnlyMaintenance}">
+                                    <span class="payment-maintenance-badge">Đang bảo trì</span>
+                                </c:if>
                             </span>
                         </label>
 
                         <!-- Google Pay -->
-                        <label class="payment-tab-pill" for="pm-gpay">
-                            <input type="radio" name="pay-method" id="pm-gpay" value="gpay" class="sr-only-radio">
+                        <label class="payment-tab-pill<c:if test='${codOnlyMaintenance}'> payment-tab-pill--disabled</c:if>" for="pm-gpay">
+                            <input type="radio" name="pay-method" id="pm-gpay" value="gpay" class="sr-only-radio"<c:if test="${codOnlyMaintenance}"> disabled</c:if>>
                             <span class="payment-tab-inner">
                                 <span class="gpay-text-badge">GPay</span>
                                 <span class="payment-tab-title">Google Pay</span>
+                                <c:if test="${codOnlyMaintenance}">
+                                    <span class="payment-maintenance-badge">Đang bảo trì</span>
+                                </c:if>
                             </span>
                         </label>
                     </div>
+
+                    <c:if test="${codOnlyMaintenance}">
+                        <div class="payment-maintenance-note" role="status" aria-live="polite">
+                            <svg class="payment-maintenance-note-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            <div>
+                                Các cổng thanh toán trực tuyến (Thẻ, VNPay, PayPal, Google Pay) hiện đang bảo trì nâng cấp. Vui lòng sử dụng <strong>Thanh toán khi nhận hàng (COD)</strong> hoặc thử lại sau.
+                            </div>
+                        </div>
+                    </c:if>
 
                     <!-- Card Form Details (When Credit / Debit Card is Active) -->
                     <div id="card-fields" class="card-details-box">

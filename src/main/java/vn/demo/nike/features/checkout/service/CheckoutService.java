@@ -1,6 +1,7 @@
 package vn.demo.nike.features.checkout.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.demo.nike.features.catalog.product.entity.Product;
@@ -42,6 +43,9 @@ public class CheckoutService {
     private final UserRepository userRepository;
     private final CurrentUserProvider currentUserProvider;
     private final AddressRepository addressRepository;
+
+    @Value("${app.payment.cod-only-maintenance:false}")
+    private boolean codOnlyMaintenance;
 
     @Transactional
     public CheckoutInitiationResponse placeOrder(PlaceCheckoutRequest request) {
@@ -87,7 +91,13 @@ public class CheckoutService {
         }
 
         try {
-            return PaymentMethod.valueOf(request.getPaymentMethod().trim().toUpperCase());
+            PaymentMethod method = PaymentMethod.valueOf(request.getPaymentMethod().trim().toUpperCase());
+            if (codOnlyMaintenance && method != PaymentMethod.COD) {
+                throw new InvalidCheckoutRequestException(
+                        "Các cổng thanh toán trực tuyến đang bảo trì nâng cấp. Vui lòng chọn Thanh toán khi nhận hàng (COD)."
+                );
+            }
+            return method;
         } catch (IllegalArgumentException ex) {
             throw new InvalidCheckoutRequestException("Invalid payment method: " + request.getPaymentMethod());
         }

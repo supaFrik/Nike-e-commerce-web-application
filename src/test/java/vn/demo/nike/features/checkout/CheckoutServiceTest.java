@@ -6,6 +6,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 import vn.demo.nike.features.catalog.cart.entity.CartItem;
 import vn.demo.nike.features.catalog.cart.repository.CartItemRepository;
 import vn.demo.nike.features.catalog.product.entity.Product;
@@ -572,5 +573,46 @@ public class CheckoutServiceTest {
 
         assertThrows(InvalidCheckoutRequestException.class, () -> checkoutService.placeOrder(req));
         verify(orderRepository, never()).save(any());
+    }
+
+    @Test void shouldRejectOnlinePaymentWhenCodOnlyMaintenanceEnabled() {
+        ReflectionTestUtils.setField(checkoutService, "codOnlyMaintenance", true);
+        PlaceCheckoutRequest req = createValidRequest();
+        req.setPaymentMethod("VNPAY");
+        long userId = 1L; long variantId = 99L;
+        User u = userWithId(userId);
+        Address addr = savedAddress(userId);
+        CartItem ci = cartItemWithVariant(u, variantId, 1, 10, true, BigDecimal.valueOf(100), null);
+
+        when(currentUserProvider.getCurrentUserId()).thenReturn(userId);
+        when(userRepository.findWithAddressesById(userId)).thenReturn(Optional.of(u));
+        when(addressRepository.findByUser_IdAndPrimaryAddressTrue(userId)).thenReturn(Optional.of(addr));
+        when(addressRepository.save(any(Address.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(cartItemRepository.findByUser_Id(userId)).thenReturn(List.of(ci));
+        when(productVariantRepository.findByIdForUpdate(variantId)).thenReturn(Optional.of(ci.getVariant()));
+
+        assertThrows(InvalidCheckoutRequestException.class, () -> checkoutService.placeOrder(req));
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test void shouldAllowCodPaymentWhenCodOnlyMaintenanceEnabled() {
+        ReflectionTestUtils.setField(checkoutService, "codOnlyMaintenance", true);
+        PlaceCheckoutRequest req = createValidRequest();
+        req.setPaymentMethod("COD");
+        long userId = 1L; long variantId = 99L;
+        User u = userWithId(userId);
+        Address addr = savedAddress(userId);
+        CartItem ci = cartItemWithVariant(u, variantId, 1, 10, true, BigDecimal.valueOf(100), null);
+
+        when(currentUserProvider.getCurrentUserId()).thenReturn(userId);
+        when(userRepository.findWithAddressesById(userId)).thenReturn(Optional.of(u));
+        when(addressRepository.findByUser_IdAndPrimaryAddressTrue(userId)).thenReturn(Optional.of(addr));
+        when(addressRepository.save(any(Address.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(cartItemRepository.findByUser_Id(userId)).thenReturn(List.of(ci));
+        when(productVariantRepository.findByIdForUpdate(variantId)).thenReturn(Optional.of(ci.getVariant()));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> { Order o = inv.getArgument(0); o.setId(101L); return o; });
+
+        CheckoutInitiationResponse res = checkoutService.placeOrder(req);
+        assertEquals(PaymentMethod.COD, res.getPaymentMethod());
     }
 }

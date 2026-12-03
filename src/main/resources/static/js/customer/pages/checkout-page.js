@@ -484,7 +484,7 @@
   document.querySelectorAll(".payment-tab-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
       const radio = pill.querySelector('input[type="radio"]');
-      if (radio) {
+      if (radio && !radio.disabled) {
         radio.checked = true;
         switchPaymentMode();
       }

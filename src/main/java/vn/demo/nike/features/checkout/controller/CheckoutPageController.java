@@ -1,6 +1,7 @@
 package vn.demo.nike.features.checkout.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,9 @@ public class CheckoutPageController {
     private final UserRepository userRepository;
     private final CheckoutPageViewService checkoutPageViewService;
 
+    @Value("${app.payment.cod-only-maintenance:false}")
+    private boolean codOnlyMaintenance;
+
     @GetMapping("/checkout")
     public String checkoutPage(@RequestParam(required = false) Long orderId, Model model) {
         Long currentUserId = currentUserProvider.getCurrentUserId();
@@ -42,6 +46,7 @@ public class CheckoutPageController {
         model.addAttribute("currentStep", 2);
         model.addAttribute("hasItems", viewData.isHasItems());
         model.addAttribute("orderAccessible", viewData.isOrderAccessible());
+        model.addAttribute("codOnlyMaintenance", codOnlyMaintenance);
 
         return "user/checkout";
     }
