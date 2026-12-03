@@ -51,11 +51,9 @@ docker-data/
 /postman/product-seed.postman_collection.json
 /postman/product-seed-data.json
 
-/docs/refactor/2026-09-02-06-unify-string-helpers.md
-/docs/refactor/2026-09-02-07-remove-validation-duplication.md
-/docs/refactor/2026-09-02-08-dedup-global-exception-handler.md
-/docs/refactor/2026-09-02-09-remove-dead-shopper-abstraction.md
-/docs/refactor/2026-09-02-10-remove-dead-catalog-code.md
+/docs/refactor/
+/specs/
+/PRODUCT.md
 /reference/ci-cd-cheatsheet.html
 /reference/glossary.html
 /MISSION.md
