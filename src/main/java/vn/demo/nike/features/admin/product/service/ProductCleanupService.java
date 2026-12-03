@@ -21,8 +21,7 @@ public class ProductCleanupService {
     private final ProductImageStorageService productImageStorageService;
 
 
-    List<String> collectProviderIdsToDelete(Product product,
-                                            AdminProductCreateRequest request,
+    List<String> collectProviderIdsToDelete(AdminProductCreateRequest request,
                                             Map<Long, ProductImage> existingImages) {
         Set<Long> retainedExistingImageIds = request.getColors().stream()
                 .flatMap(color -> color.getImages().stream())

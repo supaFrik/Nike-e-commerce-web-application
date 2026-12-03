@@ -4,9 +4,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import vn.demo.nike.features.catalog.product.entity.Product;
-import vn.demo.nike.features.catalog.product.entity.ProductColor;
-import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.repository.ProductRepository;
+import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
 import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.entity.OrderItem;
 import vn.demo.nike.features.order.enums.OrderStatus;
@@ -17,7 +16,6 @@ import vn.demo.nike.infras.payment.vnpay.entity.PaymentTransaction;
 import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
 import vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus;
 import vn.demo.nike.infras.payment.vnpay.repository.PaymentTransactionRepository;
-import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -46,9 +44,9 @@ public class OrderPageViewService {
                 .successHeadline(buildSuccessHeadline(order))
                 .successDescription(buildSuccessDescription(order))
                 .placedAtLabel(formatDateTime(order.getCreateDate()))
-                .orderStatusLabel(toOrderStatusLabel(order.getOrderStatus()))
-                .paymentStatusLabel(toPaymentStatusLabel(latestTransaction))
-                .paymentMethodLabel(toPaymentMethodLabel(order.getPaymentMethod()))
+                .orderStatusLabel(OrderDisplayFormatter.formatCustomerOrderStatus(order.getOrderStatus()))
+                .paymentStatusLabel(OrderDisplayFormatter.formatPaymentTransactionStatus(latestTransaction))
+                .paymentMethodLabel(OrderDisplayFormatter.formatCustomerPaymentMethod(order.getPaymentMethod()))
                 .paymentSummaryLabel(buildPaymentSummary(order, latestTransaction))
                 .total(order.getTotal())
                 .timelineSteps(buildTimeline(order))
@@ -86,48 +84,6 @@ public class OrderPageViewService {
             return "Đơn hàng đã được ghi nhận. Bạn sẽ thanh toán khi nhận hàng";
         }
         return "Đơn hàng đã được ghi nhận và đang chờ kết qua thanh toán từ cổng thanh toán.";
-    }
-
-    private String toOrderStatusLabel(OrderStatus orderStatus) {
-        if(orderStatus == null) {
-            return "Unknown";
-        }
-        return switch (orderStatus) {
-            case PENDING_PAYMENT -> "Đang chờ thanh toán";
-            case PAID -> "Đã thanh toán";
-            case PAYMENT_FAILED -> "Đang chờ thanh toán";
-            case PROCESSING -> "Đang chờ xử lý đơn hàng";
-            case SHIPPING -> "Đang giao";
-            case DELIVERED -> "Đã được giao";
-            case CANCELLED -> "Đã hủy";
-        };
-    }
-
-    private String toPaymentStatusLabel(PaymentTransaction paymentTransaction) {
-        if(paymentTransaction == null || paymentTransaction.getStatus() == null) {
-            return "Đang chờ";
-        }
-        return switch(paymentTransaction.getStatus()) {
-            case INIT -> "Đang khởi tạo";
-            case PENDING -> "Đang chờ";
-            case SUCCESS -> "Đã thanh toán";
-            case FAILED -> "Thất bại";
-            case CANCELLED -> "Đã hủy";
-            case EXPIRED -> "Đã hết thời gian";
-        };
-    }
-
-    private String toPaymentMethodLabel(PaymentMethod paymentMethod) {
-        if(paymentMethod == null) {
-            return "Unknown";
-        }
-        return switch(paymentMethod) {
-            case COD -> "COD";
-            case VNPAY -> "VNPay";
-            case CARD -> "Thẻ tín dụng / Ghi nợ";
-            case PAYPAL -> "PayPal";
-            default -> paymentMethod.name();
-        };
     }
 
     private String buildPaymentSummary(Order order, PaymentTransaction paymentTransaction) {
@@ -181,8 +137,9 @@ public class OrderPageViewService {
     }
 
     private OrderItemView toOrderItemView(OrderItem orderItem, Map<Long, Product> productsById) {
+        Product product = orderItem.getProductId() == null ? null : productsById.get(orderItem.getProductId());
         return OrderItemView.builder()
-                .imageUrl(resolveOrderItemImage(orderItem, productsById.get(orderItem.getProductId())))
+                .imageUrl(ProductImageSelector.resolveProductImageForColorName(product, orderItem.getColor()))
                 .productName(orderItem.getProductName())
                 .productUrl(null)
                 .sku(orderItem.getSku())
@@ -234,58 +191,6 @@ public class OrderPageViewService {
                 .build();
     }
 
-    private String resolveOrderItemImage(OrderItem orderItem, Product product) {
-        if (orderItem.getProductId() == null) {
-            return null;
-        }
-
-        if (product == null || product.getColors() == null || product.getColors().isEmpty()) {
-            return null;
-        }
-
-        String requestedColor = normalize(orderItem.getColor());
-        if (requestedColor != null) {
-            String matchedColorImage = product.getColors().stream()
-                    .filter(color -> requestedColor.equalsIgnoreCase(normalize(color.getColorName())))
-                    .findFirst()
-                    .map(this::resolveColorImage)
-                    .orElse(null);
-            if (matchedColorImage != null) {
-                return matchedColorImage;
-            }
-        }
-
-        return product.getColors().stream()
-                .map(this::resolveColorImage)
-                .filter(value -> value != null && !value.isBlank())
-                .findFirst()
-                .orElse(null);
-    }
-
-    private String resolveColorImage(ProductColor color) {
-        List<ProductImage> images = safeImages(color);
-        if (images.isEmpty()) {
-            return null;
-        }
-
-        return images.stream()
-                .filter(image -> Boolean.TRUE.equals(image.getIsMainForColor()))
-                .sorted(Comparator.comparing(ProductImage::getOrderIndex, Comparator.nullsLast(Integer::compareTo)))
-                .map(ProductImage::getUrl)
-                .map(ProductImageUrlResolverUtil::toPublicUrl)
-                .findFirst()
-                .orElseGet(() -> images.stream()
-                        .sorted(Comparator.comparing(ProductImage::getOrderIndex, Comparator.nullsLast(Integer::compareTo)))
-                        .map(ProductImage::getUrl)
-                        .map(ProductImageUrlResolverUtil::toPublicUrl)
-                        .findFirst()
-                        .orElse(null));
-    }
-
-    private List<ProductImage> safeImages(ProductColor color) {
-        return color.getImages() == null ? List.of() : color.getImages();
-    }
-
     private LocalDateTime resolvePaymentTime(PaymentTransaction paymentTransaction) {
         if (paymentTransaction == null) {
             return null;
@@ -293,14 +198,6 @@ public class OrderPageViewService {
         return paymentTransaction.getPayDate() != null
                 ? paymentTransaction.getPayDate()
                 : paymentTransaction.getCreateDate();
-    }
-
-    private String normalize(String value) {
-        if (value == null) {
-            return null;
-        }
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private OrderPricingView buildPricing(Order order) {

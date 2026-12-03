@@ -8,24 +8,25 @@ import vn.demo.nike.features.admin.order.dto.request.AdminOrderUpdateStatusReque
 import vn.demo.nike.features.admin.order.dto.response.AdminOrderDetailResponse;
 import vn.demo.nike.features.admin.order.dto.response.AdminOrderItemDetailResponse;
 import vn.demo.nike.features.catalog.product.entity.Product;
-import vn.demo.nike.features.catalog.product.entity.ProductColor;
-import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.repository.ProductRepository;
+import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
 import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.entity.OrderItem;
 import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.exception.InvalidOrderStateException;
 import vn.demo.nike.features.order.exception.OrderIdAndUserIdNotFoundException;
 import vn.demo.nike.features.order.repository.OrderRepository;
+import vn.demo.nike.features.order.service.OrderDisplayFormatter;
 import vn.demo.nike.features.user.entity.User;
 import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
-import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -42,23 +43,35 @@ public class AdminOrderService {
         Order order = orderRepository.findWithDetailsById(orderId)
                 .orElseThrow(() -> new OrderIdAndUserIdNotFoundException("Không tìm thấy đơn hàng #" + orderId));
 
-        List<AdminOrderItemDetailResponse> itemResponses = new ArrayList<>();
-        for (OrderItem item : order.getItems()) {
-            String imageUrl = resolveItemImageUrl(item);
-            itemResponses.add(new AdminOrderItemDetailResponse(
-                    item.getId(),
-                    item.getProductId(),
-                    item.getVariantId(),
-                    item.getSku(),
-                    item.getProductName(),
-                    item.getSize(),
-                    item.getColor(),
-                    item.getUnitPrice(),
-                    item.getQuantity(),
-                    item.getLineTotal(),
-                    imageUrl
-            ));
-        }
+        List<Long> productIds = order.getItems().stream()
+                .map(OrderItem::getProductId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<Long, Product> productsById = productIds.isEmpty()
+                ? Map.of()
+                : productRepository.findWithColorsAndImagesByIdIn(productIds).stream()
+                        .collect(Collectors.toMap(Product::getId, Function.identity(), (a, b) -> a));
+
+        List<AdminOrderItemDetailResponse> itemResponses = order.getItems().stream()
+                .map(item -> {
+                    Product product = item.getProductId() == null ? null : productsById.get(item.getProductId());
+                    String imageUrl = ProductImageSelector.resolveProductImageForColorName(product, item.getColor());
+                    return new AdminOrderItemDetailResponse(
+                            item.getId(),
+                            item.getProductId(),
+                            item.getVariantId(),
+                            item.getSku(),
+                            item.getProductName(),
+                            item.getSize(),
+                            item.getColor(),
+                            item.getUnitPrice(),
+                            item.getQuantity(),
+                            item.getLineTotal(),
+                            imageUrl
+                    );
+                })
+                .toList();
 
         String createdAtStr = order.getCreateDate() != null ? order.getCreateDate().format(DATE_FORMATTER) : "";
         String updatedAtStr = order.getStatusUpdatedAt() != null ? order.getStatusUpdatedAt().format(DATE_FORMATTER) : "";
@@ -70,11 +83,11 @@ public class AdminOrderService {
                 order.getId(),
                 order.getVersion(),
                 order.getOrderStatus(),
-                formatStatusLabel(order.getOrderStatus()),
+                OrderDisplayFormatter.formatAdminOrderStatus(order.getOrderStatus()),
                 order.getShippingMethod(),
-                formatShippingLabel(order.getShippingMethod()),
+                OrderDisplayFormatter.formatAdminShippingMethod(order.getShippingMethod()),
                 order.getPaymentMethod(),
-                formatPaymentLabel(order.getPaymentMethod()),
+                OrderDisplayFormatter.formatAdminPaymentMethod(order.getPaymentMethod()),
                 order.getShippingRecipientName(),
                 order.getShippingPhone(),
                 order.getShippingLine1(),
@@ -146,67 +159,5 @@ public class AdminOrderService {
 
         orderRepository.save(order);
         return getOrderDetail(orderId);
-    }
-
-    private String resolveItemImageUrl(OrderItem item) {
-        if (item.getProductId() == null) return null;
-        Optional<Product> productOpt = productRepository.findById(item.getProductId());
-        if (productOpt.isEmpty()) return null;
-
-        Product product = productOpt.get();
-        if (product.getColors() == null || product.getColors().isEmpty()) return null;
-
-        for (ProductColor color : product.getColors()) {
-            if (color.getColorName() != null && color.getColorName().equalsIgnoreCase(item.getColor())) {
-                if (color.getImages() != null && !color.getImages().isEmpty()) {
-                    for (ProductImage img : color.getImages()) {
-                        if (Boolean.TRUE.equals(img.getIsMainForColor())) {
-                            return ProductImageUrlResolverUtil.toPublicUrl(img.getUrl());
-                        }
-                    }
-                    return ProductImageUrlResolverUtil.toPublicUrl(color.getImages().get(0).getUrl());
-                }
-            }
-        }
-
-        ProductColor firstColor = product.getColors().get(0);
-        if (firstColor.getImages() != null && !firstColor.getImages().isEmpty()) {
-            return ProductImageUrlResolverUtil.toPublicUrl(firstColor.getImages().get(0).getUrl());
-        }
-
-        return null;
-    }
-
-    private String formatStatusLabel(OrderStatus status) {
-        if (status == null) return "Chưa xác định";
-        return switch (status) {
-            case PENDING_PAYMENT -> "Chờ thanh toán";
-            case PAID -> "Đã thanh toán";
-            case PAYMENT_FAILED -> "Thanh toán thất bại";
-            case PROCESSING -> "Đang xử lý";
-            case SHIPPING -> "Đang giao hàng";
-            case DELIVERED -> "Đã giao thành công";
-            case CANCELLED -> "Đã hủy";
-        };
-    }
-
-    private String formatShippingLabel(vn.demo.nike.features.order.enums.ShippingMethod method) {
-        if (method == null) return "Tiêu chuẩn";
-        return switch (method) {
-            case STANDARD -> "Giao tiêu chuẩn";
-            case EXPRESS -> "Giao hỏa tốc";
-            case PICKUP -> "Nhận tại cửa hàng";
-        };
-    }
-
-    private String formatPaymentLabel(PaymentMethod method) {
-        if (method == null) return "COD";
-        return switch (method) {
-            case COD -> "Thanh toán khi nhận hàng (COD)";
-            case VNPAY -> "Cổng thanh toán VNPay";
-            case CARD -> "Thẻ tín dụng / Ghi nợ";
-            case PAYPAL -> "PayPal";
-            default -> method.name();
-        };
     }
 }

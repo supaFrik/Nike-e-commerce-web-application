@@ -1,13 +1,14 @@
 package vn.demo.nike.features.catalog.review.dto;
 
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import vn.demo.nike.features.catalog.review.entity.ProductStylePost;
 import vn.demo.nike.features.catalog.review.enums.StylePostStatus;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+@Getter
 @AllArgsConstructor
 @NoArgsConstructor
 public class StylePostResponse {

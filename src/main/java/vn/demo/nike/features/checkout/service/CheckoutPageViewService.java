@@ -4,9 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.demo.nike.features.catalog.product.entity.Product;
-import vn.demo.nike.features.catalog.product.entity.ProductColor;
-import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.repository.ProductRepository;
+import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
 import vn.demo.nike.features.catalog.cart.dto.response.CartItemViewResponse;
 import vn.demo.nike.features.catalog.cart.dto.response.CartSummaryResponse;
 import vn.demo.nike.features.catalog.cart.service.CartService;
@@ -15,10 +14,8 @@ import vn.demo.nike.features.order.entity.OrderItem;
 import vn.demo.nike.features.order.enums.ShippingMethod;
 import vn.demo.nike.features.checkout.dto.response.CheckoutPageResponse;
 import vn.demo.nike.features.order.repository.OrderRepository;
-import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
 
 import java.math.BigDecimal;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -84,7 +81,7 @@ public class CheckoutPageViewService {
                 item.getProductId(),
                 item.getProductName(),
                 product != null && product.getCategory() != null ? product.getCategory().getName() : null,
-                resolveProductImage(product),
+                ProductImageSelector.resolveProductImageForColorName(product, item.getColor()),
                 item.getColor(),
                 item.getSize(),
                 item.getUnitPrice(),
@@ -98,36 +95,5 @@ public class CheckoutPageViewService {
 
     private BigDecimal defaultAmount(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
-    }
-
-    private String resolveProductImage(Product product) {
-        if (product == null || product.getColors() == null || product.getColors().isEmpty()) {
-            return null;
-        }
-
-        return product.getColors().stream()
-                .flatMap(color -> safeImages(color).stream())
-                .sorted(Comparator.comparing(
-                        ProductImage::getOrderIndex,
-                        Comparator.nullsLast(Integer::compareTo)
-                ))
-                .filter(image -> Boolean.TRUE.equals(image.getIsMainForColor()))
-                .map(ProductImage::getUrl)
-                .map(ProductImageUrlResolverUtil::toPublicUrl)
-                .findFirst()
-                .orElseGet(() -> product.getColors().stream()
-                        .flatMap(color -> safeImages(color).stream())
-                        .sorted(Comparator.comparing(
-                                ProductImage::getOrderIndex,
-                                Comparator.nullsLast(Integer::compareTo)
-                        ))
-                        .map(ProductImage::getUrl)
-                        .map(ProductImageUrlResolverUtil::toPublicUrl)
-                        .findFirst()
-                        .orElse(null));
-    }
-
-    private List<ProductImage> safeImages(ProductColor color) {
-        return color.getImages() == null ? List.of() : color.getImages();
     }
 }

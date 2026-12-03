@@ -10,20 +10,18 @@ import vn.demo.nike.features.catalog.category.entity.Category;
 import vn.demo.nike.features.catalog.category.repository.CategoryRepository;
 import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
-import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.repository.ProductRepository;
+import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
 import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.repository.OrderRepository;
-import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
+import vn.demo.nike.features.order.service.OrderDisplayFormatter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -97,7 +95,7 @@ public class AdminPageDataService {
                 .map(o -> new AdminDashboardResponse.RecentOrderSummary(
                         o.getId(),
                         o.getShippingRecipientName() != null ? o.getShippingRecipientName() : (o.getUser() != null ? o.getUser().getUsername() : "Khách hàng"),
-                        toOrderStatusLabel(o),
+                        OrderDisplayFormatter.formatAdminOrderStatus(o.getOrderStatus()),
                         o.getTotal(),
                         o.getCreateDate() != null ? o.getCreateDate().format(DATE_FORMATTER) : ""
                 ))
@@ -125,7 +123,7 @@ public class AdminPageDataService {
             }
             totalStock += pStock;
 
-            String pImg = getProductMainImage(p);
+            String pImg = ProductImageSelector.resolveProductMainImage(p);
             if (pStock <= LOW_STOCK_THRESHOLD && lowStockList.size() < 5) {
                 lowStockList.add(new AdminDashboardResponse.LowStockAlertItem(
                         p.getId(),
@@ -171,27 +169,10 @@ public class AdminPageDataService {
         );
     }
 
-    private String getProductMainImage(Product product) {
-        if (product.getColors() == null || product.getColors().isEmpty()) return null;
-        for (ProductColor c : product.getColors()) {
-            if (c.getImages() != null && !c.getImages().isEmpty()) {
-                for (ProductImage img : c.getImages()) {
-                    if (Boolean.TRUE.equals(img.getIsMainForColor())) {
-                        return ProductImageUrlResolverUtil.toPublicUrl(img.getUrl());
-                    }
-                }
-                return ProductImageUrlResolverUtil.toPublicUrl(c.getImages().get(0).getUrl());
-            }
-        }
-        return null;
-    }
-
     private AdminProductInventoryItemResponse toInventoryItem(Product product) {
-        List<ProductColor> sortedColors = product.getColors().stream()
-                .sorted(Comparator.comparing(color -> color.getDisplayOrder() == null ? Integer.MAX_VALUE : color.getDisplayOrder()))
-                .toList();
+        List<ProductColor> sortedColors = ProductImageSelector.sortColors(product);
 
-        String imageUrl = getProductMainImage(product);
+        String imageUrl = ProductImageSelector.resolveProductMainImage(product);
 
         int stock = sortedColors.stream()
                 .flatMap(color -> color.getVariants().stream())
@@ -215,7 +196,7 @@ public class AdminPageDataService {
                 product.getName(),
                 product.getDescription(),
                 product.getCategory() != null ? product.getCategory().getName() : "Chưa phân loại",
-                toProductStatusLabel(product),
+                OrderDisplayFormatter.formatProductStatus(product.getProductStatus()),
                 imageUrl,
                 product.getPrice(),
                 product.getSalePrice(),
@@ -240,7 +221,7 @@ public class AdminPageDataService {
                 order.getUser() != null ? order.getUser().getUsername() : "Khách vãng lai",
                 order.getShippingRecipientName(),
                 order.getShippingPhone(),
-                toOrderStatusLabel(order),
+                OrderDisplayFormatter.formatAdminOrderStatus(order.getOrderStatus()),
                 order.getTotal(),
                 order.getShippingMethod() == null ? "Tiêu chuẩn" : order.getShippingMethod().label(),
                 order.getItems() == null ? 0 : order.getItems().size(),
@@ -256,34 +237,6 @@ public class AdminPageDataService {
             return city + ", " + province;
         }
         return !city.isBlank() ? city : province;
-    }
-
-    private String toProductStatusLabel(Product product) {
-        if (product.getProductStatus() == null) {
-            return "Chưa rõ";
-        }
-        return switch (product.getProductStatus()) {
-            case ACTIVE -> "Đang bán";
-            case DRAFT -> "Nháp";
-            case FEW_LEFT -> "Sắp hết hàng";
-            case OUT_OF_STOCK -> "Hết hàng";
-            case DISCONTINUED -> "Ngừng kinh doanh";
-        };
-    }
-
-    private String toOrderStatusLabel(Order order) {
-        if (order.getOrderStatus() == null) {
-            return "Chưa rõ";
-        }
-        return switch (order.getOrderStatus()) {
-            case PENDING_PAYMENT -> "Chờ thanh toán";
-            case PAID -> "Đã thanh toán";
-            case PAYMENT_FAILED -> "Thanh toán lỗi";
-            case PROCESSING -> "Đang xử lý";
-            case SHIPPING -> "Đang giao";
-            case DELIVERED -> "Đã giao";
-            case CANCELLED -> "Đã hủy";
-        };
     }
 
     private String toPaymentLabel(String paymentMethod) {

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="${env}/css/common/header.css?v=nike20261203d">
 <link rel="stylesheet" href="${env}/css/common/footer.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous">
-<link rel="stylesheet" href="${env}/slick/slick.css">
+
 <link rel="stylesheet" href="${env}/css/customer/components/wishlist.css?v=nike20261202a">
 <link rel="stylesheet" href="${env}/css/common/toast.css">
 

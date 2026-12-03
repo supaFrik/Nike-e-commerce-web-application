@@ -6,11 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.demo.nike.features.catalog.cart.repository.CartItemRepository;
-import vn.demo.nike.features.catalog.product.entity.Product;
-import vn.demo.nike.features.catalog.product.entity.ProductColor;
-import vn.demo.nike.features.catalog.product.entity.ProductVariant;
-import vn.demo.nike.features.catalog.product.enums.ProductStatus;
-import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
+import vn.demo.nike.features.catalog.product.service.ProductInventoryService;
 import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.entity.OrderItem;
 import vn.demo.nike.features.order.enums.OrderStatus;
@@ -45,12 +41,13 @@ import static vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus.PENDING;
 public class VNPayPaymentService {
     private static final int SAFE_AUDIT_TEXT_LENGTH = 240;
     private static final ZoneId VNPAY_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final DateTimeFormatter VNPAY_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
     private final VNPayProperties vnPayProperties;
     private final VNPaySignatureService vnPaySignatureService;
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final OrderRepository orderRepository;
-    private final ProductVariantRepository productVariantRepository;
+    private final ProductInventoryService productInventoryService;
     private final CartItemRepository cartItemRepository;
 
     @Transactional
@@ -177,9 +174,6 @@ public class VNPayPaymentService {
         String amountRaw = params.get("vnp_Amount");
         String responseCode = params.get("vnp_ResponseCode");
         String transactionStatus = params.get("vnp_TransactionStatus");
-        String transactionNo = params.get("vnp_TransactionNo");
-        String bankCode = params.get("vnp_BankCode");
-        String payDateRaw = params.get("vnp_PayDate");
         String secureHash = params.get("vnp_SecureHash");
 
         Map<String, String> fields = copyAndStripSignatureFields(params);
@@ -259,9 +253,6 @@ public class VNPayPaymentService {
 
         PaymentStatus paymentStatus = paymentSuccess ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
         applyGatewayResult(transaction, params, paymentSuccess, responseCode, transactionStatus);
-        transaction.setTransactionNo(transactionNo);
-        transaction.setBankCode(bankCode);
-        transaction.setPayDate(parseVnPayDate(payDateRaw));
         transaction.setIpnProcessed(true);
 
         paymentTransactionRepository.save(transaction);
@@ -328,38 +319,12 @@ public class VNPayPaymentService {
 
     private void deductStock(Order order) {
         for (OrderItem item : order.getItems()) {
-            Long variantId = item.getVariantId();
-            ProductVariant variant = productVariantRepository.findByIdForUpdate(variantId)
-                    .orElseThrow(() -> new InvalidOrderStateException(order.getId(), order.getOrderStatus(), OrderStatus.PROCESSING));
-
-            ProductColor color = variant.getColor();
-            Product product = color != null ? color.getProduct() : null;
-            ProductStatus status = product != null ? product.getProductStatus() : null;
-            if (status != null && !status.isPurchasable()) {
-                throw new InvalidOrderStateException(order.getId(), order.getOrderStatus(), OrderStatus.PROCESSING);
-            }
-
-            Integer requestedQuantity = item.getQuantity();
-            Integer currentStock = variant.getStock();
-            if (!Boolean.TRUE.equals(variant.getActive()) || currentStock == null || currentStock < requestedQuantity) {
-                throw new InvalidOrderStateException(order.getId(), order.getOrderStatus(), OrderStatus.PROCESSING);
-            }
-
-            int newStock = currentStock - requestedQuantity;
-            variant.setStock(newStock);
-
-            if (product != null) {
-                int remainingStock = product.getColors().stream()
-                        .flatMap(c -> c.getVariants().stream())
-                        .filter(v -> Boolean.TRUE.equals(v.getActive()))
-                        .mapToInt(v -> v.getId().equals(variantId) ? newStock : (v.getStock() != null ? v.getStock() : 0))
-                        .sum();
-                if (remainingStock <= 0) {
-                    product.setProductStatus(ProductStatus.OUT_OF_STOCK);
-                } else if (remainingStock <= 5 && product.getProductStatus() == ProductStatus.ACTIVE) {
-                    product.setProductStatus(ProductStatus.FEW_LEFT);
-                }
-            }
+            productInventoryService.deductVariantStockForOrder(
+                    item.getVariantId(),
+                    item.getQuantity(),
+                    order.getId(),
+                    order.getOrderStatus()
+            );
         }
     }
 
@@ -408,14 +373,14 @@ public class VNPayPaymentService {
     }
 
     public String formatVnPayDate(LocalDateTime dateTime) {
-        return dateTime.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        return dateTime.format(VNPAY_DATE_FORMATTER);
     }
 
     public LocalDateTime parseVnPayDate(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
         }
-        return LocalDateTime.parse(raw, DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        return LocalDateTime.parse(raw, VNPAY_DATE_FORMATTER);
     }
 
     public Map<String, String> copyAndStripSignatureFields(Map<String, String> params) {

@@ -6,11 +6,12 @@ import vn.demo.nike.features.catalog.product.entity.Product;
 import vn.demo.nike.features.catalog.product.entity.ProductColor;
 import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
+import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
 import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Mapper class to convert Product domain entities
@@ -42,7 +43,7 @@ public class ProductQueryResponseMapper {
                 product.getName(),
                 product.getPrice(),
                 product.getCategory() != null ? product.getCategory().getName() : "Uncategorized",
-                resolveThumbnail(product)
+                ProductImageSelector.resolveProductMainImage(product)
         );
     }
 
@@ -59,6 +60,28 @@ public class ProductQueryResponseMapper {
                 ProductImageUrlResolverUtil.toPublicUrl(product.getHeroImg()),
                 product.getColorCount(),
                 product.getColorHexes()
+        );
+    }
+
+    public ProductListItemView toProductListItemViewFromEntity(Product product) {
+        boolean hasSale = product.getSalePrice() != null && product.getSalePrice().compareTo(BigDecimal.ZERO) > 0;
+        String categoryName = product.getCategory() != null ? product.getCategory().getName() : "Uncategorized";
+        List<ProductColor> sortedColors = ProductImageSelector.sortColors(product);
+        String heroImg = ProductImageSelector.resolveProductMainImage(product);
+
+        return new ProductListItemView(
+                product.getId(),
+                product.getName(),
+                product.getPrice(),
+                product.getSalePrice(),
+                hasSale,
+                product.getProductStatus(),
+                product.getType(),
+                categoryName,
+                heroImg,
+                sortedColors.size(),
+                ProductImageSelector.extractColorHexes(product),
+                ProductImageSelector.extractColorThumbnails(product)
         );
     }
 
@@ -119,36 +142,5 @@ public class ProductQueryResponseMapper {
                         variant.getActive()
                 ))
                 .toList();
-    }
-
-    private String resolveThumbnail(Product product) {
-        if (product.getColors() == null || product.getColors().isEmpty()) {
-            return null;
-        }
-
-        return product.getColors().stream()
-                .sorted(Comparator.comparing(
-                        ProductColor::getDisplayOrder,
-                        Comparator.nullsLast(Integer::compareTo)
-                ))
-                .map(color -> {
-                    if (color.getImages() == null || color.getImages().isEmpty()) {
-                        return null;
-                    }
-
-                    return color.getImages().stream()
-                            .filter(image -> Boolean.TRUE.equals(image.getIsMainForColor()))
-                            .findFirst()
-                            .map(ProductImage::getUrl)
-                            .map(ProductImageUrlResolverUtil::toPublicUrl)
-                            .orElseGet(() -> color.getImages().stream()
-                                    .findFirst()
-                                    .map(ProductImage::getUrl)
-                                    .map(ProductImageUrlResolverUtil::toPublicUrl)
-                                    .orElse(null));
-                })
-                .filter(Objects::nonNull)
-                .findFirst()
-                .orElse(null);
     }
 }

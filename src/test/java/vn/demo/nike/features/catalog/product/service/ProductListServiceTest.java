@@ -25,6 +25,7 @@ class ProductListServiceTest {
 
     @Mock private ProductRepository productRepository;
     @Mock private ProductQueryResponseMapper mapper;
+    @Mock private ProductFilterSpecificationBuilder specificationBuilder;
     @InjectMocks private ProductListService service;
 
     private ProductListItemView view(long id) {

@@ -38,7 +38,7 @@ class HomeServiceTest {
         List<ProductListItemView> products = IntStream.rangeClosed(1, 8).mapToObj(i -> view((long) i)).toList();
         Page<ProductListItemView> page = new PageImpl<>(products);
 
-        when(productRepository.findProductListByType(eq(HomeService.runningSectionType), any(Pageable.class))).thenReturn(page);
+        when(productRepository.findProductListByType(eq("Running Shoes"), any(Pageable.class))).thenReturn(page);
         when(productQueryResponseMapper.toProductListItemView(any())).thenAnswer(inv -> inv.getArgument(0));
 
         RunningSectionView result = homeService.getRunningSection();
@@ -59,7 +59,7 @@ class HomeServiceTest {
 
     @Test
     void getRunningSection_returnsEmptyListWhenNoProducts() {
-        when(productRepository.findProductListByType(eq(HomeService.runningSectionType), any(Pageable.class)))
+        when(productRepository.findProductListByType(eq("Running Shoes"), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
         RunningSectionView result = homeService.getRunningSection();

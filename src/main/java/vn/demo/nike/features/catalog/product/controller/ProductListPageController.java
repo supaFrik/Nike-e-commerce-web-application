@@ -38,17 +38,9 @@ public class ProductListPageController {
                        @RequestParam(required = false) List<String> sports,
                        @RequestParam(defaultValue = "newest") String sort,
                        @RequestParam(defaultValue = "0") int page) {
-        ProductListService.ProductListFilter filter = ProductListService.ProductListFilter.builder()
-                .categoryId(categoryId)
-                .type(type)
-                .genders(genders)
-                .segments(segments)
-                .sale(sale)
-                .priceRanges(priceRanges)
-                .sizes(sizes)
-                .colors(colors)
-                .sports(sports)
-                .build();
+        ProductListService.ProductListFilter filter = buildFilter(
+                categoryId, type, genders, segments, sale, priceRanges, sizes, colors, sports
+        );
 
         Page<ProductListItemView> productPage = productListService.getFilteredProductList(filter, sort, page);
         String selectedCategoryName = resolveHeadingName(categoryId, genders, segments, sale, type);
@@ -91,17 +83,9 @@ public class ProductListPageController {
                        @RequestParam(required = false) List<String> sports,
                        @RequestParam(defaultValue = "newest") String sort,
                        @RequestParam(defaultValue = "0") int page) {
-        ProductListService.ProductListFilter filter = ProductListService.ProductListFilter.builder()
-                .categoryId(categoryId)
-                .type(type)
-                .genders(genders)
-                .segments(segments)
-                .sale(sale)
-                .priceRanges(priceRanges)
-                .sizes(sizes)
-                .colors(colors)
-                .sports(sports)
-                .build();
+        ProductListService.ProductListFilter filter = buildFilter(
+                categoryId, type, genders, segments, sale, priceRanges, sizes, colors, sports
+        );
 
         Page<ProductListItemView> productPage = productListService.getFilteredProductList(filter, sort, page);
         Map<String, Object> res = new HashMap<>();
@@ -152,5 +136,27 @@ public class ProductListPageController {
             }
         }
         return sb.toString();
+    }
+
+    private ProductListService.ProductListFilter buildFilter(Long categoryId,
+                                                             String type,
+                                                             List<String> genders,
+                                                             List<String> segments,
+                                                             Boolean sale,
+                                                             List<String> priceRanges,
+                                                             List<String> sizes,
+                                                             List<String> colors,
+                                                             List<String> sports) {
+        return ProductListService.ProductListFilter.builder()
+                .categoryId(categoryId)
+                .type(type)
+                .genders(genders)
+                .segments(segments)
+                .sale(sale)
+                .priceRanges(priceRanges)
+                .sizes(sizes)
+                .colors(colors)
+                .sports(sports)
+                .build();
     }
 }
