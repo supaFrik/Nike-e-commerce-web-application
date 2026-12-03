@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -14,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
     @EntityGraph(attributePaths = {"category"})
     Optional<Product> findDetailById(Long id);
 
@@ -92,8 +93,20 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             """)
     Page<ProductListItemView> findProductListByType(@Param("type") String type, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"colors"})
+    @EntityGraph(attributePaths = {"colors", "category"})
     List<Product> findWithColorsAndImagesByIdIn(List<Long> ids);
+
+    @Query("""
+            SELECT DISTINCT pv.size
+            FROM ProductVariant pv
+            JOIN pv.color pc
+            JOIN pc.product p
+            WHERE pv.active = true
+            AND pv.stock > 0
+            AND p.productStatus IN (vn.demo.nike.features.catalog.product.enums.ProductStatus.ACTIVE, vn.demo.nike.features.catalog.product.enums.ProductStatus.FEW_LEFT)
+            ORDER BY pv.size ASC
+            """)
+    List<String> findDistinctAvailableSizes();
 
     @Query("""
             SELECT COUNT(DISTINCT p.id)

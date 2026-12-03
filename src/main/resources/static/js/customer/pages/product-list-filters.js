@@ -69,7 +69,7 @@
   }
 
   function initFilterSections() {
-    qsa(".filters-group__close").forEach(function (group) {
+    qsa(".filters-group__close, .filters-group__open").forEach(function (group) {
       const trigger = qs(".trigger-content", group);
       const panel = qs("[data-filter-panel]", group);
 
@@ -133,7 +133,8 @@
         animatePanel(expanded);
       }
 
-      setExpanded(false, true);
+      const initiallyExpanded = group.getAttribute("aria-expanded") === "true";
+      setExpanded(initiallyExpanded, true);
 
       trigger.addEventListener("click", function () {
         const expanded = trigger.getAttribute("aria-expanded") === "true";
@@ -188,7 +189,7 @@
   }
 
   function initFilterCounts() {
-    qsa(".filters-group__close").forEach(function (group) {
+    qsa(".filters-group__close, .filters-group__open").forEach(function (group) {
       const counter = qs(".filter-group_count", group);
       const inputs = qsa("input[type='checkbox']:checked, input[type='radio']:checked", group);
 
@@ -262,7 +263,7 @@
       });
 
       button.setAttribute("data-sports-toggle", expanded ? "true" : "false");
-      button.textContent = expanded ? "-Less" : "+More";
+      button.textContent = expanded ? "-Thu gọn" : "+Xem thêm";
     }
 
     const hasSelectedExtraOption = extraOptions.some(function (option) {
@@ -308,7 +309,7 @@
     let hubState = null;
     const sheetFooter = applyButton.parentElement;
 
-    const hubGroups = ["gender", "sale", "size", "colour", "height", "width", "sports"];
+    const hubGroups = ["gender", "price", "sale", "size", "colour", "sports"];
 
     function isMobileViewport() {
       return window.matchMedia("(max-width: 768px)").matches;
@@ -343,17 +344,18 @@
 
     function getFilterTitle(groupKey) {
       const titles = {
-        all: "Filters",
-        category: "Choose Category",
-        sort: "Sort by",
-        gender: "Filter by Gender",
-        sale: "Filter by Sale",
-        size: "Filter by Size",
-        colour: "Filter by Colour",
-        sports: "Filter by Sports"
+        all: "Bộ lọc",
+        category: "Chọn danh mục",
+        sort: "Sắp xếp theo",
+        gender: "Lọc theo Giới tính",
+        price: "Lọc theo Khoảng giá",
+        sale: "Lọc theo Giảm giá",
+        size: "Lọc theo Kích cỡ",
+        colour: "Lọc theo Màu sắc",
+        sports: "Lọc theo Môn thể thao"
       };
 
-      return titles[groupKey] || "Filters";
+      return titles[groupKey] || "Bộ lọc";
     }
 
     function getCurrentState(groupKey) {
@@ -582,7 +584,7 @@
 
       return [
         "<section class='mobile-filter-hub__section'>",
-        "<h3 class='mobile-filter-hub__section-title'>Sort By</h3>",
+        "<h3 class='mobile-filter-hub__section-title'>Sắp xếp theo</h3>",
         "<div class='mobile-filter-hub__options'>",
         options.map(function (option) {
           const checked = option.value === hubState.sort ? " checked" : "";

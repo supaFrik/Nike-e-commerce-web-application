@@ -111,4 +111,17 @@ class ProductListServiceTest {
         verify(productRepository).findProductList(eq(1L), captor.capture());
         assertEquals(0, captor.getValue().getPageNumber());
     }
+
+    @Test
+    void getProductList_filtersByTypeWhenProvided() {
+        Page<ProductListItemView> page = new PageImpl<>(List.of(view(7)));
+        when(productRepository.findProductListByType(eq("Running"), any(Pageable.class))).thenReturn(page);
+        when(mapper.toProductListItemView(any())).thenAnswer(i -> i.getArgument(0));
+
+        Page<ProductListItemView> result = service.getProductList(null, "Running", "newest", 0);
+
+        assertEquals(1, result.getTotalElements());
+        verify(productRepository).findProductListByType(eq("Running"), any(Pageable.class));
+        verify(productRepository, never()).findProductList(any(), any());
+    }
 }

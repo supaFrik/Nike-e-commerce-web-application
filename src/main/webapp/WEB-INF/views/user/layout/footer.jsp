@@ -14,7 +14,7 @@
                         <li><a href="${env}/" class="nike-footer__link">Tìm cửa hàng</a></li>
                         <li><a href="${env}/login" class="nike-footer__link">Trở thành hội viên</a></li>
                         <li><a href="${env}/products/list" class="nike-footer__link">Công cụ tìm giày chạy bộ</a></li>
-                        <li><a href="${env}/products/list" class="nike-footer__link">Nike Coaching</a></li>
+                        <li><a href="${env}/products/list" class="nike-footer__link">Huấn luyện Nike</a></li>
                         <li><a href="${env}/products/list" class="nike-footer__link">Tạp chí Nike</a></li>
                         <li><a href="${env}/contact" class="nike-footer__link">Gửi phản hồi cho chúng tôi</a></li>
                     </ul>
@@ -50,13 +50,13 @@
 
             <!-- Top Right: Location -->
             <div class="nike-footer__location">
-                <a href="#" class="nike-footer__location-link" aria-label="Vị trí: Vietnam">
+                <a href="#" class="nike-footer__location-link" aria-label="Vị trí: Việt Nam">
                     <svg class="nike-footer__globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10"></circle>
                         <line x1="2" y1="12" x2="22" y2="12"></line>
                         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                     </svg>
-                    <span>Vietnam</span>
+                    <span>Việt Nam</span>
                 </a>
             </div>
         </div>

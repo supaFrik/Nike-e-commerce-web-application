@@ -67,4 +67,16 @@ class HomeServiceTest {
         assertEquals("Giày chạy bộ", result.getCategoryName());
         assertTrue(result.getProducts().isEmpty());
     }
+
+    @Test
+    void getTravelEssentials_returnsTravelProducts() {
+        Page<ProductListItemView> page = new PageImpl<>(List.of(view(101L)));
+        when(productRepository.findProductListByType(eq("Travel Essentials"), any(Pageable.class))).thenReturn(page);
+        when(productQueryResponseMapper.toProductListItemView(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        List<ProductListItemView> result = homeService.getTravelEssentials();
+
+        assertEquals(1, result.size());
+        assertEquals(101L, result.get(0).getId());
+    }
 }

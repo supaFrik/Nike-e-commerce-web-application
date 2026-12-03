@@ -15,6 +15,7 @@ public class HomeController {
     @GetMapping("/")
     public String home(Model model) {
         model.addAttribute("runningSection", homeService.getRunningSection());
+        model.addAttribute("travelEssentials", homeService.getTravelEssentials());
         return "user/index";
     }
 }

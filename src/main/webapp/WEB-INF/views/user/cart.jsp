@@ -207,10 +207,12 @@
                     </div>
 
                     <div class="checkout-actions">
-                        <a href="${env}/checkout" id="checkoutLink" class="checkout-link">
-                            <button class="checkout-btn" id="checkoutBtn" <c:if test="${cart.itemCount == 0}">disabled</c:if>>
-                                Thanh toán
-                            </button>
+                        <a href="${env}/checkout"
+                           id="checkoutBtn"
+                           class="checkout-btn<c:if test='${cart.itemCount == 0}'> disabled</c:if>"
+                           style="text-decoration:none;"
+                           <c:if test="${cart.itemCount == 0}">aria-disabled="true" tabindex="-1"</c:if>>
+                            Thanh toán
                         </a>
                         <a href="${env}/checkout?gateway=vnpay" class="vnpay-quick-btn" id="vnpayQuickBtn">
                             <span>Thanh toán nhanh qua</span>

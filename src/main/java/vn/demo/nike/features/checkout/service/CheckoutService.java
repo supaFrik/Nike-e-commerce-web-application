@@ -281,7 +281,11 @@ public class CheckoutService {
             throw new InvalidCheckoutRequestException("Invalid discount");
         }
 
-        BigDecimal shippingCost = shippingMethod.getCost() == null ? BigDecimal.ZERO : shippingMethod.getCost();
+        BigDecimal baseShippingCost = shippingMethod.getCost() == null ? BigDecimal.ZERO : shippingMethod.getCost();
+        BigDecimal freeShippingThreshold = new BigDecimal("5000000");
+        BigDecimal shippingCost = (shippingMethod == ShippingMethod.STANDARD && subtotal.compareTo(freeShippingThreshold) >= 0)
+                ? BigDecimal.ZERO
+                : baseShippingCost;
 
         BigDecimal total = subtotal.add(shippingCost).subtract(discount);
 

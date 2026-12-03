@@ -226,8 +226,14 @@
       return;
     }
 
-    button.disabled = !window.productDetailState.selectedVariantId;
+    button.disabled = false;
     button.textContent = "Thêm vào giỏ hàng";
+
+    const stickyBtn = document.getElementById("mobile-sticky-add-to-cart");
+    if (stickyBtn) {
+      stickyBtn.disabled = false;
+      stickyBtn.textContent = "Thêm vào giỏ hàng";
+    }
   }
 
   window.updateAddToCartButton = updateAddToCartButton;
@@ -287,11 +293,73 @@
       }
     });
 
+    document.getElementById("mobile-sticky-add-to-cart")?.addEventListener("click", () => {
+      if (typeof window.addToCart === "function") {
+        window.addToCart();
+      }
+    });
+
+    const inlineAddBtn = document.getElementById("add-to-cart-button");
+    if (inlineAddBtn && "IntersectionObserver" in window) {
+      const stickyObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            document.body.classList.toggle("pdp-sticky-cta-visible", !entry.isIntersecting);
+          });
+        },
+        { threshold: 0.1 }
+      );
+      stickyObserver.observe(inlineAddBtn);
+    }
+
     document.getElementById("prev-image-button")?.addEventListener("click", () => {
       setActiveImage(window.productDetailState.selectedImageIndex - 1);
     });
     document.getElementById("next-image-button")?.addEventListener("click", () => {
       setActiveImage(window.productDetailState.selectedImageIndex + 1);
+    });
+
+    // Zoom modal
+    const zoomModal = document.getElementById("pdp-zoom-modal");
+    const zoomImg = document.getElementById("pdp-zoom-image");
+    const openZoom = () => {
+      const cur = document.getElementById("currentImage");
+      if (!zoomModal || !zoomImg || !cur) return;
+      zoomImg.src = cur.src;
+      zoomImg.alt = cur.alt || defaultProductName;
+      zoomModal.hidden = false;
+    };
+    document.getElementById("open-zoom-button")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openZoom();
+    });
+    document.getElementById("currentImage")?.addEventListener("click", openZoom);
+    document.getElementById("close-zoom-button")?.addEventListener("click", () => {
+      if (zoomModal) zoomModal.hidden = true;
+    });
+    zoomModal?.addEventListener("click", (e) => {
+      if (e.target === zoomModal) zoomModal.hidden = true;
+    });
+
+    // Size Guide modal
+    const sizeGuideModal = document.getElementById("pdp-size-guide-modal");
+    document.querySelectorAll(".size-guide-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (sizeGuideModal) sizeGuideModal.hidden = false;
+      });
+    });
+    document.getElementById("close-size-guide-button")?.addEventListener("click", () => {
+      if (sizeGuideModal) sizeGuideModal.hidden = true;
+    });
+    sizeGuideModal?.addEventListener("click", (e) => {
+      if (e.target === sizeGuideModal) sizeGuideModal.hidden = true;
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (zoomModal && !zoomModal.hidden) zoomModal.hidden = true;
+        if (sizeGuideModal && !sizeGuideModal.hidden) sizeGuideModal.hidden = true;
+      }
     });
 
     const deliveryToggle = document.getElementById("delivery-returns-toggle");
@@ -303,6 +371,43 @@
         deliveryPanel.hidden = expanded;
       });
     }
+
+    const reviewsToggle = document.getElementById("reviews-toggle");
+    const reviewsPanel = document.getElementById("reviews-panel");
+    if (reviewsToggle && reviewsPanel) {
+      reviewsToggle.addEventListener("click", () => {
+        const expanded = reviewsToggle.getAttribute("aria-expanded") === "true";
+        reviewsToggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+        reviewsPanel.hidden = expanded;
+      });
+    }
+
+    const techSpecsToggle = document.getElementById("tech-specs-toggle");
+    const techSpecsPanel = document.getElementById("tech-specs-panel");
+    if (techSpecsToggle && techSpecsPanel) {
+      techSpecsToggle.addEventListener("click", () => {
+        const expanded = techSpecsToggle.getAttribute("aria-expanded") === "true";
+        techSpecsToggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+        techSpecsPanel.hidden = expanded;
+      });
+    }
+
+    function bindCarouselScroll(wrapperId, prevBtnId, nextBtnId) {
+      const wrapper = document.getElementById(wrapperId);
+      const prevBtn = document.getElementById(prevBtnId);
+      const nextBtn = document.getElementById(nextBtnId);
+      if (!wrapper) return;
+      const step = () => Math.max(300, Math.round(wrapper.clientWidth * 0.75));
+      prevBtn?.addEventListener("click", () => {
+        wrapper.scrollBy({ left: -step(), behavior: "smooth" });
+      });
+      nextBtn?.addEventListener("click", () => {
+        wrapper.scrollBy({ left: step(), behavior: "smooth" });
+      });
+    }
+
+    bindCarouselScroll("wearingCarouselWrapper", "wearingPrevBtn", "wearingNextBtn");
+    bindCarouselScroll("relatedCarouselWrapper", "relatedPrevBtn", "relatedNextBtn");
 
     bindThumbnailEvents();
     bindVariantEvents();

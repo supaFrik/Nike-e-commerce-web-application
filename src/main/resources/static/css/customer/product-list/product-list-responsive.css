@@ -961,7 +961,7 @@ body.mobile-filters-open {
     }
     
     .sidebar {
-        padding: 0 16px 0 0;
+        padding: 0 12px 24px 48px;
     }
 }
 

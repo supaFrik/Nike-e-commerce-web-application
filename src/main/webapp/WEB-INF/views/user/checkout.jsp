@@ -1,4 +1,4 @@
-﻿<%@ include file="/WEB-INF/views/common/variables.jsp" %>
+<%@ include file="/WEB-INF/views/common/variables.jsp" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
@@ -470,10 +470,11 @@
 
                         <div class="summary-total-row">
                             <span class="row-label">Vận chuyển</span>
+                            <c:set var="effectiveShippingCost" value="${(selectedShippingMethod != null && selectedShippingMethod.name() == 'STANDARD' && cart.subtotal >= 5000000) ? 0 : (selectedShippingMethod != null ? selectedShippingMethod.cost : 250000)}" />
                             <span class="row-value" id="shippingCostDisplay">
                                 <c:choose>
-                                    <c:when test="${selectedShippingMethod != null && selectedShippingMethod.cost == 0}">Miễn phí</c:when>
-                                    <c:otherwise>${cfmt:format(selectedShippingMethod != null ? selectedShippingMethod.cost : 250000)}</c:otherwise>
+                                    <c:when test="${effectiveShippingCost == 0}">Miễn phí</c:when>
+                                    <c:otherwise>${cfmt:format(effectiveShippingCost)}</c:otherwise>
                                 </c:choose>
                             </span>
                         </div>
@@ -497,7 +498,7 @@
 
                         <div class="summary-total-row final-total-row">
                             <span class="final-label">Tổng cộng</span>
-                            <span class="final-value" id="totalDisplay">${cfmt:format(cart.total + (selectedShippingMethod != null ? selectedShippingMethod.cost : 250000))}</span>
+                            <span class="final-value" id="totalDisplay">${cfmt:format(cart.total + effectiveShippingCost)}</span>
                         </div>
 
                         <!-- Savings Badge (Ref 2) -->

@@ -62,13 +62,26 @@
 }
 
 .price-summary {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #007d48;
 }
 
-.color-options-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+.selection-head.color-header {
+  flex-wrap: nowrap;
+}
+
+#color-selection-title {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#selected-color-label {
+  text-align: right;
 }
 
 .color-btn {
@@ -194,15 +207,15 @@
 
 .size-options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
 }
 
 .size-option {
-  min-height: 60px;
-  padding: 10px 12px;
+  min-height: 48px;
+  padding: 8px 6px;
   border: 1px solid #cacacb;
-  border-radius: 0;
+  border-radius: 4px;
   background: #fff;
   cursor: pointer;
   display: flex;
@@ -257,10 +270,16 @@
 
 .add-to-cart,
 .wishlist-btn {
+  min-height: 58px;
+  height: 58px;
+  padding: 0 24px;
   border-radius: 999px;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.4;
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .product-actions .btn-primary {

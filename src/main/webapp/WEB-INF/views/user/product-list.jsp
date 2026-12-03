@@ -39,6 +39,7 @@
             <c:when test="${not empty selectedCategoryName}">
                 <c:out value="${selectedCategoryName}" /> | Nike VN
             </c:when>
+            <c:when test="${not empty selectedType}"><c:out value="${selectedType}" /> | Nike VN</c:when>
             <c:otherwise>Men's Shoes | Nike VN</c:otherwise>
         </c:choose>
     </title>
@@ -62,6 +63,7 @@
                                 <c:when test="${not empty selectedCategoryName}">
                                     <c:out value="${selectedCategoryName}"/>
                                 </c:when>
+                                <c:when test="${not empty selectedType}"><c:out value="${selectedType}"/></c:when>
                                 <c:otherwise>Tất cả</c:otherwise>
                             </c:choose>
                         </span>
@@ -112,6 +114,7 @@
                             <c:if test="${not empty selectedCategoryId}">
                                 <input type="hidden" name="categoryId" value="${selectedCategoryId}" />
                             </c:if>
+                            <c:if test="${not empty selectedType}"><input type="hidden" name="type" value="${fn:escapeXml(selectedType)}" /></c:if>
                             <c:forEach var="segment" items="${paramValues.segments}">
                                 <input type="hidden" name="segments" value="${segment}" />
                             </c:forEach>
@@ -136,9 +139,13 @@
                             <c:forEach var="sport" items="${paramValues.sports}">
                                 <input type="hidden" name="sports" value="${sport}" />
                             </c:forEach>
+                            <c:forEach var="pr" items="${paramValues.priceRanges}">
+                                <input type="hidden" name="priceRanges" value="${pr}" />
+                            </c:forEach>
                         </form>
                     </div>
                     <button class="mobile-filter-chip" type="button" data-mobile-filter-target="gender">Giới tính</button>
+                    <button class="mobile-filter-chip" type="button" data-mobile-filter-target="price">Khoảng giá</button>
                     <button class="mobile-filter-chip" type="button" data-mobile-filter-target="sale">Giảm giá</button>
                     <button class="mobile-filter-chip" type="button" data-mobile-filter-target="size">Kích cỡ</button>
                     <button class="mobile-filter-chip" type="button" data-mobile-filter-target="colour">Màu sắc</button>
@@ -154,7 +161,6 @@
                     <div class="left-nav-container">
                         <div class="categories__content">
                             <h2 id="categories-title" class="sr-only">Danh mục sản phẩm</h2>
-                            <!-- Dynamic categories list -->
                             <c:forEach var="cat" items="${categories}">
                                 <a href="${env}/products/list?categoryId=${cat.id}<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>"
                                    data-category-link="true"
@@ -162,292 +168,256 @@
                                    class="categories__item<c:if test='${cat.id == selectedCategoryId}'> active</c:if>"
                                    aria-describedby="${cat.id}-desc">
                                     <c:out value="${cat.name}"/>
-                                    <span id="${cat.id}-desc" class="sr-only">Browse <c:out value='${cat.name}'/> shoes collection</span>
+                                    <span id="${cat.id}-desc" class="sr-only">Browse <c:out value='${cat.name}'/> collection</span>
                                 </a>
                             </c:forEach>
+                            <a href="${env}/products/list?type=Lifestyle<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>" class="categories__item<c:if test='${selectedType == "Lifestyle"}'> active</c:if>">Thời trang</a>
+                            <a href="${env}/products/list?type=Running<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>" class="categories__item<c:if test='${selectedType == "Running"}'> active</c:if>">Chạy bộ</a>
+                            <a href="${env}/products/list?type=Basketball<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>" class="categories__item<c:if test='${selectedType == "Basketball"}'> active</c:if>">Bóng rổ</a>
+                            <a href="${env}/products/list?type=Football<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>" class="categories__item<c:if test='${selectedType == "Football"}'> active</c:if>">Bóng đá</a>
+                            <a href="${env}/products/list?type=Training<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>" class="categories__item<c:if test='${selectedType == "Training"}'> active</c:if>">Tập luyện &amp; Gym</a>
+                            <a href="${env}/products/list?type=Skateboarding<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>" class="categories__item<c:if test='${selectedType == "Skateboarding"}'> active</c:if>">Trượt ván</a>
+                            <a href="${env}/products/list?type=Golf<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>" class="categories__item<c:if test='${selectedType == "Golf"}'> active</c:if>">Golf</a>
+                            <a href="${env}/products/list?type=Tennis<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>" class="categories__item<c:if test='${selectedType == "Tennis"}'> active</c:if>">Quần vợt</a>
+                            <a href="${env}/products/list?type=Yoga<c:if test='${not empty sort}'>&amp;sort=${sort}</c:if>" class="categories__item<c:if test='${selectedType == "Yoga"}'> active</c:if>">Yoga</a>
                         </div>
                     </div>
                 </div>
 
                 <aside class="filters" id="left-nav" role="region" aria-labelledby="filters-title">
                     <div class="filters-inner">
+                        <c:if test="${hasActiveFilters}">
+                            <a href="${env}/products/list" class="filter-clear-link">Xóa bộ lọc</a>
+                        </c:if>
                         <form id="catalog-filter-form" method="GET" action="${env}/products/list" aria-label="Product filters">
                             <h2 id="filters-title" class="sr-only">Filter Products</h2>
                             <input type="hidden" name="sort" value="${not empty sort ? sort : 'newest'}" id="catalog-sort-input" />
                             <c:if test="${not empty selectedCategoryId}">
                                 <input type="hidden" name="categoryId" value="${selectedCategoryId}" />
                             </c:if>
+                            <c:if test="${not empty selectedType}"><input type="hidden" name="type" value="${fn:escapeXml(selectedType)}" /></c:if>
                             <c:forEach var="segment" items="${paramValues.segments}">
                                 <input type="hidden" name="segments" value="${segment}" />
                             </c:forEach>
                             <div class="filter-group" role="group" aria-label="Product filtering options">
                                 <div class="filters-group__wrapper">
-                                    <div class="filters-group__close" data-mobile-filter-key="gender" aria-expanded="false">
+                                    <c:set var="genderOpen" value="${not empty selectedGenders or not empty selectedSegments}" />
+                                    <div class="${genderOpen ? 'filters-group__open' : 'filters-group__close'}" data-mobile-filter-key="gender" aria-expanded="${genderOpen}">
                                         <span class="filters-group-btn">
-                                            <div aria-expanded="false" aria-label="Filter by gender" role="button"
+                                            <div aria-expanded="${genderOpen}" aria-label="Filter by gender" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="gender-filter-desc">
                                                 <div class="trigger-content__label">
                                                     Giới tính
                                                     <span class="filter-group_count"></span>
                                                 </div>
-                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
-                                                     fill="#000000" aria-hidden="true">
-                                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                                    <g id="SVGRepo_iconCarrier">
-                                                        <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
-                                                    </g>
+                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg" fill="#000000" aria-hidden="true">
+                                                    <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
                                                 </svg>
                                             </div>
                                             <span id="gender-filter-desc" class="sr-only">Click to expand gender filter options</span>
                                         </span>
-                                        <div class="filter-panel" data-filter-panel hidden>
+                                        <div class="filter-panel" data-filter-panel <c:if test="${not genderOpen}">hidden</c:if>>
                                             <label class="filter-option">
-                                                <input type="checkbox" name="genders" value="MEN"
-                                                       <c:if test="${fn:contains(selectedGenders, ',MEN,')}">checked</c:if>>
+                                                <input type="checkbox" name="genders" value="MEN" <c:if test="${fn:contains(selectedGenders, ',MEN,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Nam</span>
                                             </label>
                                             <label class="filter-option">
-                                                <input type="checkbox" name="genders" value="WOMEN"
-                                                       <c:if test="${fn:contains(selectedGenders, ',WOMEN,')}">checked</c:if>>
+                                                <input type="checkbox" name="genders" value="WOMEN" <c:if test="${fn:contains(selectedGenders, ',WOMEN,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Nữ</span>
                                             </label>
                                             <label class="filter-option">
-                                                <input type="checkbox" name="genders" value="UNISEX"
-                                                       <c:if test="${fn:contains(selectedGenders, ',UNISEX,')}">checked</c:if>>
+                                                <input type="checkbox" name="genders" value="KIDS" <c:if test="${fn:contains(selectedGenders, ',KIDS,') or fn:contains(selectedSegments, ',KIDS,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
+                                                <span>Trẻ em</span>
+                                            </label>
+                                            <label class="filter-option">
+                                                <input type="checkbox" name="genders" value="UNISEX" <c:if test="${fn:contains(selectedGenders, ',UNISEX,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Unisex</span>
                                             </label>
                                         </div>
                                     </div>
-                                    <div class="filters-group__close" data-mobile-filter-key="sale" aria-expanded="false">
+                                    <c:set var="priceOpen" value="${not empty selectedPriceRanges}" />
+                                    <div class="${priceOpen ? 'filters-group__open' : 'filters-group__close'}" data-mobile-filter-key="price" aria-expanded="${priceOpen}">
                                         <span class="filters-group-btn">
-                                            <div aria-expanded="false" aria-label="Filter by sale offers" role="button"
+                                            <div aria-expanded="${priceOpen}" aria-label="Lọc theo khoảng giá" role="button"
+                                                 class="trigger-content" tabindex="0">
+                                                <div class="trigger-content__label">
+                                                    Khoảng giá
+                                                    <span class="filter-group_count"></span>
+                                                </div>
+                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg" fill="#000000" aria-hidden="true">
+                                                    <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
+                                                </svg>
+                                            </div>
+                                        </span>
+                                        <div class="filter-panel" data-filter-panel <c:if test="${not priceOpen}">hidden</c:if>>
+                                            <label class="filter-option">
+                                                <input type="checkbox" name="priceRanges" value="UNDER_2M" <c:if test="${fn:contains(selectedPriceRanges, ',UNDER_2M,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
+                                                <span>Dưới 2.000.000₫</span>
+                                            </label>
+                                            <label class="filter-option">
+                                                <input type="checkbox" name="priceRanges" value="2M_4M" <c:if test="${fn:contains(selectedPriceRanges, ',2M_4M,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
+                                                <span>2.000.000₫ – 4.000.000₫</span>
+                                            </label>
+                                            <label class="filter-option">
+                                                <input type="checkbox" name="priceRanges" value="4M_6M" <c:if test="${fn:contains(selectedPriceRanges, ',4M_6M,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
+                                                <span>4.000.000₫ – 6.000.000₫</span>
+                                            </label>
+                                            <label class="filter-option">
+                                                <input type="checkbox" name="priceRanges" value="OVER_6M" <c:if test="${fn:contains(selectedPriceRanges, ',OVER_6M,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
+                                                <span>Trên 6.000.000₫</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <c:set var="saleOpen" value="${param.sale == 'true'}" />
+                                    <div class="${saleOpen ? 'filters-group__open' : 'filters-group__close'}" data-mobile-filter-key="sale" aria-expanded="${saleOpen}">
+                                        <span class="filters-group-btn">
+                                            <div aria-expanded="${saleOpen}" aria-label="Filter by sale offers" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="sale-filter-desc">
                                                 <div class="trigger-content__label">
                                                     Ưu đãi &amp; Giảm giá
                                                     <span class="filter-group_count"></span>
                                                 </div>
-                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
-                                                     fill="#000000" aria-hidden="true">
-                                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                                    <g id="SVGRepo_iconCarrier">
-                                                        <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
-                                                    </g>
+                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg" fill="#000000" aria-hidden="true">
+                                                    <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
                                                 </svg>
                                             </div>
                                             <span id="sale-filter-desc" class="sr-only">Click to expand sale filter options</span>
                                         </span>
-                                        <div class="filter-panel" data-filter-panel hidden>
+                                        <div class="filter-panel" data-filter-panel <c:if test="${not saleOpen}">hidden</c:if>>
                                             <label class="filter-option">
-                                                <input type="checkbox" name="sale" value="true"
-                                                       <c:if test="${param.sale == 'true'}">checked</c:if>>
+                                                <input type="checkbox" name="sale" value="true" <c:if test="${param.sale == 'true'}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Giảm giá</span>
                                             </label>
                                         </div>
                                     </div>
-                                    <div class="filters-group__close" data-mobile-filter-key="size" aria-expanded="false">
+                                    <c:set var="sizeOpen" value="${not empty selectedSizes}" />
+                                    <div class="${sizeOpen ? 'filters-group__open' : 'filters-group__close'}" data-mobile-filter-key="size" aria-expanded="${sizeOpen}">
                                         <span class="filters-group-btn">
-                                            <div aria-expanded="false" aria-label="Filter by shoe size" role="button"
+                                            <div aria-expanded="${sizeOpen}" aria-label="Filter by shoe size" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="size-filter-desc">
                                                 <div class="trigger-content__label">
                                                     Kích cỡ
                                                     <span class="filter-group_count"></span>
                                                 </div>
-                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
-                                                     fill="#000000" aria-hidden="true">
-                                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                                    <g id="SVGRepo_iconCarrier">
-                                                        <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
-                                                    </g>
+                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg" fill="#000000" aria-hidden="true">
+                                                    <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
                                                 </svg>
                                             </div>
                                             <span id="size-filter-desc" class="sr-only">Click to expand size filter options</span>
                                         </span>
-                                        <div class="filter-panel" data-filter-panel hidden>
+                                        <div class="filter-panel filter-panel--sizes" data-filter-panel <c:if test="${not sizeOpen}">hidden</c:if>>
                                             <c:choose>
                                                 <c:when test="${not empty availableSizes}">
                                                     <c:forEach var="sizeOption" items="${availableSizes}">
                                                         <c:set var="sizeToken" value=",${sizeOption}," />
-                                                        <label class="filter-option">
-                                                            <input type="checkbox" name="sizes" value="${sizeOption}"
-                                                                   <c:if test="${fn:contains(selectedSizes, sizeToken)}">checked</c:if>>
+                                                        <label class="filter-size-pill">
+                                                            <input type="checkbox" name="sizes" value="${sizeOption}" <c:if test="${fn:contains(selectedSizes, sizeToken)}">checked</c:if>>
                                                             <span><c:out value="${sizeOption}" /></span>
                                                         </label>
                                                     </c:forEach>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <p class="filter-note">Waiting for backend size options.</p>
+                                                    <p class="filter-note">Chưa có kích cỡ khả dụng.</p>
                                                 </c:otherwise>
                                             </c:choose>
                                         </div>
                                     </div>
-                                    <div class="filters-group__close" data-mobile-filter-key="colour" aria-expanded="false">
+                                    <c:set var="colorOpen" value="${not empty selectedColors}" />
+                                    <div class="${colorOpen ? 'filters-group__open' : 'filters-group__close'}" data-mobile-filter-key="colour" aria-expanded="${colorOpen}">
                                         <span class="filters-group-btn">
-                                            <div aria-expanded="false" aria-label="Lọc theo màu sắc" role="button"
+                                            <div aria-expanded="${colorOpen}" aria-label="Lọc theo màu sắc" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="colour-filter-desc">
                                                 <div class="trigger-content__label">
                                                     Màu sắc
                                                     <span class="filter-group_count"></span>
                                                 </div>
-                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
-                                                     fill="#000000" aria-hidden="true">
-                                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                                    <g id="SVGRepo_iconCarrier">
-                                                        <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
-                                                    </g>
+                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg" fill="#000000" aria-hidden="true">
+                                                    <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
                                                 </svg>
                                             </div>
                                             <span id="colour-filter-desc" class="sr-only">Click to expand colour filter options</span>
                                         </span>
-                                        <div class="filter-panel" data-filter-panel hidden>
-                                            <c:choose>
-                                                <c:when test="${not empty availableColors}">
-                                                    <c:forEach var="colorOption" items="${availableColors}">
-                                                        <c:set var="colorToken" value=",${colorOption}," />
-                                                        <label class="filter-option">
-                                                            <input type="checkbox" name="colors" value="${colorOption}"
-                                                                   <c:if test="${fn:contains(selectedColors, colorToken)}">checked</c:if>>
-                                                            <span><c:out value="${colorOption}" /></span>
-                                                        </label>
-                                                    </c:forEach>
-                                                </c:when>
-                                                <c:otherwise>
-                                                    <p class="filter-note">Đang cập nhật lựa chọn màu sắc.</p>
-                                                </c:otherwise>
-                                            </c:choose>
+                                        <div class="filter-panel filter-panel--colors" data-filter-panel <c:if test="${not colorOpen}">hidden</c:if>>
+                                            <c:forEach var="colorOption" items="${availableColors}">
+                                                <c:set var="colorToken" value=",${colorOption}," />
+                                                <c:set var="isLightColor" value="${colorOption == 'White' or colorOption == 'Yellow'}" />
+                                                <label class="filter-color-tile${isLightColor ? ' is-light' : ''}">
+                                                    <input type="checkbox" name="colors" value="${colorOption}" <c:if test="${fn:contains(selectedColors, colorToken)}">checked</c:if>>
+                                                    <span class="filter-color-swatch" style="background-color:${colorOption == 'White' ? '#F5F5F5' : colorOption};"></span>
+                                                    <span class="filter-color-label"><c:choose><c:when test="${colorOption == 'Black'}">Đen</c:when><c:when test="${colorOption == 'White'}">Trắng</c:when><c:when test="${colorOption == 'Grey'}">Xám</c:when><c:when test="${colorOption == 'Red'}">Đỏ</c:when><c:when test="${colorOption == 'Blue'}">Xanh dương</c:when><c:when test="${colorOption == 'Green'}">Xanh lá</c:when><c:when test="${colorOption == 'Yellow'}">Vàng</c:when><c:when test="${colorOption == 'Orange'}">Cam</c:when><c:when test="${colorOption == 'Pink'}">Hồng</c:when><c:when test="${colorOption == 'Purple'}">Tím</c:when><c:when test="${colorOption == 'Brown'}">Nâu</c:when><c:otherwise><c:out value="${colorOption}" /></c:otherwise></c:choose></span>
+                                                </label>
+                                            </c:forEach>
                                         </div>
                                     </div>
-                                    <div class="filters-group__close" data-mobile-filter-key="height" aria-expanded="false">
+                                    <c:set var="sportsOpen" value="${not empty selectedSports}" />
+                                    <div class="${sportsOpen ? 'filters-group__open' : 'filters-group__close'}" data-mobile-filter-key="sports" aria-expanded="${sportsOpen}">
                                         <span class="filters-group-btn">
-                                            <div aria-expanded="false" aria-label="Filter by shoe height" role="button"
-                                                 class="trigger-content" tabindex="0" aria-describedby="height-filter-desc">
-                                                <div class="trigger-content__label">
-                                                    Chiều cao giày
-                                                    <span class="filter-group_count"></span>
-                                                </div>
-                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
-                                                     fill="#000000" aria-hidden="true">
-                                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                                    <g id="SVGRepo_iconCarrier">
-                                                        <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
-                                                    </g>
-                                                </svg>
-                                            </div>
-                                            <span id="height-filter-desc" class="sr-only">Click to expand shoe height filter options</span>
-                                        </span>
-                                        <div class="filter-panel" data-filter-panel hidden>
-                                            <label class="filter-option">
-                                                <input type="checkbox" name="shoeHeights" value="LOW_TOP"
-                                                       <c:if test="${fn:contains(selectedShoeHeights, ',LOW_TOP,')}">checked</c:if>>
-                                                <span>Cổ thấp</span>
-                                            </label>
-                                            <label class="filter-option">
-                                                <input type="checkbox" name="shoeHeights" value="MID_TOP"
-                                                       <c:if test="${fn:contains(selectedShoeHeights, ',MID_TOP,')}">checked</c:if>>
-                                                <span>Cổ lửng</span>
-                                            </label>
-                                            <label class="filter-option">
-                                                <input type="checkbox" name="shoeHeights" value="HIGH_TOP"
-                                                       <c:if test="${fn:contains(selectedShoeHeights, ',HIGH_TOP,')}">checked</c:if>>
-                                                <span>Cổ cao</span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="filters-group__close" data-mobile-filter-key="width" aria-expanded="false">
-                                        <span class="filters-group-btn">
-                                            <div aria-expanded="false" aria-label="Filter by shoe width" role="button"
-                                                 class="trigger-content" tabindex="0" aria-describedby="width-filter-desc">
-                                                <div class="trigger-content__label">
-                                                    Độ rộng
-                                                    <span class="filter-group_count"></span>
-                                                </div>
-                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
-                                                     fill="#000000" aria-hidden="true">
-                                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                                    <g id="SVGRepo_iconCarrier">
-                                                        <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
-                                                    </g>
-                                                </svg>
-                                            </div>
-                                            <span id="width-filter-desc" class="sr-only">Click to expand width filter options</span>
-                                        </span>
-                                        <div class="filter-panel" data-filter-panel hidden>
-                                            <label class="filter-option">
-                                                <input type="checkbox" name="widths" value="REGULAR"
-                                                       <c:if test="${fn:contains(selectedWidths, ',REGULAR,')}">checked</c:if>>
-                                                <span>Tiêu chuẩn</span>
-                                            </label>
-                                            <label class="filter-option">
-                                                <input type="checkbox" name="widths" value="WIDE"
-                                                       <c:if test="${fn:contains(selectedWidths, ',WIDE,')}">checked</c:if>>
-                                                <span>Rộng</span>
-                                            </label>
-                                            <label class="filter-option">
-                                                <input type="checkbox" name="widths" value="EXTRA_WIDE"
-                                                       <c:if test="${fn:contains(selectedWidths, ',EXTRA_WIDE,')}">checked</c:if>>
-                                                <span>Rất rộng</span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="filters-group__close" data-mobile-filter-key="sports" aria-expanded="false">
-                                        <span class="filters-group-btn">
-                                            <div aria-expanded="false" aria-label="Filter by sport" role="button"
+                                            <div aria-expanded="${sportsOpen}" aria-label="Filter by sport" role="button"
                                                  class="trigger-content" tabindex="0" aria-describedby="sports-filter-desc">
                                                 <div class="trigger-content__label">
                                                     Môn thể thao
                                                     <span class="filter-group_count"></span>
                                                 </div>
-                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg"
-                                                     fill="#000000" aria-hidden="true">
-                                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                                    <g id="SVGRepo_iconCarrier">
-                                                        <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
-                                                    </g>
+                                                <svg viewBox="0 0 1024 1024" class="icon" xmlns="http://www.w3.org/2000/svg" fill="#000000" aria-hidden="true">
+                                                    <path fill="#000000" d="M488.832 344.32l-339.84 356.672a32 32 0 000 44.16l.384.384a29.44 29.44 0 0042.688 0l320-335.872 319.872 335.872a29.44 29.44 0 0042.688 0l.384-.384a32 32 0 000-44.16L535.168 344.32a32 32 0 00-46.336 0z"></path>
                                                 </svg>
                                             </div>
                                             <span id="sports-filter-desc" class="sr-only">Click to expand sports filter options</span>
                                         </span>
-                                        <div class="filter-panel" data-filter-panel hidden>
+                                        <div class="filter-panel" data-filter-panel <c:if test="${not sportsOpen}">hidden</c:if>>
                                             <label class="filter-option">
-                                                <input type="checkbox" name="sports" value="LIFESTYLE"
-                                                       <c:if test="${fn:contains(selectedSports, ',LIFESTYLE,')}">checked</c:if>>
+                                                <input type="checkbox" name="sports" value="Lifestyle" <c:if test="${fn:contains(selectedSports, ',Lifestyle,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Thời trang</span>
                                             </label>
                                             <label class="filter-option">
-                                                <input type="checkbox" name="sports" value="RUNNING"
-                                                       <c:if test="${fn:contains(selectedSports, ',RUNNING,')}">checked</c:if>>
+                                                <input type="checkbox" name="sports" value="Running" <c:if test="${fn:contains(selectedSports, ',Running,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Chạy bộ</span>
                                             </label>
                                             <label class="filter-option">
-                                                <input type="checkbox" name="sports" value="TRAINING_GYM"
-                                                       <c:if test="${fn:contains(selectedSports, ',TRAINING_GYM,')}">checked</c:if>>
+                                                <input type="checkbox" name="sports" value="Training" <c:if test="${fn:contains(selectedSports, ',Training,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Tập luyện &amp; Gym</span>
                                             </label>
                                             <label class="filter-option">
-                                                <input type="checkbox" name="sports" value="BASKETBALL"
-                                                       <c:if test="${fn:contains(selectedSports, ',BASKETBALL,')}">checked</c:if>>
+                                                <input type="checkbox" name="sports" value="Basketball" <c:if test="${fn:contains(selectedSports, ',Basketball,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Bóng rổ</span>
                                             </label>
                                             <label class="filter-option filter-option--more" hidden>
-                                                <input type="checkbox" name="sports" value="FOOTBALL"
-                                                       <c:if test="${fn:contains(selectedSports, ',FOOTBALL,')}">checked</c:if>>
+                                                <input type="checkbox" name="sports" value="Football" <c:if test="${fn:contains(selectedSports, ',Football,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Bóng đá</span>
                                             </label>
                                             <label class="filter-option filter-option--more" hidden>
-                                                <input type="checkbox" name="sports" value="TENNIS"
-                                                       <c:if test="${fn:contains(selectedSports, ',TENNIS,')}">checked</c:if>>
+                                                <input type="checkbox" name="sports" value="Tennis" <c:if test="${fn:contains(selectedSports, ',Tennis,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Quần vợt</span>
                                             </label>
                                             <label class="filter-option filter-option--more" hidden>
-                                                <input type="checkbox" name="sports" value="SKATEBOARDING"
-                                                       <c:if test="${fn:contains(selectedSports, ',SKATEBOARDING,')}">checked</c:if>>
+                                                <input type="checkbox" name="sports" value="Skateboarding" <c:if test="${fn:contains(selectedSports, ',Skateboarding,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
                                                 <span>Trượt ván</span>
+                                            </label>
+                                            <label class="filter-option filter-option--more" hidden>
+                                                <input type="checkbox" name="sports" value="Yoga" <c:if test="${fn:contains(selectedSports, ',Yoga,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
+                                                <span>Yoga</span>
+                                            </label>
+                                            <label class="filter-option filter-option--more" hidden>
+                                                <input type="checkbox" name="sports" value="Golf" <c:if test="${fn:contains(selectedSports, ',Golf,')}">checked</c:if>>
+                                                <span class="pseudo-checkbox" aria-hidden="true"></span>
+                                                <span>Golf</span>
                                             </label>
                                             <button class="filter-more-btn" type="button" data-sports-toggle="false">+Xem thêm</button>
                                         </div>
@@ -468,7 +438,8 @@
                                     <c:when test="${not empty selectedCategoryName}">
                                         <c:out value="${selectedCategoryName}"/>
                                     </c:when>
-                                    <c:otherwise>Tất cả</c:otherwise>
+                                    <c:when test="${not empty selectedType}"><c:out value="${selectedType}"/></c:when>
+                                <c:otherwise>Tất cả</c:otherwise>
                                 </c:choose>
                             </span>
                             <span id="page-title-count-legacy"><c:out value=" ${totalProducts}"/></span>
@@ -507,7 +478,8 @@
                                 <c:if test="${not empty selectedCategoryId}">
                                     <input type="hidden" name="categoryId" value="${selectedCategoryId}" />
                                 </c:if>
-                                <c:forEach var="segment" items="${paramValues.segments}">
+                                <c:if test="${not empty selectedType}"><input type="hidden" name="type" value="${fn:escapeXml(selectedType)}" /></c:if>
+                            <c:forEach var="segment" items="${paramValues.segments}">
                                     <input type="hidden" name="segments" value="${segment}" />
                                 </c:forEach>
                                 <c:forEach var="gender" items="${paramValues.genders}">
@@ -575,6 +547,23 @@
                                                         </c:choose>
                                                     </div>
                                                 </a>
+                                                <c:if test="${not empty product.colorThumbnails}">
+                                                    <div class="product-card__color-thumbs" data-color-thumbs>
+                                                        <c:forEach var="thumb" items="${product.colorThumbnails}" varStatus="st">
+                                                            <c:if test="${st.index < 5}">
+                                                                <button type="button"
+                                                                        class="product-card__color-thumb${st.index == 0 ? ' is-active' : ''}"
+                                                                        data-thumb-src="${fn:escapeXml(thumb.imageUrl)}"
+                                                                        aria-label="${fn:escapeXml(thumb.colorName)}">
+                                                                    <img src="${fn:escapeXml(thumb.imageUrl)}" alt="${fn:escapeXml(thumb.colorName)}" loading="lazy">
+                                                                </button>
+                                                            </c:if>
+                                                        </c:forEach>
+                                                        <c:if test="${fn:length(product.colorThumbnails) > 5}">
+                                                            <span class="product-card__color-more">+${fn:length(product.colorThumbnails) - 5}</span>
+                                                        </c:if>
+                                                    </div>
+                                                </c:if>
                                                 <div class="product-card__info">
                                                     <div class="product_msg_info">
                                                         <div class="product-card__messaging" role="status" aria-label="Product status">
@@ -588,36 +577,6 @@
                                                                 <c:out value="${product.categoryName}" />
                                                             </div>
                                                         </div>
-                                                    </div>
-                                                </div>
-                                                <div class="product-card__count-wrapper" data-testid="product-card__count-wrapper">
-                                                    <div class="product-card__count-item">
-                                                        <div class="shadcn-avatar-group" aria-label="Lựa chọn màu sắc (${product.colorCount} màu)">
-                                            <c:choose>
-                                                <c:when test="${not empty product.colorHexes}">
-                                                    <c:forEach var="hex" items="${product.colorHexes}" varStatus="st">
-                                                        <c:if test="${st.index < 3}">
-                                                            <div class="shadcn-avatar" data-color="${fn:escapeXml(hex)}">
-                                                                <span class="shadcn-avatar-color" style="background-color: ${fn:escapeXml(hex)};"></span>
-                                                            </div>
-                                                        </c:if>
-                                                    </c:forEach>
-                                                    <c:if test="${fn:length(product.colorHexes) > 3}">
-                                                        <div class="shadcn-avatar-group-count" aria-label="Còn ${fn:length(product.colorHexes) - 3} màu khác">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus">
-                                                                <path d="M5 12h14"></path>
-                                                                <path d="M12 5v14"></path>
-                                                            </svg>
-                                                        </div>
-                                                    </c:if>
-                                                </c:when>
-                                                <c:otherwise>
-                                                    <div class="shadcn-avatar" data-color="#111111">
-                                                        <span class="shadcn-avatar-color" style="background-color: #111111;"></span>
-                                                    </div>
-                                                </c:otherwise>
-                                            </c:choose>
-                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="product-card__price-wrapper">
@@ -646,10 +605,10 @@
                             </c:otherwise>
                         </c:choose>
                     </div>
-                    <div id="infinite-scroll-state" data-current-page="${currentPage}" data-total-pages="${totalPages}" data-has-next="${hasNext}" data-category-id="${selectedCategoryId}" data-sort="${sort}" hidden></div>
+                    <div id="infinite-scroll-state" data-current-page="${currentPage}" data-total-pages="${totalPages}" data-has-next="${hasNext}" data-category-id="${selectedCategoryId}" data-type="${fn:escapeXml(selectedType)}" data-sort="${sort}" hidden></div>
                     <div id="infinite-scroll-sentinel" aria-hidden="true" style="height:1px;"></div>
-                    <div id="infinite-scroll-loading" hidden style="text-align:center;padding:1rem;">Dang tai...</div>
-                    <div id="infinite-scroll-end" hidden style="text-align:center;padding:1rem;color:#777;">Da hien thi tat ca san pham</div>
+                    <div id="infinite-scroll-loading" hidden style="text-align:center;padding:1rem;">Đang tải...</div>
+                    <div id="infinite-scroll-end" hidden style="text-align:center;padding:1rem;color:#777;">Đã hiển thị tất cả sản phẩm</div>
                     <div id="client-filter-empty" class="filter-empty-state" hidden>
                         Không có sản phẩm nào phù hợp với bộ lọc hiện tại.
                     </div>
@@ -685,8 +644,8 @@
                                  alt="The Best Nike Sneakers to Wear in Winter" aria-describedby="story-1-desc">
                             <div class="story-button" role="button" aria-describedby="story-1-desc">
                                 <div class="story-content">
-                                    <span class="story-category" aria-label="Article category">Hướng dẫn mua</span>
-                                    <span class="story-title" id="story-1-title">The Best Nike Sneakers to Wear in Winter</span>
+                                    <span class="story-category" aria-label="Danh mục bài viết">Hướng dẫn mua</span>
+                                    <span class="story-title" id="story-1-title">Những đôi sneaker Nike tốt nhất cho mùa đông</span>
                                 </div>
                             </div>
                             <span id="story-1-desc" class="sr-only">Đọc hướng dẫn của chúng tôi về những đôi sneaker Nike tốt nhất cho mùa đông</span>
@@ -698,8 +657,8 @@
                                  alt="The 11 Best Nike Gifts for Cyclists" aria-describedby="story-2-desc">
                             <div class="story-button" role="button" aria-describedby="story-2-desc">
                                 <div class="story-content">
-                                    <span class="story-category" aria-label="Article category">Hướng dẫn mua</span>
-                                    <span class="story-title" id="story-2-title">The 11 Best Nike Gifts for Cyclists</span>
+                                    <span class="story-category" aria-label="Danh mục bài viết">Hướng dẫn mua</span>
+                                    <span class="story-title" id="story-2-title">11 món quà Nike tuyệt vời cho người đạp xe</span>
                                 </div>
                             </div>
                             <span id="story-2-desc" class="sr-only">Khám phá trang bị và quà tặng Nike tốt nhất cho người đam mê đạp xe</span>
@@ -711,8 +670,8 @@
                                  alt="The Best Nike Running Shoes for Winter" aria-describedby="story-3-desc">
                             <div class="story-button" role="button" aria-describedby="story-3-desc">
                                 <div class="story-content">
-                                    <span class="story-category" aria-label="Article category">Hướng dẫn mua</span>
-                                    <span class="story-title" id="story-3-title">The Best Nike Running Shoes for Winter</span>
+                                    <span class="story-category" aria-label="Danh mục bài viết">Hướng dẫn mua</span>
+                                    <span class="story-title" id="story-3-title">Giày chạy bộ Nike tốt nhất cho mùa đông</span>
                                 </div>
                             </div>
                             <span id="story-3-desc" class="sr-only">Tìm đôi giày chạy Nike hoàn hảo cho việc tập luyện trong thời tiết lạnh</span>
@@ -724,8 +683,8 @@
                                  alt="The Best Shoes for Standing All Day" aria-describedby="story-4-desc">
                             <div class="story-button" role="button" aria-describedby="story-4-desc">
                                 <div class="story-content">
-                                    <span class="story-category" aria-label="Article category">Hướng dẫn mua</span>
-                                    <span class="story-title" id="story-4-title">The Best Shoes for Standing All Day</span>
+                                    <span class="story-category" aria-label="Danh mục bài viết">Hướng dẫn mua</span>
+                                    <span class="story-title" id="story-4-title">Những đôi giày êm nhất khi đứng cả ngày</span>
                                 </div>
                             </div>
                             <span id="story-4-desc" class="sr-only">Learn about the most comfortable Nike shoes for long periods of standing</span>
@@ -738,7 +697,7 @@
                             <div class="story-button" role="button" aria-describedby="story-5-desc">
                                 <div class="story-content">
                                     <span class="story-category" aria-label="Article category">Hướng dẫn phối đồ</span>
-                                    <span class="story-title" id="story-5-title">The Best Shoes to Wear with Jeans</span>
+                                    <span class="story-title" id="story-5-title">Những đôi giày phối đẹp nhất với quần jeans</span>
                                 </div>
                             </div>
                             <span id="story-5-desc" class="sr-only">Hướng dẫn phối đồ: kết hợp giày Nike với quần jeans</span>
@@ -750,8 +709,8 @@
                                  alt="The History of the Air Max 97" aria-describedby="story-6-desc">
                             <div class="story-button" role="button" aria-describedby="story-6-desc">
                                 <div class="story-content">
-                                    <span class="story-category" aria-label="Article category">Feature story</span>
-                                    <span class="story-title" id="story-6-title">The History of the Air Max 97</span>
+                                    <span class="story-category" aria-label="Article category">Câu chuyện nổi bật</span>
+                                    <span class="story-title" id="story-6-title">Lịch sử thiết kế Air Max 97</span>
                                 </div>
                             </div>
                             <span id="story-6-desc" class="sr-only">Explore the fascinating history and design of the iconic Air Max 97</span>
@@ -763,8 +722,8 @@
                                  alt="The Best Winter Running Gear by Nike" aria-describedby="story-7-desc">
                             <div class="story-button" role="button" aria-describedby="story-7-desc">
                                 <div class="story-content">
-                                    <span class="story-category" aria-label="Article category">Hướng dẫn mua</span>
-                                    <span class="story-title" id="story-7-title">The Best Winter Running Gear by Nike</span>
+                                    <span class="story-category" aria-label="Danh mục bài viết">Hướng dẫn mua</span>
+                                    <span class="story-title" id="story-7-title">Trang bị chạy bộ mùa đông tốt nhất từ Nike</span>
                                 </div>
                             </div>
                             <span id="story-7-desc" class="sr-only">Complete guide to Nike winter running gear and apparel</span>
@@ -776,7 +735,7 @@
                                  alt="13 Nike Tennis Gifts for Players" aria-describedby="story-8-desc">
                             <div class="story-button" role="button" aria-describedby="story-8-desc">
                                 <div class="story-content">
-                                    <span class="story-category" aria-label="Article category">Hướng dẫn mua</span>
+                                    <span class="story-category" aria-label="Danh mục bài viết">Hướng dẫn mua</span>
                                     <span class="story-title" id="story-8-title">Gợi ý 13 Quà tặng Nike Tennis</span>
                                 </div>
                             </div>
@@ -793,14 +752,14 @@
              role="dialog" aria-modal="true" aria-labelledby="mobile-filter-hub-title">
         <div class="mobile-filter-hub__panel">
             <div class="mobile-filter-hub__header">
-                <h2 class="mobile-filter-hub__title" id="mobile-filter-hub-title">Filter</h2>
+                <h2 class="mobile-filter-hub__title" id="mobile-filter-hub-title">Bộ lọc</h2>
                 <button class="mobile-filter-hub__close" type="button" data-mobile-hub-close aria-label="Close filter hub">
                     <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
             <div class="mobile-filter-hub__content" data-mobile-hub-content></div>
             <div class="mobile-filter-hub__footer">
-                <button class="mobile-filter-hub__apply" type="button" data-mobile-hub-apply disabled>Apply</button>
+                <button class="mobile-filter-hub__apply" type="button" data-mobile-hub-apply disabled>Áp dụng</button>
             </div>
         </div>
     </section>
@@ -810,14 +769,14 @@
              role="dialog" aria-modal="true" aria-labelledby="mobile-filter-sheet-title">
         <div class="mobile-filter-sheet__panel">
             <div class="mobile-filter-sheet__header">
-                <h2 class="mobile-filter-sheet__title" id="mobile-filter-sheet-title" data-mobile-sheet-title>Filters</h2>
+                <h2 class="mobile-filter-sheet__title" id="mobile-filter-sheet-title" data-mobile-sheet-title>Bộ lọc</h2>
                 <button class="mobile-filter-sheet__close" type="button" data-mobile-sheet-close aria-label="Close filter sheet">
                     <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
             <div class="mobile-filter-sheet__content" data-mobile-sheet-content></div>
             <div class="mobile-filter-sheet__footer">
-                <button class="mobile-filter-sheet__apply" type="button" data-mobile-sheet-apply disabled>Apply</button>
+                <button class="mobile-filter-sheet__apply" type="button" data-mobile-sheet-apply disabled>Áp dụng</button>
             </div>
         </div>
     </section>
@@ -876,7 +835,7 @@
     <!-- JavaScript -->
     <jsp:include page="/WEB-INF/views/user/layout/js.jsp" />
     <script src="${env}/js/customer/components/carousel.js" defer></script>
-    <script src="${env}/js/customer/pages/product-list-filters.js" defer></script>
-    <script src="${env}/js/customer/pages/product-list-infinite.js?v=nike20261201c" defer></script>
+    <script src="${env}/js/customer/pages/product-list-filters.js?v=nike20261203c" defer></script>
+    <script src="${env}/js/customer/pages/product-list-infinite.js?v=nike20261203c" defer></script>
 </body>
 </html>

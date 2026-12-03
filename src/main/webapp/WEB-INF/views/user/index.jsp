@@ -1,4 +1,5 @@
 <%@ include file="/WEB-INF/views/common/variables.jsp" %>
+<%@ taglib prefix="cfmt" uri="/WEB-INF/tlds/currency.tld" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 
 <!DOCTYPE html>
@@ -20,9 +21,9 @@
         <section class="vw-promo-bar" aria-label="Store promotions">
             <div class="vw-promo-bar__viewport">
                 <div class="vw-promo-slide is-active">
-                    <p class="vw-promo-slide__text">Order by 14 Dec to get your gifts in time by 23 Dec.</p>
+                    <p class="vw-promo-slide__text">Đặt hàng trước 14/12 để nhận quà kịp thời vào 23/12.</p>
                     <div class="vw-promo-slide__links">
-                        <a href="${env}/products/list" class="vw-promo-slide__link">Shop Gifts</a>
+                        <a href="${env}/products/list" class="vw-promo-slide__link">Mua quà tặng</a>
                     </div>
                 </div>
                 <div class="vw-promo-slide">
@@ -60,9 +61,9 @@
                         <div class="vw-hero-slide__overlay">
                             <p class="vw-hero-slide__kicker">Nike Racing</p>
                             <h2 class="vw-hero-slide__title">ALPHAFLY 4</h2>
-                            <p class="vw-hero-slide__body">Faster times are in the Air.</p>
+                            <p class="vw-hero-slide__body">Tốc độ bứt phá cùng công nghệ Air.</p>
                             <div class="vw-hero-slide__actions">
-                                <a href="${env}/search?q=Alphafly" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                                <a href="${env}/search?q=Alphafly" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                             </div>
                         </div>
                     </article>
@@ -77,10 +78,10 @@
                             <div class="vw-hero-slide__scrim" aria-hidden="true"></div>
                         </div>
                         <div class="vw-hero-slide__overlay">
-                            <h1 class="vw-hero-slide__title">GREATNESS IS NEVER OUT OF REACH</h1>
-                            <p class="vw-hero-slide__body">30 years after MJ defeated the Monstars, the Jordan Brand x Space Jam Collection spotlights stretching beyond what you think is possible.</p>
+                            <h1 class="vw-hero-slide__title">VĨ ĐẠI KHÔNG HỀ XA TẦM VỚI</h1>
+                            <p class="vw-hero-slide__body">Kỷ niệm 30 năm Jordan Brand x Space Jam — vượt qua mọi giới hạn bạn từng nghĩ.</p>
                             <div class="vw-hero-slide__actions">
-                                <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                                <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                             </div>
                         </div>
                     </article>
@@ -96,17 +97,17 @@
                             <div class="vw-hero-slide__scrim" aria-hidden="true"></div>
                         </div>
                         <div class="vw-hero-slide__overlay">
-                            <h2 class="vw-hero-slide__title">NEVER MISS A DAY</h2>
-                            <p class="vw-hero-slide__body">Conditions change. Goals don’t. Nike FIT System keeps you running.</p>
+                            <h2 class="vw-hero-slide__title">KHÔNG BỎ LỠ NGÀY NÀO</h2>
+                            <p class="vw-hero-slide__body">Thời tiết đổi thay, mục tiêu không đổi. Hệ thống Nike FIT đồng hành trên mọi cung đường.</p>
                             <div class="vw-hero-slide__actions">
-                                <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Shop</a>
-                                <a href="${env}/search?q=Running" class="vw-pill-btn vw-pill-btn--light">Explore</a>
+                                <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
+                                <a href="${env}/search?q=Running" class="vw-pill-btn vw-pill-btn--light">Khám phá</a>
                                 <button type="button"
                                         class="vw-pill-btn vw-pill-btn--light"
                                         data-hero-watch
                                         data-hls-desktop="https://api.nike.com/content/asset_video_manifest/v1/9968cf69-5471-45a4-b848-a04be303051f"
                                         data-hls-mobile="https://api.nike.com/content/asset_video_manifest/v1/5459e0b4-5bf8-4693-aa51-3a6f9b50fa3d">
-                                    <span>Watch</span>
+                                    <span>Xem</span>
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                         <polygon points="6,4 20,12 6,20"></polygon>
                                     </svg>
@@ -170,7 +171,7 @@
         <section class="vw-section vw-container" aria-labelledby="vw-featured-heading">
             <div class="vw-section-header">
                 <div class="vw-section-header__copy">
-                    <h2 id="vw-featured-heading" class="vw-section-title">Featured</h2>
+                    <h2 id="vw-featured-heading" class="vw-section-title">Nổi bật</h2>
                 </div>
             </div>
             <div class="vw-two-up-grid">
@@ -181,9 +182,9 @@
                     </picture>
                     <div class="vw-editorial-card__scrim" aria-hidden="true"></div>
                     <div class="vw-editorial-card__content">
-                        <p class="vw-editorial-card__kicker">Gifts on Repeat</p>
-                        <h3 class="vw-editorial-card__title">The All Black Edit</h3>
-                        <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Shop Gifts</a>
+                        <p class="vw-editorial-card__kicker">Quà tặng được yêu thích</p>
+                        <h3 class="vw-editorial-card__title">Bộ sưu tập Toàn Đen</h3>
+                        <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Mua quà tặng</a>
                     </div>
                 </article>
 
@@ -195,8 +196,8 @@
                     <div class="vw-editorial-card__scrim" aria-hidden="true"></div>
                     <div class="vw-editorial-card__content">
                         <p class="vw-editorial-card__kicker">Air Jordan 41 'Amethyst'</p>
-                        <h3 class="vw-editorial-card__title">Unlimited Control</h3>
-                        <a href="${env}/search?q=Jordan" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                        <h3 class="vw-editorial-card__title">Kiểm soát không giới hạn</h3>
+                        <a href="${env}/search?q=Jordan" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                     </div>
                 </article>
             </div>
@@ -207,7 +208,7 @@
             <div class="vw-container">
                 <div class="vw-section-header">
                     <div class="vw-section-header__copy">
-                        <h2 id="vw-trending-heading" class="vw-section-title">Trending</h2>
+                        <h2 id="vw-trending-heading" class="vw-section-title">Xu hướng</h2>
                     </div>
                     <div class="vw-section-actions">
                         <button type="button" class="vw-nav-btn" data-carousel-prev aria-label="Previous Trending items">
@@ -234,7 +235,7 @@
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
                             <h3 class="vw-story-card__title">LeBron XXIV ‘155’</h3>
-                            <a href="${env}/search?q=LeBron" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <a href="${env}/search?q=LeBron" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -246,7 +247,7 @@
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
                             <h3 class="vw-story-card__title">Nike Air Force 1 × LEGO® Collection</h3>
-                            <a href="${env}/search?q=Air+Force" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <a href="${env}/search?q=Air+Force" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -259,7 +260,7 @@
                         <div class="vw-story-card__content">
                             <p class="vw-story-card__kicker">Tatum 5</p>
                             <h3 class="vw-story-card__title">Jordan By You</h3>
-                            <a href="${env}/search?q=Jordan" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <a href="${env}/search?q=Jordan" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -272,7 +273,7 @@
                         <div class="vw-story-card__content">
                             <p class="vw-story-card__kicker">Paris Saint-Germain</p>
                             <h3 class="vw-story-card__title">2026/27 Third Kit</h3>
-                            <a href="${env}/search?q=Football" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <a href="${env}/search?q=Football" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -284,8 +285,8 @@
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
                             <p class="vw-story-card__kicker">Caitlin 1</p>
-                            <h3 class="vw-story-card__title">Made for Hoopers</h3>
-                            <a href="${env}/search?q=Basketball" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <h3 class="vw-story-card__title">Sinh ra cho sân bóng rổ</h3>
+                            <a href="${env}/search?q=Basketball" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -296,9 +297,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Sportswear Essentials</p>
-                            <h3 class="vw-story-card__title">All-Day Comfort</h3>
-                            <a href="${env}/products/list?categoryId=1" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Trang phục Thể thao Thiết yếu</p>
+                            <h3 class="vw-story-card__title">Thoải mái suốt cả ngày</h3>
+                            <a href="${env}/products/list?categoryId=1" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -309,9 +310,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Sportswear Essentials</p>
-                            <h3 class="vw-story-card__title">Shine In All-Day Comfort</h3>
-                            <a href="${env}/products/list?categoryId=2" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Trang phục Thể thao Thiết yếu</p>
+                            <h3 class="vw-story-card__title">Tỏa sáng trong sự êm ái suốt ngày dài</h3>
+                            <a href="${env}/products/list?categoryId=2" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
                 </div>
@@ -323,7 +324,7 @@
             <div class="vw-container">
                 <div class="vw-section-header">
                     <div class="vw-section-header__copy">
-                        <h2 id="vw-holiday-heading" class="vw-section-title">Holiday Gifts</h2>
+                        <h2 id="vw-holiday-heading" class="vw-section-title">Quà tặng mùa lễ hội</h2>
                     </div>
                     <div class="vw-section-actions">
                         <button type="button" class="vw-nav-btn" data-carousel-prev aria-label="Previous Holiday Gifts">
@@ -349,9 +350,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Tennis Gifts</p>
-                            <h3 class="vw-story-card__title">Serve Up Winning Style</h3>
-                            <a href="${env}/search?q=Tennis" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Quà tặng Quần vợt</p>
+                            <h3 class="vw-story-card__title">Phong cách chiến thắng trên sân đấu</h3>
+                            <a href="${env}/search?q=Tennis" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -362,9 +363,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Cosy Essentials</p>
-                            <h3 class="vw-story-card__title">Give Layers of Love</h3>
-                            <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Trang phục Ấm áp Thiết yếu</p>
+                            <h3 class="vw-story-card__title">Trao gửi lớp áo ấm yêu thương</h3>
+                            <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -375,9 +376,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Holiday Gifts</p>
-                            <h3 class="vw-story-card__title">Ready for the Season Ahead</h3>
-                            <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Quà tặng mùa lễ hội</p>
+                            <h3 class="vw-story-card__title">Sẵn sàng cho mùa mới</h3>
+                            <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -388,9 +389,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Running Gifts</p>
-                            <h3 class="vw-story-card__title">Unwrap a New PB</h3>
-                            <a href="${env}/search?q=Running" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Quà tặng Chạy bộ</p>
+                            <h3 class="vw-story-card__title">Chinh phục kỷ lục cá nhân mới</h3>
+                            <a href="${env}/search?q=Running" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -401,9 +402,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Training Gifts</p>
-                            <h3 class="vw-story-card__title">Power Their Next Rep</h3>
-                            <a href="${env}/search?q=Training" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Quà tặng Tập luyện</p>
+                            <h3 class="vw-story-card__title">Tiếp thêm sức mạnh cho từng buổi tập</h3>
+                            <a href="${env}/search?q=Training" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -414,9 +415,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Football Gifts</p>
-                            <h3 class="vw-story-card__title">Wrap Them a Winning Goal</h3>
-                            <a href="${env}/search?q=Football" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Quà tặng Bóng đá</p>
+                            <h3 class="vw-story-card__title">Gói trọn đam mê sân cỏ</h3>
+                            <a href="${env}/search?q=Football" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -427,9 +428,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Give Game-Winning Gifts</p>
-                            <h3 class="vw-story-card__title">For All The Champs in the Family</h3>
-                            <a href="${env}/search?q=Basketball" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Trao quà tặng bứt phá trận đấu</p>
+                            <h3 class="vw-story-card__title">Dành cho mọi nhà vô địch trong gia đình</h3>
+                            <a href="${env}/search?q=Basketball" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
 
@@ -440,9 +441,9 @@
                         </picture>
                         <div class="vw-story-card__scrim" aria-hidden="true"></div>
                         <div class="vw-story-card__content">
-                            <p class="vw-story-card__kicker">Jordan Gifts</p>
-                            <h3 class="vw-story-card__title">Take Their Style Game to New Heights</h3>
-                            <a href="${env}/search?q=Jordan" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                            <p class="vw-story-card__kicker">Quà tặng Jordan</p>
+                            <h3 class="vw-story-card__title">Nâng tầm phong cách lên đỉnh cao mới</h3>
+                            <a href="${env}/search?q=Jordan" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                         </div>
                     </article>
                 </div>
@@ -453,7 +454,7 @@
         <section class="vw-section vw-container" aria-labelledby="vw-creator-heading">
             <div class="vw-section-header">
                 <div class="vw-section-header__copy">
-                    <h2 id="vw-creator-heading" class="vw-section-title">Creator Styled. Archive Inspired.</h2>
+                    <h2 id="vw-creator-heading" class="vw-section-title">Phong cách sáng tạo. Cảm hứng di sản.</h2>
                 </div>
             </div>
             <div class="vw-two-up-grid">
@@ -465,7 +466,7 @@
                     <div class="vw-editorial-card__scrim" aria-hidden="true"></div>
                     <div class="vw-editorial-card__content">
                         <h3 class="vw-editorial-card__title">Nike Moon Shoe</h3>
-                        <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                        <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                     </div>
                 </article>
 
@@ -477,7 +478,7 @@
                     <div class="vw-editorial-card__scrim" aria-hidden="true"></div>
                     <div class="vw-editorial-card__content">
                         <h3 class="vw-editorial-card__title">Nike Zoom Skylon 11</h3>
-                        <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Shop</a>
+                        <a href="${env}/products/list" class="vw-pill-btn vw-pill-btn--light">Mua ngay</a>
                     </div>
                 </article>
             </div>
@@ -488,10 +489,10 @@
             <div class="vw-container">
                 <div class="vw-section-header">
                     <div class="vw-section-header__copy">
-                        <h2 id="vw-travel-heading" class="vw-section-title">Travel Essentials</h2>
+                        <h2 id="vw-travel-heading" class="vw-section-title">Hành trang du lịch</h2>
                     </div>
                     <div class="vw-section-actions">
-                        <a href="${env}/products/list" class="vw-section-shop-link">Shop</a>
+                        <a href="${env}/products/list?type=Travel+Essentials" class="vw-section-shop-link">Mua ngay</a>
                         <button type="button" class="vw-nav-btn" data-carousel-prev aria-label="Previous Travel Essentials">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <polyline points="15 18 9 12 15 6"></polyline>
@@ -508,115 +509,18 @@
 
             <div class="vw-product-rail-wrap" data-carousel-viewport>
                 <div class="vw-product-rail" data-carousel-track>
-                    <a href="${env}/products/list?categoryId=2" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-1.png" alt="Nike Article Fleece" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">Nike Article Fleece</h3>
-                            <p class="vw-product-tile__subtitle">Women's Oversized Jacket</p>
-                            <p class="vw-product-tile__price">3,419,000₫</p>
-                        </div>
-                    </a>
-
-                    <a href="${env}/products/list?categoryId=1" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-2.png" alt="Nike Air Max 95 Big Bubble GORE-TEX" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">Nike Air Max 95 Big Bubble GORE-TEX</h3>
-                            <p class="vw-product-tile__subtitle">Men's Winterized Shoes</p>
-                            <p class="vw-product-tile__price">5,869,000₫</p>
-                        </div>
-                    </a>
-
-                    <a href="${env}/products/list?categoryId=1" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-3.png" alt="Nike 24.7 ImpossiblySoft Plush" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">Nike 24.7 ImpossiblySoft Plush</h3>
-                            <p class="vw-product-tile__subtitle">Men's Therma-FIT Jacket</p>
-                            <p class="vw-product-tile__price">5,259,000₫</p>
-                        </div>
-                    </a>
-
-                    <a href="${env}/products/list?categoryId=1" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-4.png" alt="ACG Pegasus Trail GORE-TEX" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">ACG Pegasus Trail GORE-TEX</h3>
-                            <p class="vw-product-tile__subtitle">Men's Waterproof Trail-Running Shoes</p>
-                            <p class="vw-product-tile__price">4,999,000₫</p>
-                        </div>
-                    </a>
-
-                    <a href="${env}/products/list?categoryId=1" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-5.png" alt="ACG Cloud Trekker" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">ACG Cloud Trekker</h3>
-                            <p class="vw-product-tile__subtitle">Men's Full-Zip Hiking Jacket</p>
-                            <p class="vw-product-tile__price">4,589,000₫</p>
-                        </div>
-                    </a>
-
-                    <a href="${env}/products/list?categoryId=4" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-6.png" alt="ACG Man's Best Friend" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">ACG Man's Best Friend</h3>
-                            <p class="vw-product-tile__subtitle">Full-Zip Jacket</p>
-                            <p class="vw-product-tile__price">2,759,000₫</p>
-                        </div>
-                    </a>
-
-                    <a href="${env}/products/list?categoryId=1" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-7.png" alt="Air Force 1 GORE-TEX Vibram" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">Air Force 1 GORE-TEX Vibram</h3>
-                            <p class="vw-product-tile__subtitle">Men's Waterproof Shoes</p>
-                            <p class="vw-product-tile__price">4,999,000₫</p>
-                        </div>
-                    </a>
-
-                    <a href="${env}/products/list?categoryId=2" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-8.png" alt="ACG Lava Flow Ultralight" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">ACG Lava Flow Ultralight</h3>
-                            <p class="vw-product-tile__subtitle">Women's Therma-FIT ADV Down Jacket</p>
-                            <p class="vw-product-tile__price">9,189,000₫</p>
-                        </div>
-                    </a>
-
-                    <a href="${env}/products/list?categoryId=2" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-9.png" alt="ACG Lava Loft" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">ACG Lava Loft</h3>
-                            <p class="vw-product-tile__subtitle">Women's Therma-FIT Trail Running Jacket</p>
-                            <p class="vw-product-tile__price">6,639,000₫</p>
-                        </div>
-                    </a>
-
-                    <a href="${env}/products/list?categoryId=1" class="vw-product-tile">
-                        <div class="vw-product-tile__media">
-                            <img src="${env}/images/nike-official/travel/travel-10.png" alt="Nike Men's N.A.C. Dri-FIT Oversized Full-Zip Woven Jacket" loading="lazy">
-                        </div>
-                        <div class="vw-product-tile__meta">
-                            <h3 class="vw-product-tile__title">Nike</h3>
-                            <p class="vw-product-tile__subtitle">Men's N.A.C. Dri-FIT Oversized Full-Zip Woven Jacket</p>
-                            <p class="vw-product-tile__price">2,299,000₫</p>
-                        </div>
-                    </a>
+                    <c:forEach var="product" items="${travelEssentials}">
+                        <a href="${env}/product-detail?id=${product.id}" class="vw-product-tile">
+                            <div class="vw-product-tile__media">
+                                <img src="${not empty product.heroImg ? env.concat(product.heroImg) : env.concat('/images/placeholder.svg')}" alt="<c:out value='${product.name}'/>" loading="lazy">
+                            </div>
+                            <div class="vw-product-tile__meta">
+                                <h3 class="vw-product-tile__title"><c:out value="${product.name}"/></h3>
+                                <p class="vw-product-tile__subtitle"><c:out value="${product.categoryName}"/></p>
+                                <p class="vw-product-tile__price">${cfmt:format(product.price)}</p>
+                            </div>
+                        </a>
+                    </c:forEach>
                 </div>
             </div>
         </section>
@@ -626,7 +530,7 @@
             <div class="vw-container">
                 <div class="vw-section-header">
                     <div class="vw-section-header__copy">
-                        <h2 id="vw-sport-heading" class="vw-section-title">Shop by Sport</h2>
+                        <h2 id="vw-sport-heading" class="vw-section-title">Mua theo môn thể thao</h2>
                     </div>
                     <div class="vw-section-actions">
                         <button type="button" class="vw-nav-btn" data-carousel-prev aria-label="Previous sports">
@@ -645,53 +549,53 @@
 
             <div class="vw-carousel-track-wrap" data-carousel-viewport>
                 <div class="vw-carousel-track" data-carousel-track>
-                    <a href="${env}/search?q=Running" class="vw-sport-card">
+                    <a href="${env}/products/list?type=Running" class="vw-sport-card">
                         <div class="vw-sport-card__media">
                             <img src="${env}/images/nike-official/sport/sport-running.png" alt="Running" loading="lazy">
                         </div>
-                        <h3 class="vw-sport-card__title">Running</h3>
+                        <h3 class="vw-sport-card__title">Chạy bộ</h3>
                     </a>
-                    <a href="${env}/search?q=Football" class="vw-sport-card">
+                    <a href="${env}/products/list?type=Football" class="vw-sport-card">
                         <div class="vw-sport-card__media">
                             <img src="${env}/images/nike-official/sport/sport-football.png" alt="Football" loading="lazy">
                         </div>
-                        <h3 class="vw-sport-card__title">Football</h3>
+                        <h3 class="vw-sport-card__title">Bóng đá</h3>
                     </a>
-                    <a href="${env}/search?q=Basketball" class="vw-sport-card">
+                    <a href="${env}/products/list?type=Basketball" class="vw-sport-card">
                         <div class="vw-sport-card__media">
                             <img src="${env}/images/nike-official/sport/sport-basketball.png" alt="Basketball" loading="lazy">
                         </div>
-                        <h3 class="vw-sport-card__title">Basketball</h3>
+                        <h3 class="vw-sport-card__title">Bóng rổ</h3>
                     </a>
-                    <a href="${env}/search?q=Training" class="vw-sport-card">
+                    <a href="${env}/products/list?type=Training" class="vw-sport-card">
                         <div class="vw-sport-card__media">
                             <img src="${env}/images/nike-official/sport/sport-training.png" alt="Gym &amp; Training" loading="lazy">
                         </div>
-                        <h3 class="vw-sport-card__title">Gym &amp; Training</h3>
+                        <h3 class="vw-sport-card__title">Tập luyện &amp; Gym</h3>
                     </a>
-                    <a href="${env}/search?q=Yoga" class="vw-sport-card">
+                    <a href="${env}/products/list?type=Yoga" class="vw-sport-card">
                         <div class="vw-sport-card__media">
                             <img src="${env}/images/nike-official/sport/sport-yoga.png" alt="Yoga" loading="lazy">
                         </div>
                         <h3 class="vw-sport-card__title">Yoga</h3>
                     </a>
-                    <a href="${env}/search?q=Golf" class="vw-sport-card">
+                    <a href="${env}/products/list?type=Golf" class="vw-sport-card">
                         <div class="vw-sport-card__media">
                             <img src="${env}/images/nike-official/sport/sport-golf.png" alt="Golf" loading="lazy">
                         </div>
                         <h3 class="vw-sport-card__title">Golf</h3>
                     </a>
-                    <a href="${env}/search?q=Tennis" class="vw-sport-card">
+                    <a href="${env}/products/list?type=Tennis" class="vw-sport-card">
                         <div class="vw-sport-card__media">
                             <img src="${env}/images/nike-official/sport/sport-tennis.png" alt="Tennis" loading="lazy">
                         </div>
-                        <h3 class="vw-sport-card__title">Tennis</h3>
+                        <h3 class="vw-sport-card__title">Quần vợt</h3>
                     </a>
-                    <a href="${env}/search?q=Skateboarding" class="vw-sport-card">
+                    <a href="${env}/products/list?type=Skateboarding" class="vw-sport-card">
                         <div class="vw-sport-card__media">
                             <img src="${env}/images/nike-official/sport/sport-skateboarding.png" alt="Skateboarding" loading="lazy">
                         </div>
-                        <h3 class="vw-sport-card__title">Skateboarding</h3>
+                        <h3 class="vw-sport-card__title">Trượt ván</h3>
                     </a>
                 </div>
             </div>
@@ -700,8 +604,8 @@
         <!-- SPOTLIGHT (8x2 Desktop / 3-Col Mobile Icon Showcase) -->
         <section class="vw-section vw-container vw-spotlight" aria-labelledby="vw-spotlight-heading">
             <header class="vw-spotlight__header">
-                <h2 id="vw-spotlight-heading" class="vw-spotlight__title">SPOTLIGHT</h2>
-                <p class="vw-spotlight__subtitle">Classic silhouettes and cutting-edge innovation to build your game from the ground up.</p>
+                <h2 id="vw-spotlight-heading" class="vw-spotlight__title">TÂM ĐIỂM</h2>
+                <p class="vw-spotlight__subtitle">Những thiết kế kinh điển kết hợp đổi mới tiên tiến giúp bạn làm chủ cuộc chơi.</p>
             </header>
 
             <div class="vw-spotlight__grid" id="spotlightGrid">
@@ -772,7 +676,7 @@
             </div>
 
             <div class="vw-spotlight__more-wrap">
-                <button type="button" id="spotlightToggleBtn" class="vw-pill-btn vw-pill-btn--outline" aria-expanded="false" aria-controls="spotlightGrid">See All</button>
+                <button type="button" id="spotlightToggleBtn" class="vw-pill-btn vw-pill-btn--outline" aria-expanded="false" aria-controls="spotlightGrid">Xem tất cả</button>
             </div>
         </section>
 
@@ -781,8 +685,8 @@
             <div class="vw-container">
                 <div class="vw-section-header">
                     <div class="vw-section-header__copy">
-                        <h2 id="vw-inside-heading" class="vw-section-title">Inside Nike</h2>
-                        <p class="vw-section-subtitle">Get to know the people and ideas behind the brand.</p>
+                        <h2 id="vw-inside-heading" class="vw-section-title">Câu chuyện Nike</h2>
+                        <p class="vw-section-subtitle">Khám phá những con người và ý tưởng kiến tạo nên thương hiệu.</p>
                     </div>
                     <div class="vw-section-actions">
                         <button type="button" class="vw-nav-btn" data-carousel-prev aria-label="Previous Inside Nike stories">
@@ -804,71 +708,71 @@
                     <a href="https://about.nike.com/en/magazine/the-handshake-that-started-it-all" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-01.png" alt="The Handshake That Started It All" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">The Handshake That Started It All</h3>
-                            <p class="vw-inside-card__desc">A peek behind the business deal that created Nike.</p>
+                            <h3 class="vw-inside-card__title">Cái bắt tay khởi nguồn tất cả</h3>
+                            <p class="vw-inside-card__desc">Hé lộ câu chuyện phía sau thương vụ tạo nên Nike.</p>
                         </div>
                     </a>
                     <a href="https://about.nike.com/en/magazine/a-decade-of-the-super-shoe-how-nike-redefined-speed" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-02.png" alt="A Decade of the Super Shoe" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">A Decade of the Super Shoe</h3>
-                            <p class="vw-inside-card__desc">Ten years ago, Nike set out to redefine speed.</p>
+                            <h3 class="vw-inside-card__title">Một thập kỷ của Siêu giày chạy bộ</h3>
+                            <p class="vw-inside-card__desc">Mười năm trước, Nike bắt đầu hành trình tái định nghĩa tốc độ.</p>
                         </div>
                     </a>
                     <a href="https://about.nike.com/en/magazine/bill-bowerman-nike-s-original-innovator" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-03.png" alt="Bill Bowerman: Nike's Original Innovator" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">Bill Bowerman: Nike's Original Innovator</h3>
-                            <p class="vw-inside-card__desc">The co-founder's quest for ingenuity continues.</p>
+                            <h3 class="vw-inside-card__title">Bill Bowerman: Nhà tiên phong sáng tạo của Nike</h3>
+                            <p class="vw-inside-card__desc">Hành trình đổi mới không ngừng của người đồng sáng lập.</p>
                         </div>
                     </a>
                     <a href="https://about.nike.com/en/magazine/nike-swoosh-logo-history" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-04.png" alt="The Nike Swoosh Logo" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">The Nike Swoosh Logo</h3>
-                            <p class="vw-inside-card__desc">From humble beginnings to global icon.</p>
+                            <h3 class="vw-inside-card__title">Biểu tượng Nike Swoosh</h3>
+                            <p class="vw-inside-card__desc">Từ khởi đầu khiêm tốn đến biểu tượng toàn cầu.</p>
                         </div>
                     </a>
                     <a href="https://about.nike.com/en/magazine/how-nike-created-apex-and-its-next-prototypes-with-elite-athletes" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-05.png" alt="How the World's Fastest Runners Shaped Nike Apex" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">How the World's Fastest Runners Shaped Nike Apex</h3>
-                            <p class="vw-inside-card__desc">Elite athletes team with Nike experts to make the impossible possible.</p>
+                            <h3 class="vw-inside-card__title">Cách những chân chạy nhanh nhất thế giới định hình Nike Apex</h3>
+                            <p class="vw-inside-card__desc">Các vận động viên hàng đầu hợp tác cùng chuyên gia Nike biến điều không thể thành có thể.</p>
                         </div>
                     </a>
                     <a href="https://about.nike.com/en/magazine/nike-moon-shoe-waffle-iron-true-history" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-06.png" alt="From Waffle Iron to World Stage" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">From Waffle Iron to World Stage</h3>
-                            <p class="vw-inside-card__desc">The true story of the Moon Shoe.</p>
+                            <h3 class="vw-inside-card__title">Từ khuôn bánh Waffle đến đấu trường thế giới</h3>
+                            <p class="vw-inside-card__desc">Câu chuyện có thật đằng sau đôi Moon Shoe.</p>
                         </div>
                     </a>
                     <a href="https://about.nike.com/en/magazine/how-nike-created-the-pegasus-running-shoe" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-07.png" alt="The Origin of a Running Workhorse" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">The Origin of a Running Workhorse</h3>
-                            <p class="vw-inside-card__desc">How Pegasus became an icon.</p>
+                            <h3 class="vw-inside-card__title">Nguồn gốc của chiến mã đường chạy</h3>
+                            <p class="vw-inside-card__desc">Cách dòng Pegasus trở thành biểu tượng.</p>
                         </div>
                     </a>
                     <a href="https://about.nike.com/en/magazine/how-steve-prefontaine-set-the-pace-for-nike" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-08.png" alt="How Steve Prefontaine Set the Pace for Nike" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">How Steve Prefontaine Set the Pace for Nike</h3>
-                            <p class="vw-inside-card__desc">The legend inspired up-and-coming runners to give it their all.</p>
+                            <h3 class="vw-inside-card__title">Steve Prefontaine và nhịp chạy định hình Nike</h3>
+                            <p class="vw-inside-card__desc">Huyền thoại truyền cảm hứng cho thế hệ vận động viên trẻ bứt phá hết mình.</p>
                         </div>
                     </a>
                     <a href="https://about.nike.com/en/magazine/the-birth-of-acg-the-summit-that-launched-a-legacy" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-09.png" alt="The Summit That Launched a Legacy" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">The Summit That Launched a Legacy</h3>
-                            <p class="vw-inside-card__desc">The wild moment that sparked All Conditions Gear.</p>
+                            <h3 class="vw-inside-card__title">Đỉnh cao khởi nguồn một di sản</h3>
+                            <p class="vw-inside-card__desc">Khoảnh khắc tạo nên dòng All Conditions Gear (ACG).</p>
                         </div>
                     </a>
                     <a href="https://about.nike.com/en/magazine/how-nike-built-its-world-headquarters" target="_blank" rel="noopener noreferrer" class="vw-inside-card">
                         <div class="vw-inside-card__media"><img src="${env}/images/nike-official/inside/inside-10.png" alt="The Definitive History of Nike's World Campus" loading="lazy"></div>
                         <div>
-                            <h3 class="vw-inside-card__title">The Definitive History of Nike's World Campus</h3>
-                            <p class="vw-inside-card__desc">From a basement laundry room to a vast global HQ.</p>
+                            <h3 class="vw-inside-card__title">Lịch sử hình thành trụ sở Nike World Campus</h3>
+                            <p class="vw-inside-card__desc">Từ căn hầm nhỏ đến đại bản doanh toàn cầu.</p>
                         </div>
                     </a>
                 </div>

@@ -32,4 +32,15 @@ public class HomeService {
             return new RunningSectionView(null, "Giày chạy bộ", List.of());
         }
     }
+
+    public List<ProductListItemView> getTravelEssentials() {
+        try {
+            Pageable pageable = PageRequest.of(0, 10, Sort.by("id").ascending());
+            return productRepository.findProductListByType("Travel Essentials", pageable)
+                    .map(productQueryResponseMapper::toProductListItemView)
+                    .getContent();
+        } catch (Exception ex) {
+            return List.of();
+        }
+    }
 }

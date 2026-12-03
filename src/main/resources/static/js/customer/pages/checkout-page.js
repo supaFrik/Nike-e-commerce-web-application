@@ -85,7 +85,8 @@
 
   function updateShippingSummary() {
     const selected = currentShippingRadio();
-    const shippingCost = parseFloat(selected?.dataset.cost || "0") || 0;
+    const rawCost = parseFloat(selected?.dataset.cost || "0") || 0;
+    const shippingCost = (selected?.value === "STANDARD" && subtotalValue >= 5000000) ? 0 : rawCost;
     const total = subtotalValue + shippingCost - discountValue;
 
     document.querySelectorAll(".delivery-option").forEach((option) => option.classList.remove("selected"));

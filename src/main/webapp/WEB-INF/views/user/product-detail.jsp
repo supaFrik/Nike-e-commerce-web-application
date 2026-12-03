@@ -9,6 +9,8 @@
 <c:set var="hasColors" value="${not empty product.colors}" />
 <c:set var="isProductUnavailable" value="${product.productStatus == 'OUT_OF_STOCK' or product.productStatus == 'DISCONTINUED' or product.productStatus == 'DRAFT'}" />
 <c:set var="hasSale" value="${not empty product.salePrice and product.salePrice lt product.price}" />
+<c:set var="lowerName" value="${fn:toLowerCase(product.name)}" />
+<c:set var="isFootwear" value="${fn:contains(lowerName, 'shoe') or fn:contains(lowerName, 'air ') or fn:contains(lowerName, 'jordan') or fn:contains(lowerName, 'dunk') or fn:contains(lowerName, 'pegasus') or fn:contains(lowerName, 'vomero') or fn:contains(lowerName, 'mercurial') or fn:contains(lowerName, 'cortez') or fn:contains(lowerName, 'blazer') or fn:contains(lowerName, 'metcon') or fn:contains(lowerName, 'shox') or fn:contains(lowerName, 'waffle') or fn:contains(lowerName, 'mule') or fn:contains(lowerName, 'kobe') or fn:contains(lowerName, 'lebron') or fn:contains(lowerName, 'sabrina') or fn:contains(lowerName, 'tatum') or fn:contains(lowerName, 'giannis') or fn:contains(lowerName, 'caitlin')}" />
 <c:if test="${hasSale}">
     <c:set var="discountAmount" value="${product.price - product.salePrice}" />
     <c:set var="discountPercent" value="${((product.price - product.salePrice) * 100) / product.price}" />
@@ -32,7 +34,7 @@
     <title>${product.name} - Nike</title>
 
     <jsp:include page="/WEB-INF/views/user/layout/css.jsp" />
-        <link rel="stylesheet" href="${env}/css/customer/product-detail/index.css">
+        <link rel="stylesheet" href="${env}/css/customer/product-detail/index.css?v=nike20261203e">
     <script src="${env}/js/customer/components/add-to-cart.js?v=nike20261201g"></script>
 </head>
 <body class="product-detail-page is-loading">
@@ -78,6 +80,23 @@
 
 <main class="product-detail" role="main" aria-labelledby="product-title">
     <div class="container">
+        <div class="pdp-mobile-header">
+            <h1 class="product-title">${product.name}</h1>
+            <p class="product-subtitle">${product.categoryName}</p>
+            <div class="product-price-block">
+                <div class="product-price">
+                    <c:choose>
+                        <c:when test="${hasSale}">
+                            <span class="sale-price">${cfmt:format(product.salePrice)}</span>
+                            <span class="original-price">${cfmt:format(product.price)}</span>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="regular-price">${cfmt:format(product.price)}</span>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </div>
+        </div>
         <div class="product-layout">
             <section class="product-images" role="region" aria-labelledby="product-images-title">
                 <h2 id="product-images-title" class="sr-only">Hình ảnh sản phẩm</h2>
@@ -126,6 +145,9 @@
                                 </c:otherwise>
                             </c:choose>
 
+                            <button type="button" class="image-zoom-btn" id="open-zoom-button" aria-label="Phóng to ảnh sản phẩm">
+                                <i class="fas fa-search-plus" aria-hidden="true"></i>
+                            </button>
                             <div class="image-nav-controls" aria-label="Gallery navigation">
                                 <button type="button" class="image-nav-btn" id="prev-image-button" aria-label="Previous image">
                                     <i class="fas fa-chevron-left" aria-hidden="true"></i>
@@ -161,7 +183,7 @@
                                     <c:when test="${product.productStatus == 'OUT_OF_STOCK'}">Hết hàng</c:when>
                                     <c:when test="${product.productStatus == 'DISCONTINUED'}">Ngừng mở bán</c:when>
                                     <c:when test="${product.productStatus == 'DRAFT'}">Sắp ra mắt</c:when>
-                                    <c:otherwise><c:out value="${hasSale ? 'Member Exclusive' : 'Recycled Materials'}" /></c:otherwise>
+                                    <c:otherwise><c:out value="${hasSale ? 'Độc quyền thành viên' : 'Chất liệu tái chế'}" /></c:otherwise>
                                 </c:choose>
                             </span>
                         </div>
@@ -194,7 +216,7 @@
                                         Tiết kiệm ${cfmt:format(discountAmount)}
                                     </span>
                                     <span class="price-discount">
-                                        <fmt:formatNumber value="${discountPercent}" type="number" maxFractionDigits="0"/>% giảm
+                                        <fmt:formatNumber value="${discountPercent}" type="number" maxFractionDigits="0"/>% giảm giá
                                     </span>
                                 </div>
                             </c:if>
@@ -262,10 +284,7 @@
                                         </c:choose>
                                     </button>
                                 </c:forEach>
-                                    <button type="button" class="color-btn color-option design-your-own" aria-label="Thiết kế màu riêng">
-                                    <span class="design-ring" aria-hidden="true"></span>
-                                    <span class="design-copy">Thiết kế<br>riêng</span>
-                                </button>
+                                    
                             </div>
                                 <div class="sold-out-colour-alert" id="sold-out-colour-alert" role="status" <c:if test="${not selectedColorSoldOut}">hidden</c:if>>
                                 <strong>Hết hàng:</strong> Màu này hiện không có sẵn.
@@ -275,11 +294,11 @@
                         <div class="size-selection" role="group" aria-labelledby="size-selection-title">
                             <div class="selection-head size-header">
                                 <div>
-                                     <h4 id="size-selection-title">Chọn size</h4>
+                                     <h4 id="size-selection-title">Chọn kích cỡ</h4>
                                 </div>
                                  <button type="button" class="size-guide-btn" aria-label="Mở hướng dẫn chọn size">
                                      <i class="fas fa-ruler-combined" aria-hidden="true"></i>
-                                     Hướng dẫn chọn size
+                                     Hướng dẫn chọn kích cỡ
                                  </button>
                             </div>
 
@@ -342,7 +361,7 @@
                                 data-product-price="${hasSale ? cfmt:format(product.salePrice) : cfmt:format(product.price)}"
                                 data-product-img="${selectedMainImage != null ? selectedMainImage.path : env.concat('/images/products/default-product.avif')}">
                             <span class="wishlist-btn-content">
-                                <span class="wishlist-text">Favourite</span>
+                                <span class="wishlist-text">Yêu thích</span>
                                 <svg class="wishlist-heart-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                                 </svg>
@@ -378,7 +397,7 @@
                             <li>Quốc gia/Khu vực xuất xứ: Indonesia</li>
                         </ul>
 
-                        <a href="#product-story" class="product-details-link">Xem chi tiết sản phẩm</a>
+                        
                     </div>
 
                     <div class="product-accordion-list">
@@ -401,13 +420,30 @@
                             <p>Đơn hàng được xử lý và giao từ Thứ Hai đến Thứ Sáu (không bao gồm ngày lễ)</p>
                             <p>Thành viên Nike được miễn phí trả hàng.</p>
                         </div>
-                        <button type="button" class="product-accordion-row">
+                        <button type="button"
+                                class="product-accordion-row"
+                                id="reviews-toggle"
+                                aria-expanded="false"
+                                aria-controls="reviews-panel">
                             <span>Đánh giá (24)</span>
                             <span class="accordion-review-meta">
                                 <span class="review-stars" aria-hidden="true">★★★★★</span>
                                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
                             </span>
                         </button>
+                        <div class="product-accordion-panel" id="reviews-panel" role="region" aria-labelledby="reviews-toggle" hidden>
+                            <div class="pdp-reviews-summary">
+                                <div><strong>4.8 / 5.0</strong> · 24 đánh giá đã xác minh</div>
+                                <div class="pdp-review-item">
+                                    <div class="pdp-review-meta">Minh K. · ★★★★★ · Đã xác minh</div>
+                                    <p>Form chuẩn, chất liệu hoàn thiện sắc nét và giao hàng đúng hẹn.</p>
+                                </div>
+                                <div class="pdp-review-item">
+                                    <div class="pdp-review-meta">Thảo N. · ★★★★★ · Đã xác minh</div>
+                                    <p>Đúng size, mang rất thoải mái cho hoạt động hàng ngày.</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -415,48 +451,7 @@
     </div>
 </main>
 
-<section class="product-story" id="product-story" aria-labelledby="product-story-title">
-    <div class="container">
-        <h2 class="product-story-title" id="product-story-title">Responsive full-length cushioning sculpted to energise an icon.</h2>
 
-        <div class="story-feature-grid">
-            <div class="story-feature-item">
-                <div class="story-feature-icon"><i class="fas fa-road" aria-hidden="true"></i></div>
-                <span class="story-feature-label">Engineered For</span>
-                <strong class="story-feature-value">${product.categoryName}</strong>
-            </div>
-            <div class="story-feature-item">
-                <div class="story-feature-icon"><i class="fas fa-shoe-prints" aria-hidden="true"></i></div>
-                <span class="story-feature-label">Cushioning</span>
-                <strong class="story-feature-value">Responsive</strong>
-            </div>
-            <div class="story-feature-item">
-                <div class="story-feature-icon"><i class="fas fa-feather-alt" aria-hidden="true"></i></div>
-                <span class="story-feature-label">Shoe Weight</span>
-                <strong class="story-feature-value">Approx. 243g</strong>
-            </div>
-            <div class="story-feature-item">
-                <div class="story-feature-icon"><i class="fas fa-ruler-vertical" aria-hidden="true"></i></div>
-                <span class="story-feature-label">Heel-to-Toe Drop</span>
-                <strong class="story-feature-value">10mm</strong>
-            </div>
-        </div>
-
-        <button type="button" class="story-spec-toggle">
-            <span>Tech Specs</span>
-            <i class="fas fa-chevron-down" aria-hidden="true"></i>
-        </button>
-
-        <div class="story-copy">
-            <h3>What's New?</h3>
-            <ul>
-                <li>Greater toe spring than previous models due to an updated silhouette that increases the curve of the toe box.</li>
-                <li>Full-length Air Zoom unit compared to forefoot and heel units in previous models.</li>
-                <li>Designed to keep transitions smooth and energetic throughout everyday mileage.</li>
-            </ul>
-        </div>
-    </div>
-</section>
 
 <section class="social-section pdp-wearing-section" aria-labelledby="wearing-title">
     <div class="container">
@@ -466,8 +461,7 @@
                 <p>Tải ảnh của bạn hoặc tag @Nike trên Instagram để có cơ hội được giới thiệu.</p>
             </div>
             <div class="wearing-head-actions">
-                <button type="button" class="upload-btn">Tải ảnh lên</button>
-                <div class="wearing-carousel-controls">
+                                <div class="wearing-carousel-controls">
                     <button type="button" class="carousel-arrow-btn" id="wearingPrevBtn" aria-label="Ảnh trước">
                         <i class="fas fa-chevron-left" aria-hidden="true"></i>
                     </button>
@@ -511,14 +505,86 @@
                     <img src="${env}/images/social/Leeho.png" alt="Street style with Nike sneakers" loading="lazy">
                     <span>@leeho</span>
                 </article>
-                <article class="wearing-upload-card">
-                    <strong>Hãy là một trong những người đầu tiên chia sẻ phong cách của bạn.</strong>
-                    <span aria-hidden="true">+</span>
-                </article>
+                
             </div>
         </div>
     </div>
 </section>
+
+<c:if test="${not empty relatedProducts}">
+<section class="pdp-related-section" aria-labelledby="pdp-related-title">
+    <div class="container">
+        <div class="pdp-related-head">
+            <h2 id="pdp-related-title">Có thể bạn cũng thích</h2>
+            <div class="wearing-carousel-controls">
+                <button type="button" class="carousel-arrow-btn" id="relatedPrevBtn" aria-label="Sản phẩm trước">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="carousel-arrow-btn" id="relatedNextBtn" aria-label="Sản phẩm tiếp theo">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+        <div class="pdp-related-carousel-wrapper" id="relatedCarouselWrapper">
+            <div class="pdp-related-track">
+                <c:forEach var="rel" items="${relatedProducts}">
+                    <a class="pdp-related-card" href="${env}/product-detail?id=${rel.id}">
+                        <div class="pdp-related-card__img">
+                            <img src="${not empty rel.heroImg ? rel.heroImg : env.concat('/images/products/product-1.jpg')}" alt="${fn:escapeXml(rel.name)}" loading="lazy">
+                        </div>
+                        <div class="pdp-related-card__title"><c:out value="${rel.name}" /></div>
+                        <div class="pdp-related-card__sub"><c:out value="${rel.categoryName}" /></div>
+                        <div class="pdp-related-card__price">${cfmt:format(rel.hasSale ? rel.salePrice : rel.price)}</div>
+                    </a>
+                </c:forEach>
+            </div>
+        </div>
+    </div>
+</section>
+</c:if>
+
+<div class="pdp-mobile-sticky-cta">
+    <button id="mobile-sticky-add-to-cart" class="btn btn-primary btn-full add-to-cart" type="button" <c:if test="${ssrActionDisabled}">disabled="disabled"</c:if>>
+        <c:choose>
+            <c:when test="${product.productStatus == 'DISCONTINUED'}">Ngừng mở bán</c:when>
+            <c:when test="${product.productStatus == 'DRAFT'}">Sắp ra mắt</c:when>
+            <c:when test="${product.productStatus == 'OUT_OF_STOCK' or selectedColorSoldOut}">Hết hàng</c:when>
+            <c:otherwise>Thêm vào giỏ hàng</c:otherwise>
+        </c:choose>
+    </button>
+</div>
+
+<div class="pdp-modal-backdrop" id="pdp-zoom-modal" role="dialog" aria-modal="true" aria-label="Phóng to ảnh sản phẩm" hidden>
+    <div class="pdp-modal-dialog pdp-zoom-dialog">
+        <button type="button" class="pdp-modal-close" id="close-zoom-button" aria-label="Đóng ảnh phóng to">
+            <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+        <img id="pdp-zoom-image" src="" alt="">
+    </div>
+</div>
+
+<div class="pdp-modal-backdrop" id="pdp-size-guide-modal" role="dialog" aria-modal="true" aria-labelledby="size-guide-modal-title" hidden>
+    <div class="pdp-modal-dialog">
+        <button type="button" class="pdp-modal-close" id="close-size-guide-button" aria-label="Đóng bảng size">
+            <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+        <h3 id="size-guide-modal-title" style="margin:0 0 8px;">Hướng dẫn chọn kích cỡ Nike</h3>
+        <p style="margin:0;color:#707072;font-size:14px;">Đo chiều dài bàn chân hoặc vòng ngực/eo để chọn kích cỡ phù hợp.</p>
+        <table class="pdp-size-table">
+            <thead>
+                <tr><th>EU (Giày)</th><th>US Nam</th><th>US Nữ</th><th>Chiều dài chân (cm)</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>EU 38.5</td><td>6</td><td>7.5</td><td>24.0</td></tr>
+                <tr><td>EU 40</td><td>7</td><td>8.5</td><td>25.0</td></tr>
+                <tr><td>EU 41</td><td>8</td><td>9.5</td><td>26.0</td></tr>
+                <tr><td>EU 42.5</td><td>9</td><td>10.5</td><td>27.0</td></tr>
+                <tr><td>EU 44</td><td>10</td><td>11.5</td><td>28.0</td></tr>
+                <tr><td>EU 45</td><td>11</td><td>12.5</td><td>29.0</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
 
 <jsp:include page="/WEB-INF/views/user/layout/footer.jsp" />
 
@@ -571,6 +637,6 @@
 }
 </template>
 <jsp:include page="/WEB-INF/views/user/layout/js.jsp" />
-<script src="${env}/js/customer/pages/product-detail-page.js?v=nike20261201g"></script>
+<script src="${env}/js/customer/pages/product-detail-page.js?v=nike20261203e"></script>
 </body>
 </html>

@@ -12,6 +12,13 @@
 .thumbnail-nav {
   display: grid;
   gap: 10px;
+  max-height: 578px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.thumbnail-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .thumbnail-item {
@@ -53,6 +60,24 @@
   display: flex;
   align-items: stretch;
   justify-content: stretch;
+  cursor: zoom-in;
+}
+
+.image-zoom-btn {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-tertiary);
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
 .main-image img {

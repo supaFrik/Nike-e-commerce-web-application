@@ -1108,20 +1108,7 @@ html.mobile-menu-scroll-lock {
   overscroll-behavior: none !important;
 }
 
-body.menu-open .header {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  transform: none !important;
-  will-change: auto !important;
-}
-
-.mobile-menu-overlay::before {
-  display: none !important;
-}
-
-/* Standalone Clean Backdrop */
+/* Standalone Clean Backdrop (must sit above .header z-index: 1100 and below .mobile-menu-overlay z-index: 1200) */
 .mobile-menu-backdrop {
   position: fixed !important;
   top: 0 !important;
@@ -1130,7 +1117,7 @@ body.menu-open .header {
   height: 100vh !important;
   height: 100dvh !important;
   background: rgba(0, 0, 0, 0.45) !important;
-  z-index: 1050 !important;
+  z-index: 1150 !important;
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
