@@ -9,6 +9,7 @@ import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
 import vn.demo.nike.shared.util.ProductImageUrlResolverUtil;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 
@@ -59,6 +60,28 @@ public class ProductQueryResponseMapper {
                 ProductImageUrlResolverUtil.toPublicUrl(product.getHeroImg()),
                 product.getColorCount(),
                 product.getColorHexes()
+        );
+    }
+
+    public ProductListItemView toProductListItemViewFromEntity(Product product) {
+        boolean hasSale = product.getSalePrice() != null && product.getSalePrice().compareTo(BigDecimal.ZERO) > 0;
+        String categoryName = product.getCategory() != null ? product.getCategory().getName() : "Uncategorized";
+        List<ProductColor> sortedColors = ProductImageSelector.sortColors(product);
+        String heroImg = ProductImageSelector.resolveProductMainImage(product);
+
+        return new ProductListItemView(
+                product.getId(),
+                product.getName(),
+                product.getPrice(),
+                product.getSalePrice(),
+                hasSale,
+                product.getProductStatus(),
+                product.getType(),
+                categoryName,
+                heroImg,
+                sortedColors.size(),
+                ProductImageSelector.extractColorHexes(product),
+                ProductImageSelector.extractColorThumbnails(product)
         );
     }
 

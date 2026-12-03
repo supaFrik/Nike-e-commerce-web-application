@@ -1,6 +1,5 @@
 package vn.demo.nike.features.admin.product.service;
 
-import org.springframework.web.multipart.MultipartFile;
 import vn.demo.nike.features.admin.product.model.ImageMetaData;
 
 public interface ProductImageStorageService {

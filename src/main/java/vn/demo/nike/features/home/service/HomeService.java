@@ -1,6 +1,7 @@
 package vn.demo.nike.features.home.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -19,7 +20,8 @@ public class HomeService {
     private final ProductRepository productRepository;
     private final ProductQueryResponseMapper productQueryResponseMapper;
 
-    public static volatile String runningSectionType = "Running Shoes";
+    @Value("${app.home.running-section-type:Running Shoes}")
+    private String runningSectionType = "Running Shoes";
 
     public RunningSectionView getRunningSection() {
         try {
