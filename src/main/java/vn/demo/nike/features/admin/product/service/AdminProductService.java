@@ -81,7 +81,7 @@ public class AdminProductService {
         productValidationService.validateCreateOrUpdateRequest(request, uploadedFiles, existingImages);
 
         Category category = findCategory(request.getCategoryId());
-        List<String> pathsToDelete = productCleanupService.collectProviderIdsToDelete(product, request, existingImages);
+        List<String> pathsToDelete = productCleanupService.collectProviderIdsToDelete(request, existingImages);
 
         if (!removedVariantIds.isEmpty()) {
             cartItemRepository.deleteByVariant_IdIn(removedVariantIds);
