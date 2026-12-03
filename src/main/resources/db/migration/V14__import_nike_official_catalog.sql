@@ -1,11 +1,36 @@
 -- V14: Import real Nike VN catalog (48 products/category with all colorways, gallery images, and size variants)
--- Clean up old synthetic Benchmark Product rows (verified 0 cart_items and 0 order_items references)
+-- Clean up old synthetic Benchmark Product rows safely (preserving any rows referenced by order_items or cart_items)
 
-DELETE pv FROM product_variants pv JOIN product_colors pc ON pv.color_id = pc.id JOIN products p ON pc.product_id = p.id WHERE p.name LIKE 'Benchmark Product %';
-DELETE pi FROM product_images pi JOIN product_colors pc ON pi.color_id = pc.id JOIN products p ON pc.product_id = p.id WHERE p.name LIKE 'Benchmark Product %';
-DELETE pc FROM product_colors pc JOIN products p ON pc.product_id = p.id WHERE p.name LIKE 'Benchmark Product %';
-DELETE psp FROM product_style_posts psp JOIN products p ON psp.product_id = p.id WHERE p.name LIKE 'Benchmark Product %';
-DELETE FROM products WHERE name LIKE 'Benchmark Product %';
+DELETE pv FROM product_variants pv
+JOIN product_colors pc ON pv.color_id = pc.id
+JOIN products p ON pc.product_id = p.id
+WHERE p.name LIKE 'Benchmark Product %'
+  AND NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.variant_id = pv.id)
+  AND NOT EXISTS (SELECT 1 FROM cart_items ci WHERE ci.variant_id = pv.id);
+
+DELETE pi FROM product_images pi
+JOIN product_colors pc ON pi.color_id = pc.id
+JOIN products p ON pc.product_id = p.id
+WHERE p.name LIKE 'Benchmark Product %'
+  AND NOT EXISTS (SELECT 1 FROM product_variants pv WHERE pv.color_id = pc.id);
+
+DELETE pc FROM product_colors pc
+JOIN products p ON pc.product_id = p.id
+WHERE p.name LIKE 'Benchmark Product %'
+  AND NOT EXISTS (SELECT 1 FROM product_variants pv WHERE pv.color_id = pc.id);
+
+DELETE psp FROM product_style_posts psp
+JOIN products p ON psp.product_id = p.id
+WHERE p.name LIKE 'Benchmark Product %'
+  AND NOT EXISTS (SELECT 1 FROM product_colors pc WHERE pc.product_id = p.id);
+
+DELETE FROM products
+WHERE name LIKE 'Benchmark Product %'
+  AND NOT EXISTS (SELECT 1 FROM product_colors pc WHERE pc.product_id = products.id);
+
+UPDATE products
+SET product_status = 'DISCONTINUED'
+WHERE name LIKE 'Benchmark Product %';
 
 INSERT INTO products (create_date, update_date, name, description, type, category_id, product_status, price, sale_price) SELECT NOW(6), NOW(6), 'Nike Pegasus Plus 2', 'Take responsive cushioning to the next level with the Pegasus Plus 2. With even higher energy return than its predecessor, it delivers a smooth, energised ride for everyday runs. Superlight ZoomX foam and an exposed forefoot Air Zoom unit team up for a propulsive sensation. Plus, it\'s updated with an accommodating fit and breathable upper for a comfortable, secure run.', 'Running', 1, 'ACTIVE', 4849000.00, NULL FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM products WHERE name = 'Nike Pegasus Plus 2');
 INSERT INTO product_colors (create_date, update_date, color_name, hex_code, display_order, product_id) SELECT NOW(6), NOW(6), 'Flash Crimson/Black/Light Smoke Grey/Metallic Silver', '#111111', 0, p.id FROM products p WHERE p.name = 'Nike Pegasus Plus 2' AND NOT EXISTS (SELECT 1 FROM product_colors pc WHERE pc.product_id = p.id AND pc.color_name = 'Flash Crimson/Black/Light Smoke Grey/Metallic Silver');

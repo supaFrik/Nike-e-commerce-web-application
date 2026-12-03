@@ -72,6 +72,7 @@ jobs:
             script: |
               cd /opt/Nike-e-commerce-web-application/
               docker compose pull
+              docker compose exec -T mysql-db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "${MYSQL_DATABASE:-nike_store}" -e "DELETE FROM flyway_schema_history WHERE success = 0;"' || true
               docker compose up -d --no-deps app
               echo "Waiting for the application to be ready..."
               for i in {1..30}; do
