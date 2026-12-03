@@ -120,4 +120,39 @@ class ProductFilterSpecificationBuilderTest {
         verify(cb, atLeastOnce()).and(any(Predicate[].class));
         verify(cb, times(2)).exists(any(Subquery.class));
     }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    @Test
+    void build_withEmptyFilterAndUnknownTokens_appliesOnlyBaselineStatusPredicate() {
+        ProductFilterSpecificationBuilder builder = new ProductFilterSpecificationBuilder();
+        ProductListService.ProductListFilter filter = ProductListService.ProductListFilter.builder()
+                .genders(List.of("UNKNOWN"))
+                .priceRanges(List.of("UNKNOWN_RANGE"))
+                .build();
+
+        Specification<Product> spec = builder.build(filter);
+
+        Root<Product> root = mock(Root.class);
+        CriteriaQuery<?> query = mock(CriteriaQuery.class);
+        CriteriaBuilder cb = mock(CriteriaBuilder.class);
+        Path statusPath = mock(Path.class);
+        Path salePricePath = mock(Path.class);
+        Path pricePath = mock(Path.class);
+        Predicate pred = mock(Predicate.class);
+
+        when(root.get("productStatus")).thenReturn(statusPath);
+        when(root.get("salePrice")).thenReturn(salePricePath);
+        when(root.get("price")).thenReturn(pricePath);
+        when(statusPath.in(any(Object[].class))).thenReturn(pred);
+        CriteriaBuilder.Coalesce<BigDecimal> coalesce = mock(CriteriaBuilder.Coalesce.class);
+        when(cb.<BigDecimal>coalesce()).thenReturn(coalesce);
+        when(coalesce.value(any(Expression.class))).thenReturn(coalesce);
+        when(cb.and(any(Predicate[].class))).thenReturn(pred);
+
+        Predicate result = spec.toPredicate(root, query, cb);
+
+        assertNotNull(result);
+        verify(cb, never()).exists(any(Subquery.class));
+        verify(root, never()).get("category");
+    }
 }

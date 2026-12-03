@@ -131,4 +131,40 @@ class ProductInventoryServiceTest {
 
         assertEquals(ProductStatus.ACTIVE, product.getProductStatus());
     }
+
+    @Test
+    void deductVariantStockForCheckout_rejectsOutOfStockAndDraftProducts() {
+        ProductVariant outOfStockVariant = variant(1L, 5, true);
+        buildProductWithVariants(ProductStatus.OUT_OF_STOCK, outOfStockVariant);
+        when(productVariantRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(outOfStockVariant));
+        assertThrows(InvalidCheckoutRequestException.class,
+                () -> inventoryService.deductVariantStockForCheckout(1L, 1));
+
+        ProductVariant draftVariant = variant(2L, 5, true);
+        buildProductWithVariants(ProductStatus.DRAFT, draftVariant);
+        when(productVariantRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(draftVariant));
+        assertThrows(InvalidCheckoutRequestException.class,
+                () -> inventoryService.deductVariantStockForCheckout(2L, 1));
+    }
+
+    @Test
+    void deductVariantStockForOrder_rejectsNonPurchasableProduct() {
+        ProductVariant v = variant(1L, 5, true);
+        buildProductWithVariants(ProductStatus.DISCONTINUED, v);
+        when(productVariantRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(v));
+
+        assertThrows(InvalidOrderStateException.class,
+                () -> inventoryService.deductVariantStockForOrder(1L, 1, 99L, OrderStatus.PENDING_PAYMENT));
+        assertEquals(5, v.getStock());
+    }
+
+    @Test
+    void updateVariantStock_clampsNegativeToZeroAndSaves() {
+        ProductVariant v = variant(1L, 10, true);
+
+        inventoryService.updateVariantStock(v, -3);
+
+        assertEquals(0, v.getStock());
+        verify(productVariantRepository).save(v);
+    }
 }
