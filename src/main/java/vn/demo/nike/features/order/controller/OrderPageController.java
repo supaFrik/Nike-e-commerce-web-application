@@ -21,6 +21,11 @@ public class OrderPageController {
     private final OrderPageViewService orderPageViewService;
     private final UserRepository userRepository;
 
+    @GetMapping({"", "/"})
+    public String listOrders() {
+        return "redirect:/profile?tab=orders";
+    }
+
     @GetMapping("/{id}")
     public String viewOrder(@PathVariable Long id, Model model) {
         Long currentUserId = currentUserProvider.getCurrentUserId();

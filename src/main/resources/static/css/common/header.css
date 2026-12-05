@@ -658,7 +658,64 @@ body.menu-open {
    ================================================== */
 
 /* Large Desktop */
-@media (max-width: 1180px) {
+/* Compact Desktop / Tablet Landscape (960px - 1180px): keep desktop nav visible like Nike.com */
+@media (max-width: 1180px) and (min-width: 960px) {
+  .nav-content {
+    gap: 12px;
+    padding: 0 24px;
+  }
+
+  .nav-center {
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .nav-menu {
+    gap: 6px;
+  }
+
+  .nav-link {
+    font-size: 14px;
+    padding: 8px 6px;
+    white-space: nowrap;
+  }
+
+  .nav-right {
+    gap: 8px;
+  }
+
+  .search-box {
+    width: 150px;
+  }
+
+  .search-input {
+    width: 100%;
+  }
+
+  .search-input:focus {
+    width: 100%;
+  }
+}
+
+/* Tablet Portrait & Mobile (<960px): switch to Nike.com single-tier mobile header + drawer */
+@media (max-width: 959px) {
+  .nav-left .logo {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .mobile-actions .icon-btn,
+  .mobile-menu-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
   .nav-center {
     display: none;
   }
@@ -1530,7 +1587,7 @@ body.menu-open .mobile-menu-backdrop {
   transition: visibility 0.15s ease;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 959px) {
   .mega-dropdown {
     display: none !important;
   }

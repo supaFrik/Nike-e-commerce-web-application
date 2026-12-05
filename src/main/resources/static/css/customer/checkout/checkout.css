@@ -1283,16 +1283,21 @@
 .promo-box-row {
     display: flex;
     gap: 10px;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .promo-box-input {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
     min-height: 44px;
     padding: 10px 14px;
     border: 1px solid #cccccc;
     border-radius: 8px;
     font-size: 14px;
     color: #111111;
+    box-sizing: border-box;
 }
 
 .promo-box-input:focus {
@@ -1301,6 +1306,8 @@
 }
 
 .promo-box-btn {
+    flex-shrink: 0;
+    min-height: 44px;
     padding: 0 20px;
     background: #ffffff;
     border: 1px solid #111111;
@@ -1310,6 +1317,7 @@
     color: #111111;
     cursor: pointer;
     transition: all 0.15s ease;
+    box-sizing: border-box;
 }
 
 .promo-box-btn:hover {
@@ -1797,4 +1805,82 @@
     object-fit: contain;
     filter: grayscale(1) brightness(1.2);
     opacity: 0.8;
+}
+
+@media (max-width: 767px) {
+    .checkout-main,
+    .nike-checkout-nav,
+    .nike-checkout-footer {
+        max-width: 100%;
+        overflow-x: clip;
+        box-sizing: border-box;
+    }
+
+    .checkout-main .container,
+    .checkout-content,
+    .checkout-left,
+    .checkout-right,
+    .card-details-box,
+    .order-summary-sidebar {
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .saved-address-toggle-btn,
+    .enter-address-manually-link {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cvv-help-trigger {
+        position: static;
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        margin-top: 6px;
+        padding: 0;
+        background: transparent;
+        font-size: 12px;
+    }
+
+    .nike-checkout-footer {
+        padding: 20px 16px;
+    }
+
+    .checkout-footer-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .checkout-footer-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .footer-links {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .footer-link {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+    }
+}
+
+@media (max-width: 360px) {
+    .promo-box-row {
+        flex-direction: column;
+    }
+
+    .promo-box-btn {
+        width: 100%;
+    }
 }

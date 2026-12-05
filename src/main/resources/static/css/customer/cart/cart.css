@@ -669,17 +669,22 @@
 
 .vnpay-quick-btn {
     width: 100%;
-    height: 48px;
+    min-height: 48px;
+    height: auto;
+    padding: 10px 16px;
     background: #ffffff;
     color: #111111;
     border: 1px solid #e5e5e5;
     border-radius: 9999px;
     font-size: 14px;
     font-weight: 500;
+    line-height: 1.35;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    text-align: center;
+    gap: 6px 8px;
     text-decoration: none;
     transition: border-color 0.15s ease, background-color 0.15s ease;
     box-sizing: border-box;
@@ -757,23 +762,63 @@
     }
 }
 
+@media (max-width: 768px) {
+    .summary-row,
+    .summary-line {
+        gap: 12px;
+    }
+
+    .carousel-arrow-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .learn-more-link,
+    .pickup-link,
+    .back-to-shop {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+}
+
 @media (max-width: 576px) {
     .cart-main {
         padding: 20px 0 60px;
+        overflow-x: clip;
     }
 
     .cart-item {
-        gap: 16px;
+        gap: 12px;
         padding: 20px 0;
+        align-items: flex-start;
     }
 
     .item-image {
-        width: 110px;
-        height: 110px;
+        width: 96px;
+        height: 96px;
+        flex-shrink: 0;
+    }
+
+    .item-details {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .item-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .item-info {
+        width: 100%;
+        min-width: 0;
     }
 
     .item-title {
         font-size: 14px;
+        overflow-wrap: anywhere;
     }
 
     .item-category,
@@ -784,18 +829,42 @@
 
     .item-price {
         font-size: 14px;
+        text-align: left;
+        white-space: normal;
+        margin-top: 2px;
+    }
+
+    .item-actions {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
     }
 
     .quantity-controls {
-        height: 32px;
-        padding: 2px 8px;
-        gap: 8px;
+        height: 44px;
+        padding: 0 4px;
+        gap: 2px;
+    }
+
+    .quantity-btn {
+        min-width: 36px;
+        min-height: 44px;
+        font-size: 13px;
     }
 
     .action-icon-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 15px;
+        min-width: 44px;
+        min-height: 44px;
+        width: 44px;
+        height: 44px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 360px) {
+    .item-image {
+        width: 80px;
+        height: 80px;
     }
 }
 

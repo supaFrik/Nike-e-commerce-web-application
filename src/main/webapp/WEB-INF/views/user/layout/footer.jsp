@@ -7,10 +7,17 @@
         <!-- Top Section: 3 Columns & Location -->
         <div class="nike-footer__main">
             <div class="nike-footer__columns">
-                <!-- Column 1: Resources -->
-                <div class="nike-footer__col">
-                    <h4 class="nike-footer__title">Tài nguyên</h4>
-                    <ul class="nike-footer__list">
+                <!-- Column 1: Resources (Expanded by default on mobile like Nike.com) -->
+                <div class="nike-footer__col is-open" data-footer-accordion>
+                    <h4 class="nike-footer__title">
+                        <button type="button" class="nike-footer__accordion-btn" aria-expanded="true" aria-controls="footer-col-resources">
+                            <span>Tài nguyên</span>
+                            <svg class="nike-footer__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                    </h4>
+                    <ul class="nike-footer__list" id="footer-col-resources">
                         <li><a href="${env}/" class="nike-footer__link">Tìm cửa hàng</a></li>
                         <li><a href="${env}/login" class="nike-footer__link">Trở thành hội viên</a></li>
                         <li><a href="${env}/products/list" class="nike-footer__link">Công cụ tìm giày chạy bộ</a></li>
@@ -21,9 +28,16 @@
                 </div>
 
                 <!-- Column 2: Help -->
-                <div class="nike-footer__col">
-                    <h4 class="nike-footer__title">Trợ giúp</h4>
-                    <ul class="nike-footer__list">
+                <div class="nike-footer__col" data-footer-accordion>
+                    <h4 class="nike-footer__title">
+                        <button type="button" class="nike-footer__accordion-btn" aria-expanded="false" aria-controls="footer-col-help">
+                            <span>Trợ giúp</span>
+                            <svg class="nike-footer__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                    </h4>
+                    <ul class="nike-footer__list" id="footer-col-help">
                         <li><a href="${env}/contact" class="nike-footer__link">Nhận trợ giúp</a></li>
                         <li><a href="${env}/orders" class="nike-footer__link">Tình trạng đơn hàng</a></li>
                         <li><a href="${env}/checkout" class="nike-footer__link">Giao hàng</a></li>
@@ -34,9 +48,16 @@
                 </div>
 
                 <!-- Column 3: Company -->
-                <div class="nike-footer__col">
-                    <h4 class="nike-footer__title">Công ty</h4>
-                    <ul class="nike-footer__list">
+                <div class="nike-footer__col" data-footer-accordion>
+                    <h4 class="nike-footer__title">
+                        <button type="button" class="nike-footer__accordion-btn" aria-expanded="false" aria-controls="footer-col-company">
+                            <span>Công ty</span>
+                            <svg class="nike-footer__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                    </h4>
+                    <ul class="nike-footer__list" id="footer-col-company">
                         <li><a href="${env}/" class="nike-footer__link">Về Nike</a></li>
                         <li><a href="${env}/" class="nike-footer__link">Tin tức</a></li>
                         <li><a href="${env}/" class="nike-footer__link">Tuyển dụng</a></li>
@@ -89,3 +110,18 @@
         </div>
     </div>
 </footer>
+<script>
+(function () {
+    var cols = document.querySelectorAll('[data-footer-accordion]');
+    if (!cols.length) return;
+    cols.forEach(function (col) {
+        var btn = col.querySelector('.nike-footer__accordion-btn');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            if (window.innerWidth >= 768) return;
+            var isOpen = col.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    });
+})();
+</script>

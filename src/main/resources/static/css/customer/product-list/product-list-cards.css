@@ -229,11 +229,19 @@ figure {
 .product-card__color-thumbs {
     display: flex;
     align-items: center;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 4px;
     margin: 8px 0 4px;
     min-height: 36px;
+    max-width: 100%;
     overflow: hidden;
+}
+
+@media (max-width: 1199px) and (min-width: 1024px) {
+    .product-card__color-thumb {
+        width: 28px;
+        height: 28px;
+    }
 }
 
 .product-card__color-thumb {

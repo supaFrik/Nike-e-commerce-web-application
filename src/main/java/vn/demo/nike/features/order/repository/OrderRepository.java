@@ -6,9 +6,13 @@ import org.springframework.data.jpa.repository.Query;
 import vn.demo.nike.features.order.entity.Order;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
+
+    @EntityGraph(attributePaths = "items")
+    List<Order> findAllByUser_IdOrderByCreateDateDesc(Long userId);
 
     @EntityGraph(attributePaths = "items")
     Optional<Order> findTopByUser_IdOrderByCreateDateDesc(Long userId);

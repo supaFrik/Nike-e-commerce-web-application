@@ -288,16 +288,21 @@
     });
 
     const inlineAddBtn = document.getElementById("add-to-cart-button");
-    if (inlineAddBtn && "IntersectionObserver" in window) {
-      const stickyObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            document.body.classList.toggle("pdp-sticky-cta-visible", !entry.isIntersecting);
-          });
-        },
-        { threshold: 0.1 }
-      );
-      stickyObserver.observe(inlineAddBtn);
+    if (inlineAddBtn) {
+      const updateStickyCtaVisibility = () => {
+        if (window.innerWidth > 960) {
+          document.body.classList.remove("pdp-sticky-cta-visible");
+          return;
+        }
+        const rect = inlineAddBtn.getBoundingClientRect();
+        // Nike.com pattern: show sticky CTA only while inline CTA is still below the viewport;
+        // hide once the user reaches the inline CTA, reviews, recommendations, or footer.
+        const shouldShow = rect.top > window.innerHeight;
+        document.body.classList.toggle("pdp-sticky-cta-visible", shouldShow);
+      };
+      updateStickyCtaVisibility();
+      window.addEventListener("scroll", updateStickyCtaVisibility, { passive: true });
+      window.addEventListener("resize", updateStickyCtaVisibility, { passive: true });
     }
 
     document.getElementById("prev-image-button")?.addEventListener("click", () => {

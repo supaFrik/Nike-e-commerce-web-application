@@ -39,8 +39,8 @@
     }
 }
 
-/* Navigation Responsive - Large Tablets and Below */
-@media (max-width: 992px) {
+/* Navigation Responsive - Match Nike.com 960px mobile header switch */
+@media (max-width: 959px) {
     .nav-center {
         display: none;
     }
@@ -1211,7 +1211,9 @@ body.mobile-filters-open {
         gap: 10px;
         overflow-x: auto;
         white-space: nowrap;
-        padding-bottom: 2px;
+        padding: 2px 16px 4px 0;
+        -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 90%, transparent 100%);
     }
 
     .mobile-filter-btn,
@@ -1221,7 +1223,7 @@ body.mobile-filters-open {
         justify-content: center;
         gap: 8px;
         flex: 0 0 auto;
-        min-height: 42px;
+        min-height: 44px;
         padding: 0 16px;
         border: 1px solid var(--nike-color-hairline-soft);
         border-radius: 999px;
@@ -1234,7 +1236,8 @@ body.mobile-filters-open {
     }
 
     .mobile-filter-btn {
-        width: 42px;
+        width: 44px;
+        min-width: 44px;
         padding: 0;
         font-size: 0;
     }

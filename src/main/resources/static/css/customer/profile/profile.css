@@ -1,158 +1,1136 @@
-/* Profile Header */
-.profile-header {
-    display: flex;
-    align-items: center;
-    gap: var(--size-spacing-l);
-    padding: var(--size-spacing-xxl) 0 var(--size-spacing-l) 0;
+/* =============================================================================
+   NIKE OFFICIAL MEMBER PROFILE PAGE
+   Baseline: https://www.nike.com/vn/membership & Nike Member Hub
+   Gutters: 48px desktop / 24px mobile | 4:5 portrait benefit cards | >=44px mobile targets
+   ============================================================================= */
+
+.nike-profile-page {
+  background: #ffffff;
+  color: #111111;
 }
 
-.profile-avatar {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    background: var(--color-grey-200);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--font-size-xxxl);
-    color: var(--color-grey-400);
-    flex-shrink: 0;
+.nike-profile-main {
+  background: #ffffff;
+  padding-bottom: 84px;
+  overflow-x: clip;
 }
 
-.profile-info {
-    display: flex;
+/* Sticky / Centered Member Sub-Navigation */
+.profile-subnav-wrap {
+  border-bottom: 1px solid #e5e5e5;
+  background: #ffffff;
+}
+
+.profile-subnav {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.profile-subnav::-webkit-scrollbar {
+  display: none;
+}
+
+.profile-subnav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 0 4px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #707072;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.profile-subnav__link:hover,
+.profile-subnav__link.is-active {
+  color: #111111;
+}
+
+.profile-subnav__link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #111111;
+}
+
+.profile-subnav__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: #f5f5f5;
+  color: #111111;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Main Container (48px Desktop Gutters) */
+.nike-profile-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 48px 48px 0;
+  box-sizing: border-box;
+}
+
+/* Member Hero Identity */
+.member-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.member-hero__identity {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.member-hero__avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #f5f5f5;
+  border: 1px solid #e5e5e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 600;
+  color: #111111;
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+
+.member-hero__copy {
+  min-width: 0;
+}
+
+.member-hero__name {
+  margin: 0 0 6px;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 500;
+  color: #111111;
+  letter-spacing: -0.02em;
+}
+
+.member-hero__since {
+  margin: 0;
+  font-size: 15px;
+  color: #707072;
+}
+
+.member-hero__actions {
+  flex-shrink: 0;
+}
+
+/* Shared Nike Pills & Text Buttons */
+.nike-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.nike-pill-btn--dark {
+  background: #111111;
+  color: #ffffff;
+}
+
+.nike-pill-btn--dark:hover {
+  background: #333333;
+}
+
+.nike-pill-btn--light {
+  min-height: 36px;
+  padding: 0 20px;
+  background: #ffffff;
+  color: #111111;
+}
+
+.nike-pill-btn--light:hover {
+  background: #e5e5e5;
+}
+
+.nike-pill-btn--outline {
+  background: #ffffff;
+  color: #111111;
+  border-color: #cacacb;
+}
+
+.nike-pill-btn--outline:hover {
+  border-color: #111111;
+}
+
+.profile-text-btn {
+  background: transparent;
+  border: none;
+  padding: 8px 4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: #111111;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.profile-text-btn:hover {
+  color: #707072;
+}
+
+.nike-underline-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #111111;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.nike-underline-link:hover {
+  color: #707072;
+}
+
+/* Panels & Sections */
+.profile-panel {
+  display: none;
+}
+
+.profile-panel.is-active {
+  display: block;
+}
+
+.profile-section {
+  padding-top: 56px;
+}
+
+.profile-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.profile-section__title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: #111111;
+}
+
+/* Interests Section */
+.interests-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid #e5e5e5;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.interests-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.interests-tab {
+  position: relative;
+  background: transparent;
+  border: none;
+  min-height: 44px;
+  padding: 0 2px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #707072;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.interests-tab:hover,
+.interests-tab.is-active {
+  color: #111111;
+}
+
+.interests-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #111111;
+}
+
+.interests-desc {
+  margin: 0 0 24px;
+  font-size: 15px;
+  color: #707072;
+  max-width: 640px;
+}
+
+.interests-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.interest-card {
+  min-height: 120px;
+  padding: 20px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.interest-card__cat {
+  font-size: 12px;
+  font-weight: 500;
+  color: #707072;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.interest-card__name {
+  font-size: 18px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.interest-card--add {
+  background: #ffffff;
+  border: 1.5px dashed #cacacb;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  color: #111111;
+}
+
+.interest-card--add:hover {
+  border-color: #111111;
+  background: #fafafa;
+}
+
+.interest-card__plus {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.interest-card__add-label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Favourites Preview Strip */
+.profile-favourites-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-fav-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+
+.profile-fav-card__img-wrap {
+  aspect-ratio: 1 / 1;
+  background: #f5f5f5;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.profile-fav-card__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-fav-card__name {
+  font-size: 15px;
+  font-weight: 500;
+  color: #111111;
+  margin: 0 0 4px;
+}
+
+.profile-fav-card__price {
+  font-size: 14px;
+  color: #707072;
+  margin: 0;
+}
+
+/* Member Benefits 4:5 Portrait Carousel (Exact Nike.com Proportions) */
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.carousel-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: #f5f5f5;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.carousel-circle-btn:hover {
+  background: #e5e5e5;
+}
+
+.benefits-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.benefit-card {
+  position: relative;
+  flex: 0 0 calc((100% - 24px) / 3.15);
+  aspect-ratio: 4 / 5;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #111111;
+  scroll-snap-align: start;
+}
+
+.benefit-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.benefit-card:hover img {
+  transform: scale(1.03);
+}
+
+.benefit-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(17, 17, 17, 0) 45%, rgba(17, 17, 17, 0.78) 100%);
+  pointer-events: none;
+}
+
+.benefit-card__content {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 32px;
+  z-index: 2;
+  color: #ffffff;
+}
+
+.benefit-card__eyebrow {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  opacity: 0.92;
+}
+
+.benefit-card__title {
+  margin: 0 0 18px;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+/* Nike Apps Section (3-col Desktop / 1-col Mobile) */
+.nike-apps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.nike-app-card {
+  background: #f5f5f5;
+  border-radius: 6px;
+  padding: 48px 28px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.nike-app-card__badge {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.nike-app-card__badge--light {
+  background: #ffffff;
+}
+
+.nike-app-card__badge--dark {
+  background: #111111;
+}
+
+.nike-app-card__mark {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.nike-app-card__mark--dark {
+  color: #111111;
+}
+
+.nike-app-card__title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.nike-app-card__desc {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #707072;
+  max-width: 300px;
+}
+
+/* Inbox Tab */
+.inbox-filters {
+  display: flex;
+  gap: 8px;
+}
+
+.inbox-filter-pill {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: 1px solid #cacacb;
+  background: #ffffff;
+  color: #111111;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.inbox-filter-pill.is-active {
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+
+.inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inbox-card {
+  padding: 24px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.inbox-card.is-unread {
+  border-left: 4px solid #111111;
+  background: #fafafa;
+}
+
+.inbox-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #707072;
+}
+
+.inbox-card__category {
+  font-weight: 600;
+  color: #111111;
+}
+
+.inbox-card__title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.inbox-card__body {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #707072;
+}
+
+.inbox-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.inbox-read-btn {
+  background: transparent;
+  border: none;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 14px;
+  color: #707072;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Orders History Tab */
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-history-card {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 24px;
+  background: #ffffff;
+}
+
+.order-history-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 16px;
+}
+
+.order-history-card__code {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111111;
+  margin-right: 12px;
+}
+
+.order-history-card__date {
+  font-size: 14px;
+  color: #707072;
+}
+
+.order-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.order-status-pill--success {
+  background: #e8f5e9;
+  color: #007d48;
+}
+
+.order-status-pill--info {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.order-status-pill--warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.order-status-pill--danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.order-status-pill--neutral {
+  background: #f5f5f5;
+  color: #111111;
+}
+
+.order-history-card__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.order-history-card__item-name {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.order-history-card__extra {
+  font-weight: 400;
+  color: #707072;
+}
+
+.order-history-card__qty {
+  margin: 0;
+  font-size: 14px;
+  color: #707072;
+}
+
+.order-history-card__right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.order-history-card__total {
+  font-size: 17px;
+  font-weight: 600;
+  color: #111111;
+}
+
+/* Empty State */
+.profile-empty-state {
+  grid-column: 1 / -1;
+  padding: 48px 24px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  text-align: center;
+}
+
+.profile-empty-state__title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.profile-empty-state__desc {
+  margin: 0 auto 20px;
+  max-width: 440px;
+  font-size: 15px;
+  color: #707072;
+}
+
+/* Settings Tab */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-nav__btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #707072;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.settings-nav__btn:hover {
+  background: #f5f5f5;
+  color: #111111;
+}
+
+.settings-nav__btn.is-active {
+  background: #f5f5f5;
+  color: #111111;
+  font-weight: 600;
+}
+
+.settings-card {
+  display: none;
+  max-width: 720px;
+}
+
+.settings-card.is-active {
+  display: block;
+}
+
+.settings-card__title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.settings-card__desc {
+  margin: 0 0 24px;
+  font-size: 15px;
+  color: #707072;
+}
+
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.nike-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nike-form-group--full {
+  grid-column: 1 / -1;
+}
+
+.nike-form-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.nike-form-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #cacacb;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #111111;
+  background: #ffffff;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.nike-form-input:focus {
+  outline: none;
+  border-color: #111111;
+}
+
+.nike-form-input:disabled {
+  background: #f5f5f5;
+  color: #707072;
+  cursor: not-allowed;
+}
+
+.settings-feedback {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 20px;
+}
+
+.settings-feedback.is-success {
+  color: #007d48;
+}
+
+.settings-feedback.is-error {
+  color: #d30005;
+}
+
+.settings-actions {
+  margin-top: 20px;
+}
+
+/* Edit Interests Modal */
+.interests-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.56);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.interests-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.interests-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.interests-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.interests-modal__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.interests-modal__close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: #f5f5f5;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.interests-modal__desc {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #707072;
+}
+
+.interests-modal__body {
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 0 16px;
+}
+
+.interest-choice-pill {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: 1.5px solid #cacacb;
+  background: #ffffff;
+  color: #111111;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.interest-choice-pill.is-selected {
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+
+.interests-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}
+
+/* =============================================================================
+   RESPONSIVE BREAKPOINTS (Match Nike.com 960 / 768 / 480)
+   ============================================================================= */
+
+@media (max-width: 1024px) {
+  .profile-favourites-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .settings-layout {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .profile-subnav {
+    padding: 0 24px;
+    justify-content: flex-start;
+    gap: 24px;
+  }
+
+  .nike-profile-container {
+    padding: 28px 24px 0;
+  }
+
+  .member-hero {
     flex-direction: column;
-    gap: var(--size-spacing-xs);
-    flex: 1;
-}
+    align-items: flex-start;
+    padding-bottom: 32px;
+  }
 
-.profile-name {
-    font-size: var(--font-size-xl);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
-    margin: 0;
-}
+  .member-hero__avatar {
+    width: 68px;
+    height: 68px;
+    font-size: 22px;
+  }
 
-.profile-member {
-    font-size: var(--font-size-s);
-    color: var(--color-text-secondary);
-    margin: 0;
-}
+  .member-hero__name {
+    font-size: 24px;
+  }
 
-.profile-nav {
-    display: flex;
-    gap: var(--size-spacing-xl);
-    font-size: var(--font-size-s);
-    border-bottom: var(--size-border-width-s) solid var(--color-border-tertiary);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: var(--size-spacing-s);
-}
+  .member-hero__actions {
+    width: 100%;
+  }
 
-.profile-nav::-webkit-scrollbar {
+  .member-hero__actions .nike-pill-btn {
+    width: 100%;
+  }
+
+  .profile-section {
+    padding-top: 40px;
+  }
+
+  .profile-section__title {
+    font-size: 22px;
+  }
+
+  .carousel-controls {
     display: none;
-}
+  }
 
-.profile-nav a {
-    color: var(--color-text-primary);
-    text-decoration: none;
-    font-weight: var(--font-weight-medium);
-    position: relative;
+  .benefit-card {
+    flex: 0 0 84%;
+  }
+
+  .benefit-card__content {
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+  }
+
+  .profile-favourites-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .nike-apps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    gap: 8px;
+  }
+
+  .settings-nav__btn {
     white-space: nowrap;
-    padding: var(--size-spacing-s) 0;
-    transition: color var(--transition-duration-fast) var(--transition-timing-function-ease);
+    flex-shrink: 0;
+    border: 1px solid #e5e5e5;
+    border-radius: 9999px;
+  }
+
+  .settings-nav__btn.is-active {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+  }
+
+  .settings-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-history-card__right {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
-.profile-nav a:hover {
-    color: var(--color-text-hover);
-}
+@media (max-width: 360px) {
+  .profile-subnav {
+    padding: 0 16px;
+  }
 
-.profile-nav a.active::after {
-    content: '';
-    position: absolute;
-    left: 0; 
-    right: 0; 
-    bottom: calc(-1 * var(--size-spacing-s) - var(--size-border-width-s));
-    height: var(--size-border-width-m);
-    background: var(--color-text-primary);
-    border-radius: var(--size-border-radius-s);
-}
+  .nike-profile-container {
+    padding: 24px 16px 0;
+  }
 
-/* Responsive Design - Mobile First */
-@media (max-width: 600px) {
-    .profile-header { 
-        flex-direction: column; 
-        align-items: center;
-        gap: var(--size-spacing-m);
-        padding: var(--size-spacing-xl) var(--size-spacing-grid-gutter) var(--size-spacing-m) var(--size-spacing-grid-gutter);
-        text-align: center;
-    }
-    
-    .profile-avatar {
-        width: 60px;
-        height: 60px;
-        font-size: var(--font-size-xl);
-    }
-    
-    .profile-name {
-        font-size: var(--font-size-l);
-    }
-    
-    .profile-member {
-        font-size: var(--font-size-xs);
-    }
-    
-    .profile-nav {
-        gap: var(--size-spacing-l);
-        justify-content: center;
-        padding: 0 var(--size-spacing-grid-gutter);
-    }
-}
-
-@media (min-width: 601px) and (max-width: 768px) {
-    .profile-header {
-        padding: var(--size-spacing-xxl) var(--size-spacing-l) var(--size-spacing-l) var(--size-spacing-l);
-    }
-    
-    .profile-nav {
-        padding: 0 var(--size-spacing-l);
-    }
-}
-
-@media (min-width: 769px) {
-    .profile-header {
-        padding: var(--size-spacing-xxl) 0 var(--size-spacing-l) 0;
-    }
-}
-
-/* Profile Container */
-.profile-container {
-    max-width: 600px;
-    margin: var(--size-spacing-xl) auto;
-    padding: var(--size-spacing-xl);
-    background: var(--color-bg-primary);
-    border: var(--size-border-width-s) solid var(--color-border-tertiary);
-}
-
-.profile-container h2 {
-    margin-bottom: var(--size-spacing-s);
-    font-size: var(--font-size-l);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
-}
-
-/* Interest Section */
-.interest-section {
-    margin-top: var(--size-spacing-xl);
-    padding: var(--size-spacing-m);
-    border: var(--size-border-width-s) solid var(--color-border-tertiary);
-    background: var(--color-bg-secondary);
-}
-
-.interest-section h3 {
-    margin-top: 0;
-    font-size: var(--font-size-m);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
+  .interests-grid {
+    grid-template-columns: 1fr;
+  }
 }

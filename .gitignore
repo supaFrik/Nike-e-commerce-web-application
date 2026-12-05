@@ -77,3 +77,14 @@ e2e/node_modules/
 e2e/test-results/
 e2e/playwright-report/
 
+# OS & Temp files
+Thumbs.db
+*.log
+*.tmp
+*.bak
+*.orig
+
+# Local scratch & agent tooling
+scratch/
+.agent/
+

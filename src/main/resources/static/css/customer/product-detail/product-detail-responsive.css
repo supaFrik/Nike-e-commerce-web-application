@@ -238,4 +238,24 @@
   .size-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .image-zoom-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .size-guide-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .thumbnail-gallery,
+  .thumbnail-container {
+    max-width: 100%;
+    overflow-x: auto;
+    box-sizing: border-box;
+  }
 }

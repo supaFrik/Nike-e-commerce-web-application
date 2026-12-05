@@ -162,6 +162,13 @@
   white-space: nowrap;
 }
 
+@media (max-width: 959px) {
+  .vw-hero-pause-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 @media (max-width: 767px) {
   .vw-pill-btn {
     min-height: 44px;
@@ -592,6 +599,13 @@
   background-color: #ffffff;
 }
 
+@media (max-width: 959px) {
+  .vw-hero-pause-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 @media (max-width: 767px) {
   .vw-hero-arrows {
     display: none;
@@ -607,14 +621,15 @@
   }
 
   .vw-hero-pause-btn {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
 
-  .vw-hero-pause-btn::after {
-    content: "";
-    position: absolute;
-    inset: -6px;
+  .vw-promo-slide__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 6px;
   }
 }
 

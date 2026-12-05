@@ -31,6 +31,7 @@ body.auth-page {
 .nike-auth-logos {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 16px;
   margin-bottom: 24px;
   text-decoration: none;
@@ -110,6 +111,7 @@ body.auth-page {
   position: relative;
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
 }
 
 .nike-country-change-label {
