@@ -34,6 +34,7 @@
     await loadUserProfile();
     await loadUserOrders();
     wireCopyButtons();
+    wireSubTabs();
     wireActions();
   }
 
@@ -153,6 +154,26 @@
         navigator.clipboard.writeText(phone);
         AdminToast.success(`Đã sao chép SĐT: ${phone}`);
       }
+    });
+  }
+
+  function wireSubTabs() {
+    const subTabs = document.getElementById("profileSubTabs");
+    if (!subTabs) return;
+    const sectionMap = {
+      orders: document.getElementById("profileOrdersSection"),
+      activity: document.getElementById("profileActivitySection"),
+      vouchers: document.getElementById("profileVouchersSection")
+    };
+    subTabs.querySelectorAll("[data-profile-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        subTabs.querySelectorAll("[data-profile-tab]").forEach(t => t.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        const target = sectionMap[btn.dataset.profileTab];
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
     });
   }
 

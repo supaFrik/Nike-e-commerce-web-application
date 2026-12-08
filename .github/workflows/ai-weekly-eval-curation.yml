@@ -1,0 +1,48 @@
+name: VietWear AI Weekly Judge & Failure Curation
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  weekly-judge-and-curate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install AI Sidecar Dependencies
+        run: pip install --no-cache-dir -e ".[dev]"
+      - name: Run Langfuse LLM-as-a-Judge Online Evaluator
+        env:
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python evals/llm_judge.py --limit 50
+      - name: Run Weekly Failure Clustering & Candidate Export
+        env:
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+        run: python evals/cluster_failures.py --limit 50
+      - name: Open Weekly Curation PR (Requires CODEOWNERS Review)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/ai-weekly-eval-curation
+          commit-message: "chore(ai): weekly failure clustering & eval candidates"
+          title: "chore(ai): Weekly Langfuse Failure Clustering & Eval Candidates"
+          body: "Automated weekly Langfuse LLM-as-a-Judge & failure clustering report. Review `ai-agent/evals/weekly_failure_report.md` and promote verified cases into `golden_dataset.jsonl`."
+          add-paths: |
+            ai-agent/evals/weekly_failure_report.md
+            ai-agent/evals/curated_candidates.jsonl

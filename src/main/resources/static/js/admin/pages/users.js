@@ -66,7 +66,7 @@
 
     const filtered = users.filter(u => {
       if (currentFilter === "ADMIN" && u.role !== "ADMIN") return false;
-      if (currentFilter === "CUSTOMER" && u.role !== "CUSTOMER") return false;
+      if (currentFilter === "CUSTOMER" && u.role === "ADMIN") return false;
       if (currentFilter === "LOCKED" && !u.locked) return false;
       if (q) {
         const hay = [u.username, u.email, u.role].join(" ").toLowerCase();
@@ -118,10 +118,10 @@
           </td>
           <td style="text-align:right; white-space:nowrap;">
             <div style="display:inline-flex; gap:6px;">
-              <a class="av2-btn av2-btn-secondary" href="${AdminApi.ctx()}/admin/users/${u.id}" style="font-size:0.75rem; padding:4px 10px;" title="Xem Customer 360">
+              <a class="av2-btn av2-btn-secondary av2-btn-sm" href="${AdminApi.ctx()}/admin/users/${u.id}" title="Xem Customer 360">
                 Hồ sơ ↗
               </a>
-              <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 8px; color:${isLocked ? "#22c55e" : "#ef4444"};" 
+              <button class="av2-btn av2-btn-outline av2-btn-sm" style="color:${isLocked ? "var(--av2-status-success)" : "var(--av2-status-danger)"};" 
                       type="button" data-action="toggle-lock" data-id="${u.id}" data-username="${AdminApi.escapeHtml(u.username)}" data-locked="${isLocked}">
                 ${isLocked ? "Mở khóa" : "Khóa"}
               </button>
@@ -205,7 +205,7 @@
 
     elements.filterTabs?.querySelectorAll("[data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
-        elements.filterTabs.querySelectorAll(".av2-chip").forEach(c => c.classList.remove("is-active"));
+        elements.filterTabs.querySelectorAll("[data-filter]").forEach(c => c.classList.remove("is-active"));
         btn.classList.add("is-active");
         currentFilter = btn.dataset.filter;
         renderTable();

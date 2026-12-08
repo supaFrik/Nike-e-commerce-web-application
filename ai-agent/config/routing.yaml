@@ -1,0 +1,38 @@
+tiers:
+  tier1_faq:
+    primary: "gemini/gemini-2.5-flash-lite"
+    fallback: "openai/gpt-4o-mini"
+    allow_tools: false
+  tier2_standard:
+    primary: "gemini/gemini-2.5-flash"
+    fallback: "openai/gpt-4o-mini"
+    allow_tools: true
+  tier3_complex:
+    primary: "gemini/gemini-2.5-pro"
+    fallback: "openai/gpt-4o"
+    allow_tools: true
+
+limits:
+  max_output_tokens_storefront: 800
+  max_output_tokens_admin: 1500
+  max_turns_per_session: 25
+  max_tool_hops: 5
+  provider_timeout_seconds: 8.0
+  daily_budget_usd: 25.0
+
+brand_safety:
+  competitor_denylist:
+    - "adidas.com"
+    - "shopee.vn"
+    - "lazada.vn"
+    - "tiki.vn"
+    - "stockx.com"
+    - "goat.com"
+    - "footlocker"
+    - "bshoes"
+    - "authentic-shoes"
+    - "saigon sneaker"
+  unauthorized_promise_patterns:
+    - "guarantee 100% free refund without review"
+    - "give you 90% off"
+    - "miễn phí 100% không cần kiểm tra"

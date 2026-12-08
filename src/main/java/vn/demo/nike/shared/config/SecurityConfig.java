@@ -26,9 +26,13 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import vn.demo.nike.features.ai.config.AiProperties;
+import vn.demo.nike.features.ai.security.AiInternalServiceAuthFilter;
+import vn.demo.nike.features.ai.security.AiInternalTokenService;
 import vn.demo.nike.features.auth.controller.AuthPageController;
 import vn.demo.nike.infras.security.jwt.converter.NikeJwtAuthenticationConverter;
 import vn.demo.nike.infras.security.jwt.properties.JwtProperties;
@@ -41,7 +45,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 
 @Configuration
-@EnableConfigurationProperties({JwtProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, AiProperties.class})
 @EnableWebSecurity
 @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 @RequiredArgsConstructor
@@ -51,9 +55,31 @@ public class SecurityConfig {
     private final NikeOAuth2UserService nikeOAuth2UserService;
     private final NikeOidcUserService nikeOidcUserService;
     private final NikeJwtAuthenticationConverter jwtAuthenticationConverter;
+    private final AiProperties aiProperties;
+    private final AiInternalTokenService aiInternalTokenService;
 
     @Bean
     @Order(2)
+    public SecurityFilterChain internalAiSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher(new AntPathRequestMatcher("/internal/ai/**"))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(new AiInternalServiceAuthFilter(aiProperties), BearerTokenAuthenticationFilter.class)
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/internal/ai/tools/manifest", "/internal/ai/runtime-llm-config").permitAll()
+                        .anyRequest().authenticated()
+                )
+                .oauth2ResourceServer(resourceServer -> resourceServer
+                        .jwt(jwt -> jwt
+                                .decoder(aiInternalTokenService.getInternalDecoder())
+                                .jwtAuthenticationConverter(jwtAuthenticationConverter)));
+
+        return http.build();
+    }
+
+    @Bean
+    @Order(3)
     public SecurityFilterChain jwtSecurityFilterChain(HttpSecurity http) throws Exception {
         http
                 .securityMatcher(new AntPathRequestMatcher("/api/v1/**"))
@@ -71,12 +97,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Order(3)
+    @Order(4)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.INCLUDE, DispatcherType.ERROR).permitAll()
 
-                        .requestMatchers("/", "/login", "/register", "/signup", "/search", "/favourites", "/wishlist", "/api/auth/lookup", "/api/auth/signup-verification-code", "/api/auth/forgot-password/code", "/api/auth/forgot-password/reset", "/api/auth/check-duplicate", "/api/v1/auth/verification-codes", "/api/v1/auth/availability", "/error", "/favicon.ico", "/products/**", "/product-detail", "/api/products/search", "/api/v1/products/**", "/api/payments/vnpay/return", "/api/payments/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/videos/**", "/fonts/**", "/static/**", "/assets/**", "/uploads/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/", "/login", "/register", "/signup", "/search", "/favourites", "/wishlist", "/api/auth/lookup", "/api/auth/signup-verification-code", "/api/auth/forgot-password/code", "/api/auth/forgot-password/reset", "/api/auth/check-duplicate", "/api/v1/auth/verification-codes", "/api/v1/auth/availability", "/api/ai/chat/**", "/api/ai/feedback", "/api/ai/widget-config", "/error", "/favicon.ico", "/products/**", "/product-detail", "/api/products/search", "/api/v1/products/**", "/api/payments/vnpay/return", "/api/payments/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/videos/**", "/fonts/**", "/static/**", "/assets/**", "/uploads/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
                         .requestMatchers("/actuator/health",
                                 "/actuator/info",
@@ -84,6 +110,7 @@ public class SecurityConfig {
                                 "/actuator/metrics/**",
                                 "/actuator/prometheus").permitAll()
 
+                        .requestMatchers("/admin/ai/hitl", "/admin/ai/kpis", "/admin/ai/settings", "/admin/api/ai/**", "/admin/api/export/**", "/admin/api/notifications/**").hasAnyRole("SUPPORT", "MANAGER", "ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/coupons/admin/**").hasRole("ADMIN")
 

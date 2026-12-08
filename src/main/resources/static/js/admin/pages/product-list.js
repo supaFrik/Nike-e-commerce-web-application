@@ -133,13 +133,9 @@
     if (!elements.tableBody) return;
 
     if (!filteredList.length) {
-      elements.tableBody.innerHTML = `
-        <tr>
-          <td colspan="8" style="text-align:center; padding:48px 0; color:var(--av2-ink-500);">
-            Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.
-          </td>
-        </tr>
-      `;
+      elements.tableBody.innerHTML = window.AdminTableTools
+        ? AdminTableTools.emptyRow(8, "Không tìm thấy sản phẩm", "Thử thay đổi bộ lọc trạng thái, danh mục hoặc từ khóa SKU.")
+        : `<tr><td colspan="8" style="text-align:center; padding:48px 0; color:var(--av2-ink-500);">Không tìm thấy sản phẩm phù hợp.</td></tr>`;
       return;
     }
 
@@ -198,14 +194,14 @@
           </td>
           <td style="text-align:right;">
             <div style="display:inline-flex; align-items:center; gap:6px;">
-              <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 10px;" type="button" data-action="matrix" data-id="${p.id}">
+              <button class="av2-btn av2-btn-outline av2-btn-sm" type="button" data-action="matrix" data-id="${p.id}">
                 Điều chỉnh kho
               </button>
-              <a class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 8px;" href="${AdminApi.ctx()}/admin/product/edit/${p.id}" title="Sửa sản phẩm">
-                &#9998;
+              <a class="av2-btn av2-btn-outline av2-btn-sm" style="padding:0 8px;" href="${AdminApi.ctx()}/admin/product/edit/${p.id}" title="Sửa sản phẩm" aria-label="Sửa sản phẩm">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
               </a>
-              <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 8px; color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${p.id}" title="Xóa">
-                &times;
+              <button class="av2-btn av2-btn-outline av2-btn-sm" style="padding:0 8px; color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${p.id}" title="Xóa sản phẩm" aria-label="Xóa sản phẩm">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
               </button>
             </div>
           </td>
@@ -236,19 +232,19 @@
 
     let html = "";
     if (currentPage > 1) {
-      html += `<button class="av2-chip" type="button" data-page="${currentPage - 1}">&larr; Trước</button>`;
+      html += `<button class="av2-page-btn" type="button" data-page="${currentPage - 1}">&larr; Trước</button>`;
     }
 
     for (let p = 1; p <= totalPages; p++) {
       if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
-        html += `<button class="av2-chip ${p === currentPage ? "is-active" : ""}" type="button" data-page="${p}">${p}</button>`;
+        html += `<button class="av2-page-btn ${p === currentPage ? "is-active" : ""}" type="button" data-page="${p}">${p}</button>`;
       } else if (p === currentPage - 2 || p === currentPage + 2) {
         html += `<span style="padding:0 4px; color:var(--av2-ink-400);">...</span>`;
       }
     }
 
     if (currentPage < totalPages) {
-      html += `<button class="av2-chip" type="button" data-page="${currentPage + 1}">Sau &rarr;</button>`;
+      html += `<button class="av2-page-btn" type="button" data-page="${currentPage + 1}">Sau &rarr;</button>`;
     }
 
     elements.pagination.innerHTML = html;
@@ -322,10 +318,10 @@
       return `
         <div style="margin-bottom:20px; background:var(--av2-surface-bezel); border:1px solid var(--av2-hairline); border-radius:var(--av2-radius-md); padding:16px;">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-            <span style="width:14px; height:14px; border-radius:50%; background:${hex}; border:1px solid rgba(0,0,0,0.15);"></span>
+            <span style="width:14px; height:14px; border-radius:50%; background:${hex}; border:1px solid var(--av2-hairline-strong);"></span>
             <span style="font-weight:700; font-size:0.92rem; color:var(--av2-ink-950);">${AdminApi.escapeHtml(cw.colorName)}</span>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
             ${variantsHtml}
           </div>
         </div>
@@ -438,7 +434,7 @@
     // Status tabs
     elements.statusTabs?.querySelectorAll("[data-status]").forEach(btn => {
       btn.addEventListener("click", () => {
-        elements.statusTabs.querySelectorAll(".av2-chip").forEach(c => c.classList.remove("is-active"));
+        elements.statusTabs.querySelectorAll("[data-status]").forEach(c => c.classList.remove("is-active"));
         btn.classList.add("is-active");
         activeStatus = btn.dataset.status;
         currentPage = 1;
@@ -464,6 +460,76 @@
     });
 
     initTableTools();
+
+    const exportBtn = document.getElementById("exportProductsXlsxBtn");
+    const exportLabel = document.getElementById("exportProductsXlsxLabel");
+
+    function getSelectedProductIds() {
+      return Array.from(document.querySelectorAll("#productTableBody input.av2-row-checkbox:checked"))
+        .map(cb => cb.closest("tr")?.dataset.id)
+        .filter(Boolean);
+    }
+
+    function refreshExportBtnLabel() {
+      if (!exportLabel) return;
+      const count = getSelectedProductIds().length;
+      exportLabel.textContent = count > 0 ? `Xuất Excel (${count})` : "Xuất Excel (.xlsx)";
+    }
+
+    document.getElementById("productTable")?.addEventListener("change", (e) => {
+      if (e.target && e.target.type === "checkbox") {
+        refreshExportBtnLabel();
+      }
+    });
+
+    exportBtn?.addEventListener("click", async () => {
+      const params = new URLSearchParams();
+      const selectedIds = getSelectedProductIds();
+      if (selectedIds.length > 0) {
+        params.set("ids", selectedIds.join(","));
+      } else {
+        if (activeStatus && activeStatus !== "ALL") params.set("status", activeStatus);
+        if (activeCategory && activeCategory !== "ALL") params.set("category", activeCategory);
+        const q = (elements.searchInput?.value || "").trim();
+        if (q) params.set("q", q);
+      }
+
+      const prevText = exportLabel ? exportLabel.textContent : "";
+      exportBtn.disabled = true;
+      if (exportLabel) exportLabel.textContent = "Đang xuất...";
+      try {
+        const res = await fetch(`${AdminApi.ctx()}/admin/api/export/products.xlsx?${params.toString()}`, {
+          method: "GET",
+          credentials: "same-origin"
+        });
+        if (!res.ok) {
+          let errMsg = `Lỗi xuất Excel (${res.status})`;
+          try { const j = await res.json(); if (j.message) errMsg = j.message; } catch (_) {}
+          throw new Error(errMsg);
+        }
+        const blob = await res.blob();
+        const cd = res.headers.get("Content-Disposition") || "";
+        const match = /filename="([^"]+)"/.exec(cd);
+        const filename = match ? match[1] : "nike-direct-products.xlsx";
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        AdminToast.success(`Đã xuất tệp Excel "${filename}".`);
+      } catch (err) {
+        console.error("Product Excel export failed:", err);
+        AdminToast.error(err.message || "Không thể xuất tệp Excel sản phẩm.");
+      } finally {
+        exportBtn.disabled = false;
+        if (exportLabel) exportLabel.textContent = prevText || "Xuất Excel (.xlsx)";
+        refreshExportBtnLabel();
+      }
+    });
+
     loadProducts();
   }
 

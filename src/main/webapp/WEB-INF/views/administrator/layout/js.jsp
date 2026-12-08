@@ -12,3 +12,6 @@
 <script src="${env}/js/admin/v2/admin-header.js"></script>
 <script src="${env}/js/admin/v2/admin-table-tools.js"></script>
 <script src="${env}/js/admin/v2/admin-drawer.js"></script>
+<link rel="stylesheet" href="${env}/css/ai-chat-widget.css">
+<script src="${env}/js/common/ai-message-kit.js"></script>
+<script src="${env}/js/admin/v2/ai-copilot.js"></script>

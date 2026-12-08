@@ -1,81 +1,240 @@
 /* ==========================================================================
-   NIKE ADMIN V2 — DESIGN TOKENS (tokens.css)
-   Soft Structuralism × Ethereal Monochromatic (Official Nike Brand Stack)
+   NIKE DIRECT ADMIN V2 — SHADCN INSET DESIGN TOKENS (tokens.css)
+   1px Flat Structuralism × Official Nike Typography × Light & Dark Themes
    ========================================================================== */
 
-:root {
-  /* === Canvas & Surface Hierarchy === */
-  --av2-canvas: #f7f7f8;
-  --av2-surface-bezel: rgba(15, 17, 21, 0.035);
-  --av2-surface-core: #ffffff;
-  --av2-surface-subtle: #f1f2f4;
-  --av2-surface-obsidian: #0f1012;
-  --av2-surface-obsidian-soft: #1a1c20;
-  --av2-surface-glass: rgba(247, 247, 248, 0.88);
-  --av2-backdrop-scrim: rgba(15, 16, 18, 0.42);
+:root,
+[data-theme="light"] {
+  color-scheme: light;
 
-  /* === Ink & Typography Hierarchy === */
-  --av2-ink-950: #0f1012;
-  --av2-ink-700: #383b42;
-  --av2-ink-500: #6b707b;
-  --av2-ink-400: #595e69; /* Elevated contrast for WCAG AA >= 4.5:1 on canvas */
+  /* === Shadcn Inset Shell & Surface Hierarchy === */
+  --av2-sidebar-bg: #f4f4f5;          /* Outer rail / bg-sidebar (zinc-100) */
+  --av2-sidebar-fg: #18181b;
+  --av2-sidebar-muted: #71717a;
+  --av2-sidebar-accent: #e4e4e7;      /* Active & hover pill on sidebar */
+  --av2-sidebar-accent-fg: #09090b;
+  --av2-sidebar-border: rgba(9, 9, 11, 0.09);
+
+  --av2-canvas: #ffffff;              /* Inset <main> bg-background */
+  --av2-surface-core: #ffffff;        /* Card bg-card */
+  --av2-surface-subtle: #f4f4f5;      /* Muted bg-muted */
+  --av2-surface-bezel: #fafafa;
+  --av2-surface-sunken: #f4f4f5;
+  --av2-surface-glass: rgba(255, 255, 255, 0.84);
+  --av2-backdrop-scrim: rgba(9, 9, 11, 0.45);
+
+  /* === Primary Brand & Obsidian Tokens === */
+  --av2-primary: #18181b;
+  --av2-primary-hover: #27272a;
+  --av2-primary-fg: #fafafa;
+  --av2-surface-obsidian: #18181b;
+  --av2-surface-obsidian-soft: #27272a;
+
+  /* === Ink & Typography Hierarchy (WCAG AA compliant) === */
+  --av2-ink-950: #09090b;
+  --av2-ink-900: #18181b;
+  --av2-ink-800: #27272a;
+  --av2-ink-700: #3f3f46;
+  --av2-ink-600: #52525b;
+  --av2-ink-500: #6e6e77;
+  --av2-ink-400: #6e6e77;
   --av2-ink-inverse: #fafafa;
-  --av2-ink-inverse-muted: rgba(250, 250, 250, 0.65);
+  --av2-ink-inverse-muted: rgba(250, 250, 250, 0.7);
 
-  /* === Specular Rings & Hairlines (Zero harsh 1px #e5e5e5 borders) === */
-  --av2-hairline: rgba(15, 17, 21, 0.08);
-  --av2-hairline-strong: rgba(15, 17, 21, 0.16);
-  --av2-hairline-inverse: rgba(255, 255, 255, 0.12);
-  --av2-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --av2-specular-dark: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  /* === 1px Flat Rings & Hairlines (Zero Drop Shadows on Cards) === */
+  --av2-hairline: rgba(9, 9, 11, 0.10);
+  --av2-hairline-strong: rgba(9, 9, 11, 0.16);
+  --av2-hairline-inverse: rgba(255, 255, 255, 0.14);
+  --av2-ring-focus: rgba(24, 24, 27, 0.18);
+  --av2-specular-top: none;
+  --av2-specular-dark: none;
 
-  /* === Ambient Diffused Elevation === */
-  --av2-shadow-ambient: 0 1px 2px rgba(15, 17, 21, 0.03), 0 8px 24px -4px rgba(15, 17, 21, 0.05);
-  --av2-shadow-ambient-lg: 0 4px 6px -1px rgba(15, 17, 21, 0.04), 0 16px 36px -4px rgba(15, 17, 21, 0.08);
-  --av2-shadow-drawer: -12px 0 48px -8px rgba(15, 17, 21, 0.16), -1px 0 0 rgba(15, 17, 21, 0.06);
-  --av2-shadow-toast: 0 4px 12px rgba(15, 17, 21, 0.06), 0 16px 36px -8px rgba(15, 17, 21, 0.14);
+  /* === Restrained Elevation (Zero shadow on layout/cards, subtle on popovers) === */
+  --av2-shadow-card: none;
+  --av2-shadow-tab: 0 1px 2px rgba(9, 9, 11, 0.06);
+  --av2-shadow-ambient: none;
+  --av2-shadow-ambient-lg: 0 12px 32px -8px rgba(9, 9, 11, 0.14), 0 2px 6px rgba(9, 9, 11, 0.06);
+  --av2-shadow-drawer: -12px 0 40px -10px rgba(9, 9, 11, 0.18);
+  --av2-shadow-toast: 0 8px 24px -6px rgba(9, 9, 11, 0.18);
 
-  /* === Brand & Semantic Status Accents === */
-  --av2-accent-volt: #d9fb00; /* Official Nike Volt */
-  --av2-accent-volt-contrast: #0f1012;
-  --av2-accent-crimson: #c8102e;
-  --av2-accent-crimson-bg: rgba(200, 16, 46, 0.08);
-  --av2-status-success: #0d7a4a;
-  --av2-status-success-bg: rgba(13, 122, 74, 0.09);
-  --av2-status-warn: #b4690e;
-  --av2-status-warn-bg: rgba(180, 105, 14, 0.10);
-  --av2-status-danger: #c8102e;
-  --av2-status-danger-bg: rgba(200, 16, 46, 0.09);
-  --av2-status-info: #1d4ed8;
-  --av2-status-info-bg: rgba(29, 78, 216, 0.09);
+  /* === Semantic Status & Chart Palette (Shadcn Ecommerce OKLCH-aligned) === */
+  --av2-accent-volt: #10b981;
+  --av2-accent-volt-dark: #059669;
+  --av2-accent-volt-contrast: #09090b;
+  --av2-accent-crimson: #e11d48;
+  --av2-accent-crimson-bg: rgba(225, 29, 72, 0.08);
 
-  /* === Concentric Geometry & Layout Metrics (Shadcn Standardized Baseline) === */
-  --av2-radius-card: 10px;
-  --av2-radius-control: 6px;
-  --av2-radius-shell: 10px;
-  --av2-bezel-pad: 0px;
-  --av2-radius-core: 10px;
+  --av2-status-success: #059669;
+  --av2-status-success-dot: #10b981;
+  --av2-status-success-bg: rgba(16, 185, 129, 0.08);
+  --av2-status-success-border: rgba(16, 185, 129, 0.24);
+
+  --av2-status-warn: #b45309;
+  --av2-status-warn-dot: #f59e0b;
+  --av2-status-warn-bg: rgba(245, 158, 11, 0.10);
+  --av2-status-warn-border: rgba(245, 158, 11, 0.28);
+
+  --av2-status-danger: #dc2626;
+  --av2-status-danger-dot: #ef4444;
+  --av2-status-danger-bg: rgba(239, 68, 68, 0.08);
+  --av2-status-danger-border: rgba(239, 68, 68, 0.24);
+
+  --av2-status-info: #0284c7;
+  --av2-status-info-dot: #0ea5e9;
+  --av2-status-info-bg: rgba(14, 165, 233, 0.08);
+  --av2-status-info-border: rgba(14, 165, 233, 0.24);
+
+  --av2-chart-primary: #18181b;
+  --av2-chart-secondary: #a1a1aa;
+  --av2-chart-emerald: #10b981;
+  --av2-chart-amber: #f59e0b;
+  --av2-chart-blue: #3b82f6;
+  --av2-chart-violet: #8b5cf6;
+  --av2-chart-muted: #e4e4e7;
+  --av2-location-fill: rgba(24, 24, 27, 0.10);
+
+  /* === Official shadcn/ui v4 Nova OKLCH Ring, Destructive & Popover Tokens === */
+  --av2-ring: oklch(0.708 0 0);
+  --av2-ring-focus: color-mix(in oklch, var(--av2-ring) 50%, transparent);
+  --av2-destructive: oklch(0.577 0.245 27.325);
+  --av2-destructive-bg: color-mix(in oklch, var(--av2-destructive) 10%, transparent);
+  --av2-destructive-bg-hover: color-mix(in oklch, var(--av2-destructive) 20%, transparent);
+  --av2-destructive-ring: color-mix(in oklch, var(--av2-destructive) 20%, transparent);
+  --av2-popover: #ffffff;
+  --av2-popover-fg: #09090b;
+  --av2-muted-50: rgba(244, 244, 245, 0.55);
+  --av2-overlay-nova: rgba(0, 0, 0, 0.14);
+
+  /* === Shadcn v4 Nova Geometry Scale (--radius: 0.625rem = 10px) === */
+  --av2-radius: 10px;
+  --av2-radius-inset: 14px;
+  --av2-radius-card: 12px;
+  --av2-radius-shell: 12px;
+  --av2-radius-core: 12px;
+  --av2-radius-lg: 10px;
+  --av2-radius-control: 8px;
   --av2-radius-md: 8px;
   --av2-radius-sm: 6px;
+  --av2-radius-xs: 4px;
   --av2-radius-pill: 9999px;
-  --av2-sidebar-w: 250px;
-  --av2-drawer-w: 540px;
+  --av2-bezel-pad: 0px;
+
+  --av2-sidebar-w: 256px;
+  --av2-sidebar-w-collapsed: 64px;
+  --av2-header-h: 48px;
+  --av2-drawer-w: 520px;
   --av2-content-max: 1440px;
 
-  /* === Official Nike Brand Typography Scale === */
-  --av2-font-ui: "Helvetica Now Text", "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --av2-font-heading: "Helvetica Now Display", "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --av2-font-display: "Futura Condensed Extra Bold", "Nike Futura", "Barlow Condensed", "Inter", sans-serif;
+  /* === Official Nike + Vietnamese-Complete Typography Stack === */
+  --av2-font-ui: "Be Vietnam Pro", "Helvetica Now Text", Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+  --av2-font-ui-med: "Be Vietnam Pro", "Helvetica Now Text Medium", Arial, sans-serif;
+  --av2-font-heading: "Barlow Condensed", "Be Vietnam Pro", Arial, sans-serif;
+  --av2-font-card-title: "Be Vietnam Pro", "Helvetica Now Display Bold", Arial, sans-serif;
+  --av2-font-display: "Nike Futura ND", "Barlow Condensed", Arial, sans-serif;
+  --av2-font-brand: "Nike Futura ND", "Barlow Condensed", Arial, sans-serif;
   --av2-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* === Fluid Spring Motion & Z-Index Discipline === */
+  /* === Motion & Z-Index Scale === */
   --av2-ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
-  --av2-dur-fast: 180ms;
-  --av2-dur-base: 320ms;
-  --av2-dur-slow: 600ms;
-  --av2-z-sticky: 20;
-  --av2-z-sidebar-mobile: 30;
-  --av2-z-drawer-backdrop: 40;
-  --av2-z-drawer: 45;
-  --av2-z-toast: 60;
+  --av2-dur-fast: 160ms;
+  --av2-dur-base: 260ms;
+  --av2-dur-slow: 480ms;
+  --av2-z-sticky: 25;
+  --av2-z-sidebar-backdrop: 35;
+  --av2-z-sidebar-mobile: 38;
+  --av2-z-drawer-backdrop: 45;
+  --av2-z-drawer: 50;
+  --av2-z-modal: 60;
+  --av2-z-toast: 75;
+}
+
+/* ==========================================================================
+   DARK THEME ([data-theme="dark"]) — SHADCN ZINC DARK PALETTE
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --av2-sidebar-bg: #09090b;
+  --av2-sidebar-fg: #f4f4f5;
+  --av2-sidebar-muted: #a1a1aa;
+  --av2-sidebar-accent: #27272a;
+  --av2-sidebar-accent-fg: #fafafa;
+  --av2-sidebar-border: rgba(255, 255, 255, 0.10);
+
+  --av2-canvas: #0f0f12;
+  --av2-surface-core: #141418;
+  --av2-surface-subtle: #1e1e24;
+  --av2-surface-bezel: #18181d;
+  --av2-surface-sunken: #18181d;
+  --av2-surface-glass: rgba(15, 15, 18, 0.84);
+  --av2-backdrop-scrim: rgba(0, 0, 0, 0.68);
+
+  --av2-primary: #fafafa;
+  --av2-primary-hover: #e4e4e7;
+  --av2-primary-fg: #09090b;
+  --av2-surface-obsidian: #27272a;
+  --av2-surface-obsidian-soft: #3f3f46;
+
+  --av2-ink-950: #fafafa;
+  --av2-ink-900: #f4f4f5;
+  --av2-ink-800: #e4e4e7;
+  --av2-ink-700: #d4d4d8;
+  --av2-ink-600: #a1a1aa;
+  --av2-ink-500: #a1a1aa;
+  --av2-ink-400: #8e8e98;
+  --av2-ink-inverse: #09090b;
+  --av2-ink-inverse-muted: rgba(9, 9, 11, 0.7);
+
+  --av2-hairline: rgba(255, 255, 255, 0.10);
+  --av2-hairline-strong: rgba(255, 255, 255, 0.15);
+  --av2-hairline-inverse: rgba(9, 9, 11, 0.14);
+  --av2-ring: oklch(0.556 0 0);
+  --av2-ring-focus: color-mix(in oklch, var(--av2-ring) 50%, transparent);
+  --av2-destructive: oklch(0.704 0.191 22.216);
+  --av2-destructive-bg: color-mix(in oklch, var(--av2-destructive) 16%, transparent);
+  --av2-destructive-bg-hover: color-mix(in oklch, var(--av2-destructive) 26%, transparent);
+  --av2-destructive-ring: color-mix(in oklch, var(--av2-destructive) 40%, transparent);
+  --av2-popover: #18181b;
+  --av2-popover-fg: #fafafa;
+  --av2-muted-50: rgba(30, 30, 36, 0.55);
+  --av2-overlay-nova: rgba(0, 0, 0, 0.48);
+
+  --av2-shadow-tab: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --av2-shadow-ambient-lg: 0 16px 40px -8px rgba(0, 0, 0, 0.55);
+  --av2-shadow-drawer: -16px 0 48px -10px rgba(0, 0, 0, 0.65);
+  --av2-shadow-toast: 0 10px 28px -6px rgba(0, 0, 0, 0.6);
+
+  --av2-accent-volt: #34d399;
+  --av2-accent-volt-dark: #34d399;
+  --av2-accent-crimson: #fb7185;
+  --av2-accent-crimson-bg: rgba(251, 113, 133, 0.14);
+
+  --av2-status-success: #34d399;
+  --av2-status-success-dot: #10b981;
+  --av2-status-success-bg: rgba(16, 185, 129, 0.14);
+  --av2-status-success-border: rgba(52, 211, 153, 0.28);
+
+  --av2-status-warn: #fbbf24;
+  --av2-status-warn-dot: #f59e0b;
+  --av2-status-warn-bg: rgba(245, 158, 11, 0.14);
+  --av2-status-warn-border: rgba(251, 191, 36, 0.28);
+
+  --av2-status-danger: #f87171;
+  --av2-status-danger-dot: #ef4444;
+  --av2-status-danger-bg: rgba(239, 68, 68, 0.14);
+  --av2-status-danger-border: rgba(248, 113, 113, 0.28);
+
+  --av2-status-info: #38bdf8;
+  --av2-status-info-dot: #0ea5e9;
+  --av2-status-info-bg: rgba(14, 165, 233, 0.14);
+  --av2-status-info-border: rgba(56, 189, 248, 0.28);
+
+  --av2-chart-primary: #fafafa;
+  --av2-chart-secondary: #52525b;
+  --av2-chart-emerald: #34d399;
+  --av2-chart-amber: #fbbf24;
+  --av2-chart-blue: #60a5fa;
+  --av2-chart-violet: #a78bfa;
+  --av2-chart-muted: #27272a;
+  --av2-location-fill: rgba(250, 250, 250, 0.12);
 }

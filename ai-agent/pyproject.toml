@@ -1,0 +1,35 @@
+[project]
+name = "vietwear-ai-agent"
+version = "0.1.0"
+description = "VietWear Custom AI Agent Sidecar (FastAPI + Qdrant Hybrid RAG + MCP + LiteLLM + Guardrails)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "PyYAML>=6.0.2",
+    "PyJWT>=2.9.0",
+    "redis>=5.1.0",
+    "qdrant-client[fastembed]>=1.12.0",
+    "litellm>=1.50.0",
+    "prometheus-client>=0.21.0",
+    "langfuse>=3.3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "respx>=0.21.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]

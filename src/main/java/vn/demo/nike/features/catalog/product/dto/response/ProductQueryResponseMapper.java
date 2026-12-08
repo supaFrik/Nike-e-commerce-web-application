@@ -31,6 +31,7 @@ public class ProductQueryResponseMapper {
                 product.getPrice(),
                 product.getSalePrice(),
                 product.getDescription(),
+                product.getType(),
                 categoryName,
                 status,
                 mapColors(product)

@@ -130,13 +130,9 @@
     if (!tableBody) return;
 
     if (!visible.length) {
-      tableBody.innerHTML = `
-        <tr>
-          <td colspan="9" style="text-align:center; padding:48px; color:var(--av2-ink-500);">
-            Không tìm thấy đơn hàng nào phù hợp với bộ lọc hiện tại.
-          </td>
-        </tr>
-      `;
+      tableBody.innerHTML = window.AdminTableTools
+        ? AdminTableTools.emptyRow(9, "Không tìm thấy đơn hàng", "Thử thay đổi trạng thái hoặc từ khóa tìm kiếm đơn hàng.")
+        : `<tr><td colspan="9" style="text-align:center; padding:48px; color:var(--av2-ink-500);">Không tìm thấy đơn hàng nào phù hợp.</td></tr>`;
       return;
     }
 
@@ -221,8 +217,8 @@
     const itemsHtml = (detail.items || []).map((item) => {
       const img = AdminApi.safeUrl(item.imageUrl) || `${ctx()}/images/admin/nike-icon-webpage.png`;
       return `
-        <div style="display:flex; align-items:center; gap:14px; padding:12px; background:var(--av2-canvas); border-radius:var(--av2-radius-md); border:1px solid var(--av2-hairline);">
-          <img src="${img}" alt="${AdminApi.escapeHtml(item.productName)}" style="width:52px; height:52px; object-fit:contain; border-radius:var(--av2-radius-sm); background:#fff; padding:3px; border:1px solid var(--av2-hairline);">
+        <div style="display:flex; align-items:center; gap:14px; padding:12px; background:var(--av2-surface-bezel); border-radius:var(--av2-radius-md); border:1px solid var(--av2-hairline);">
+          <img src="${img}" alt="${AdminApi.escapeHtml(item.productName)}" style="width:52px; height:52px; object-fit:contain; border-radius:var(--av2-radius-sm); background:var(--av2-surface-core); padding:3px; border:1px solid var(--av2-hairline); flex-shrink:0;">
           <div style="flex:1; min-width:0;">
             <div style="font-weight:600; font-size:0.86rem; color:var(--av2-ink-950); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
               ${AdminApi.escapeHtml(item.productName)}
@@ -293,14 +289,14 @@
       </div>
 
       <!-- Status transition panel -->
-      <div style="padding:16px; background:#ffffff; border-radius:var(--av2-radius-md); border:1px solid var(--av2-hairline-strong); display:flex; flex-direction:column; gap:12px;">
-        <div style="font-size:0.75rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--av2-ink-950);">
-          Điều phối & Chuyển trạng thái
+      <div style="padding:16px; background:var(--av2-surface-bezel); border-radius:var(--av2-radius-md); border:1px solid var(--av2-hairline-strong); display:flex; flex-direction:column; gap:12px;">
+        <div style="font-size:0.75rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--av2-ink-950);">
+          Điều phối &amp; Chuyển trạng thái
         </div>
 
         <div>
-          <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:4px; color:var(--av2-ink-700);">Trạng thái tiếp theo:</label>
-          <select class="av2-input" id="updateOrderStatusSelect" style="width:100%;">
+          <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:4px; color:var(--av2-ink-700);" for="updateOrderStatusSelect">Trạng thái tiếp theo:</label>
+          <select class="av2-select" id="updateOrderStatusSelect" style="width:100%;">
             <option value="PROCESSING" ${detail.orderStatus === 'PROCESSING' ? 'selected' : ''}>Đang xử lý (Đóng gói)</option>
             <option value="SHIPPING" ${detail.orderStatus === 'SHIPPING' ? 'selected' : ''}>Đang giao hàng (In Transit)</option>
             <option value="DELIVERED" ${detail.orderStatus === 'DELIVERED' ? 'selected' : ''}>Đã giao thành công</option>
@@ -308,9 +304,9 @@
           </select>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
           <div>
-            <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:4px; color:var(--av2-ink-700);">Đơn vị vận chuyển:</label>
+            <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:4px; color:var(--av2-ink-700);" for="updateCarrierInput">Đơn vị vận chuyển:</label>
             <input class="av2-input" id="updateCarrierInput" type="text" list="carrierSuggestions" placeholder="GHTK, ViettelPost..." value="${AdminApi.escapeHtml(detail.carrier || '')}" style="width:100%;">
             <datalist id="carrierSuggestions">
               <option value="GHTK (Giao Hàng Tiết Kiệm)">
@@ -322,14 +318,14 @@
             </datalist>
           </div>
           <div>
-            <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:4px; color:var(--av2-ink-700);">Mã vận đơn (Tracking):</label>
+            <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:4px; color:var(--av2-ink-700);" for="updateTrackingInput">Mã vận đơn (Tracking):</label>
             <input class="av2-input" id="updateTrackingInput" type="text" placeholder="VD: GHTK-9821..." value="${AdminApi.escapeHtml(detail.trackingNumber || '')}" style="width:100%; font-family:var(--av2-font-mono);">
           </div>
         </div>
 
         <div>
-          <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:4px; color:var(--av2-ink-700);">Ghi chú vận hành / Lý do hủy:</label>
-          <textarea class="av2-input" id="updateAdminNoteInput" rows="2" placeholder="Ghi chú nội bộ cho ca giao nhận..." style="width:100%; resize:vertical;">${AdminApi.escapeHtml(detail.adminNote || detail.cancelReason || '')}</textarea>
+          <label style="display:block; font-size:0.75rem; font-weight:600; margin-bottom:4px; color:var(--av2-ink-700);" for="updateAdminNoteInput">Ghi chú vận hành / Lý do hủy:</label>
+          <textarea class="av2-textarea" id="updateAdminNoteInput" rows="2" placeholder="Ghi chú nội bộ cho ca giao nhận..." style="width:100%; resize:vertical;">${AdminApi.escapeHtml(detail.adminNote || detail.cancelReason || '')}</textarea>
         </div>
 
         <button class="av2-btn av2-btn-primary" id="saveOrderStatusBtn" type="button" style="width:100%; margin-top:4px;">
@@ -512,5 +508,74 @@
 
   // Initial load
   initTableTools();
+
+  const exportOrdersBtn = document.getElementById("exportOrdersXlsxBtn");
+  const exportOrdersLabel = document.getElementById("exportOrdersXlsxLabel");
+
+  function getSelectedOrderIds() {
+    return Array.from(document.querySelectorAll("#orderTableBody input.av2-row-checkbox:checked"))
+      .map(cb => cb.closest("tr")?.dataset.id || cb.closest("tr")?.dataset.orderId)
+      .filter(Boolean);
+  }
+
+  function refreshOrdersExportLabel() {
+    if (!exportOrdersLabel) return;
+    const count = getSelectedOrderIds().length;
+    exportOrdersLabel.textContent = count > 0 ? `Xuất Excel (${count})` : "Xuất Excel (.xlsx)";
+  }
+
+  document.getElementById("orderTable")?.addEventListener("change", (e) => {
+    if (e.target && e.target.type === "checkbox") {
+      refreshOrdersExportLabel();
+    }
+  });
+
+  exportOrdersBtn?.addEventListener("click", async () => {
+    const params = new URLSearchParams();
+    const selectedIds = getSelectedOrderIds();
+    if (selectedIds.length > 0) {
+      params.set("ids", selectedIds.join(","));
+    } else {
+      if (activeStatusFilter && activeStatusFilter !== "ALL") params.set("status", activeStatusFilter);
+      const q = (searchInput?.value || "").trim();
+      if (q) params.set("q", q);
+    }
+
+    const prevText = exportOrdersLabel ? exportOrdersLabel.textContent : "";
+    exportOrdersBtn.disabled = true;
+    if (exportOrdersLabel) exportOrdersLabel.textContent = "Đang xuất...";
+    try {
+      const res = await fetch(`${ctx()}/admin/api/export/orders.xlsx?${params.toString()}`, {
+        method: "GET",
+        credentials: "same-origin"
+      });
+      if (!res.ok) {
+        let errMsg = `Lỗi xuất Excel (${res.status})`;
+        try { const j = await res.json(); if (j.message) errMsg = j.message; } catch (_) {}
+        throw new Error(errMsg);
+      }
+      const blob = await res.blob();
+      const cd = res.headers.get("Content-Disposition") || "";
+      const match = /filename="([^"]+)"/.exec(cd);
+      const filename = match ? match[1] : "nike-direct-orders.xlsx";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      AdminToast.success(`Đã xuất tệp Excel "${filename}".`);
+    } catch (err) {
+      console.error("Orders Excel export failed:", err);
+      AdminToast.error(err.message || "Không thể xuất tệp Excel đơn hàng.");
+    } finally {
+      exportOrdersBtn.disabled = false;
+      if (exportOrdersLabel) exportOrdersLabel.textContent = prevText || "Xuất Excel (.xlsx)";
+      refreshOrdersExportLabel();
+    }
+  });
+
   loadOrders();
 })();

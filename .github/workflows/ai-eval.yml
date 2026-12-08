@@ -1,0 +1,49 @@
+name: VietWear AI Agent Eval & Security Gate
+
+on:
+  pull_request:
+    paths:
+      - "ai-agent/**"
+      - "docs/knowledge-base/**"
+      - "src/main/java/vn/demo/nike/features/ai/**"
+  push:
+    branches: [main]
+    paths:
+      - "ai-agent/**"
+      - "docs/knowledge-base/**"
+      - "src/main/java/vn/demo/nike/features/ai/**"
+
+jobs:
+  ai-sidecar-eval-gate:
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install AI Sidecar & Test Dependencies
+        run: pip install --no-cache-dir -e ".[dev]"
+      - name: Run Python Unit & Guardrail Tests
+        run: pytest -v
+      - name: Run Deterministic CI Eval Gate (Brand-Safety / Injection / RBAC / RAG / Routing)
+        run: python evals/run_eval.py --dataset evals/golden_dataset.jsonl
+
+  staging-promotion-or-rollback:
+    needs: [ai-sidecar-eval-gate]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Promote or Automatic Rollback on Critical Eval Regression
+        run: |
+          if [ "${{ needs.ai-sidecar-eval-gate.result }}" != "success" ]; then
+            echo "::error::Critical AI evaluation gate failed — blocking promotion and triggering automatic rollback to previous verified Git tag."
+            if [ -n "${{ secrets.STAGING_ROLLBACK_WEBHOOK }}" ]; then
+              curl -fsSL -X POST "${{ secrets.STAGING_ROLLBACK_WEBHOOK }}" -H "Content-Type: application/json" -d '{"reason":"ai_eval_gate_failed","sha":"${{ github.sha }}"}'
+            fi
+            exit 1
+          fi
+          echo "All AI evaluation gates passed (100% brand-safety, injection, RBAC). Cleared for staging promotion."

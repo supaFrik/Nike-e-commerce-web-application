@@ -14,6 +14,7 @@ public class ProductDetailResponse {
     private final BigDecimal price;
     private final BigDecimal salePrice;
     private final String description;
+    private final String type;
     private final String categoryName;
     private final String productStatus;
     private final List<ProductColorDetailResponse> colors;

@@ -58,13 +58,80 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
 
+      AI_AGENT_URL: ${AI_AGENT_URL:-http://ai-agent:8090}
+      AI_INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-me}
+      AI_INTERNAL_JWT_SECRET: ${AI_INTERNAL_JWT_SECRET:-dev-ai-internal-jwt-secret-must-be-at-least-32-bytes-long}
+
     ports:
       - "127.0.0.1:8080:8080"
     networks:
       - nike-network
 
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "127.0.0.1:6379:6379"
+    networks:
+      - nike-network
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: always
+    volumes:
+      - qdrant_data_local:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "127.0.0.1:6333:6333"
+    networks:
+      - nike-network
+
+  ai-agent:
+    build:
+      context: ./ai-agent
+      dockerfile: Dockerfile
+    image: vietwear-ai-agent:local
+    restart: always
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    volumes:
+      - ./ai-agent/prompts:/app/prompts:ro
+      - ./ai-agent/config:/app/config:ro
+      - ./docs/knowledge-base:/app/knowledge-base:ro
+    environment:
+      SPRING_INTERNAL_URL: http://app:8080
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      AI_INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-me}
+      AI_INTERNAL_JWT_SECRET: ${AI_INTERNAL_JWT_SECRET:-dev-ai-internal-jwt-secret-must-be-at-least-32-bytes-long}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+      LANGFUSE_HOST: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+      KNOWLEDGE_BASE_DIR: /app/knowledge-base
+      QDRANT_USE_FASTEMBED: "true"
+    networks:
+      - nike-network
+
 volumes:
   mysql_data_local:
+  qdrant_data_local:
 
 networks:
   nike-network:

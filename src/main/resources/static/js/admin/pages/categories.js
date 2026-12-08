@@ -63,9 +63,12 @@
       const url = `${AdminApi.ctx()}/admin/api/page-data/categories`;
       categories = await AdminApi.fetchJson(url);
       renderTable(elements.search?.value || "");
+      hydrateStandaloneCategoryForm();
     } catch (err) {
       console.error("Lỗi tải danh mục:", err);
-      AdminToast.error("Không thể tải danh mục: " + err.message);
+      if (elements.tableBody) {
+        AdminToast.error("Không thể tải danh mục: " + err.message);
+      }
     }
   }
 
@@ -285,7 +288,7 @@
         <tr>
           <td style="width:50px;">
             <img src="${thumb}" alt="${AdminApi.escapeHtml(p.name)}"
-                 style="width:40px; height:40px; object-fit:cover; border-radius:var(--av2-radius-sm); border:1px solid var(--av2-hairline); background:var(--av2-canvas);"
+                 style="width:40px; height:40px; object-fit:cover; border-radius:var(--av2-radius-sm); border:1px solid var(--av2-hairline); background:var(--av2-surface-subtle);"
                  onerror="this.src='${AdminApi.ctx()}/images/admin/feature/nike-just-do-it.webp'">
           </td>
           <td>
@@ -446,8 +449,8 @@
       const thumb = p.imageUrl || `${AdminApi.ctx()}/images/admin/feature/nike-just-do-it.webp`;
       return `
         <label style="display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--av2-radius-sm); cursor:pointer; transition:background 0.15s ease; ${isChecked ? 'background:var(--av2-surface-subtle);' : ''}" class="av2-assign-row">
-          <input type="checkbox" data-product-id="${p.id}" ${isChecked ? 'checked' : ''} style="cursor:pointer;">
-          <img src="${thumb}" alt="${AdminApi.escapeHtml(p.name)}" style="width:32px; height:32px; object-fit:cover; border-radius:var(--av2-radius-sm); border:1px solid var(--av2-hairline);" onerror="this.src='${AdminApi.ctx()}/images/admin/feature/nike-just-do-it.webp'">
+          <input class="av2-checkbox" type="checkbox" data-product-id="${p.id}" ${isChecked ? 'checked' : ''}>
+          <img src="${thumb}" alt="${AdminApi.escapeHtml(p.name)}" style="width:32px; height:32px; object-fit:cover; border-radius:var(--av2-radius-sm); border:1px solid var(--av2-hairline); background:var(--av2-surface-subtle);" onerror="this.src='${AdminApi.ctx()}/images/admin/feature/nike-just-do-it.webp'">
           <div style="flex:1; min-width:0;">
             <div style="font-weight:600; font-size:0.82rem; color:var(--av2-ink-950); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${AdminApi.escapeHtml(p.name)}</div>
             <div style="font-size:0.72rem; color:var(--av2-ink-500);">Danh mục hiện tại: <strong>${AdminApi.escapeHtml(p.categoryName || 'Chưa phân loại')}</strong></div>
@@ -513,7 +516,130 @@
     }
   }
 
+  /* ==========================================================================
+     STANDALONE ADD / EDIT CATEGORY FORM (category/add.jsp & category/edit.jsp)
+     ========================================================================== */
+
+  function toSlug(val) {
+    return String(val || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function resolveStandaloneCategoryId() {
+    const bodyId = document.body?.dataset?.categoryId;
+    if (bodyId && /^\d+$/.test(bodyId)) return Number(bodyId);
+    const match = window.location.pathname.match(/\/category\/edit\/(\d+)/);
+    if (match) return Number(match[1]);
+    const paramId = new URLSearchParams(window.location.search).get("id");
+    if (paramId && /^\d+$/.test(paramId)) return Number(paramId);
+    return null;
+  }
+
+  function hydrateStandaloneCategoryForm() {
+    const catNameEl = document.getElementById("catName");
+    const catSlugEl = document.getElementById("catSlug");
+    const impactEl = document.getElementById("categoryImpact");
+    const isEditMode = document.body?.dataset?.categoryMode === "edit";
+
+    if (!isEditMode || !categories.length) return;
+
+    const resolvedId = resolveStandaloneCategoryId();
+    const matched = resolvedId
+      ? categories.find(c => Number(c.id) === resolvedId)
+      : categories[0];
+
+    if (matched && catNameEl) {
+      catNameEl.value = matched.name;
+      catNameEl.dataset.resolvedId = String(matched.id);
+      if (catSlugEl) catSlugEl.value = toSlug(matched.name);
+    }
+
+    if (impactEl) {
+      const linkedCount = matched ? matched.productCount : 0;
+      impactEl.innerHTML = `
+        <div style="padding:10px 12px; border-radius:var(--av2-radius-control); background:var(--av2-surface-bezel); border:1px solid var(--av2-hairline);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:0.8125rem; font-weight:600; color:var(--av2-ink-950);">Sản phẩm đang liên kết</span>
+            <span class="av2-badge av2-badge-info">${linkedCount} sản phẩm</span>
+          </div>
+          <p style="margin:4px 0 0; font-size:0.75rem; color:var(--av2-ink-500); line-height:1.45;">Đổi tên danh mục sẽ tự động cập nhật nhãn phân loại cho toàn bộ ${linkedCount} sản phẩm thuộc nhóm này.</p>
+        </div>
+        <div style="padding:10px 12px; border-radius:var(--av2-radius-control); background:var(--av2-surface-bezel); border:1px solid var(--av2-hairline);">
+          <div style="font-size:0.8125rem; font-weight:600; color:var(--av2-ink-950);">Bộ lọc Storefront &amp; Kho</div>
+          <p style="margin:4px 0 0; font-size:0.75rem; color:var(--av2-ink-500); line-height:1.45;">Đồng bộ trực tiếp với thanh lọc danh mục tại trang Kho hàng và giao diện mua sắm Nike Direct.</p>
+        </div>
+      `;
+    }
+  }
+
+  function initStandaloneCategoryForm() {
+    const saveBtn = document.getElementById("saveCategoryButton");
+    const catNameEl = document.getElementById("catName");
+    const catSlugEl = document.getElementById("catSlug");
+    const msgEl = document.getElementById("categoryFormMessage");
+    if (!catNameEl && !saveBtn) return;
+
+    let slugTouched = false;
+    catSlugEl?.addEventListener("input", () => {
+      slugTouched = Boolean(catSlugEl.value.trim());
+    });
+    catNameEl?.addEventListener("input", () => {
+      if (msgEl) msgEl.style.display = "none";
+      if (catSlugEl && !slugTouched) {
+        catSlugEl.value = toSlug(catNameEl.value);
+      }
+    });
+
+    saveBtn?.addEventListener("click", async () => {
+      const name = (catNameEl?.value || "").trim();
+      if (!name) {
+        if (msgEl) {
+          msgEl.textContent = "Vui lòng nhập tên danh mục trước khi lưu.";
+          msgEl.style.display = "block";
+        }
+        AdminToast.error("Vui lòng nhập tên danh mục.");
+        catNameEl?.focus();
+        return;
+      }
+
+      const isEditMode = document.body?.dataset?.categoryMode === "edit";
+      const resolvedId = resolveStandaloneCategoryId() || Number(catNameEl?.dataset?.resolvedId || 0);
+      const url = (isEditMode && resolvedId)
+        ? `${AdminApi.ctx()}/admin/api/categories/${resolvedId}`
+        : `${AdminApi.ctx()}/admin/api/categories`;
+      const method = (isEditMode && resolvedId) ? "PUT" : "POST";
+      const idleText = saveBtn.textContent;
+
+      try {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Đang lưu...";
+        await AdminApi.fetchJson(url, {
+          method,
+          body: JSON.stringify({ name })
+        });
+        AdminToast.success(isEditMode ? "Đã cập nhật danh mục thành công!" : "Đã tạo danh mục mới thành công!");
+        window.location.href = `${AdminApi.ctx()}/admin/category/list`;
+      } catch (err) {
+        if (msgEl) {
+          msgEl.textContent = err.message || "Không thể lưu danh mục.";
+          msgEl.style.display = "block";
+        }
+        AdminToast.error(err.message || "Không thể lưu danh mục.");
+        saveBtn.disabled = false;
+        saveBtn.textContent = idleText;
+      }
+    });
+  }
+
   function init() {
+    initStandaloneCategoryForm();
     elements.search?.addEventListener("input", (e) => renderTable(e.target.value));
     elements.openAddBtn?.addEventListener("click", openAddDrawer);
     elements.closeBtn?.addEventListener("click", closeDrawer);

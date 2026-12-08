@@ -1,0 +1,5 @@
+# Mandatory Engineering + Product/Brand review for VietWear AI Agent prompts, routing & evals
+/ai-agent/prompts/** @supafrik
+/ai-agent/config/routing.yaml @supafrik
+/ai-agent/evals/** @supafrik
+/specs/vietwear-ai-agent.spec.md @supafrik

@@ -82,7 +82,7 @@
     <div class="container">
         <div class="pdp-mobile-header">
             <h1 class="product-title">${product.name}</h1>
-            <p class="product-subtitle">${product.categoryName}</p>
+            <p class="product-subtitle">${product.categoryName}<c:if test="${not empty product.type}"> · ${product.type}</c:if></p>
             <div class="product-price-block">
                 <div class="product-price">
                     <c:choose>
@@ -189,7 +189,7 @@
                         </div>
 
                         <h1 class="product-title" id="product-title">${product.name}</h1>
-                        <p class="product-subtitle">${product.categoryName}</p>
+                        <p class="product-subtitle">${product.categoryName}<c:if test="${not empty product.type}"> · ${product.type}</c:if></p>
 
                         <div class="product-price-block" aria-label="Product price">
                             <div class="product-price">
@@ -376,7 +376,10 @@
                     </div>
 
                     <div class="product-info-note">
-                        Sản phẩm này không áp dụng cho chương trình khuyến mãi và giảm giá.
+                        <c:choose>
+                            <c:when test="${hasSale}">Sản phẩm đang áp dụng ưu đãi giảm giá trực tiếp.</c:when>
+                            <c:otherwise>Sản phẩm này không áp dụng cho chương trình khuyến mãi và giảm giá.</c:otherwise>
+                        </c:choose>
                     </div>
 
                     <c:if test="${not empty product.description}">
@@ -393,7 +396,7 @@
                                     <c:if test="${not empty selectedColor}">${selectedColor.colorName}</c:if>
                                 </span>
                             </li>
-                            <li>Mã kiểu dáng: ${product.id}</li>
+                            <li>Mã kiểu dáng: <c:out value="${not empty selectedVariants and not empty selectedVariants[0].sku ? selectedVariants[0].sku : product.id}" /></li>
                             <li>Quốc gia/Khu vực xuất xứ: Indonesia</li>
                         </ul>
 

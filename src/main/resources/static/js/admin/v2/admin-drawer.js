@@ -81,6 +81,7 @@
     // Accessibility attributes
     drawer.setAttribute("role", "dialog");
     drawer.setAttribute("aria-modal", "true");
+    drawer.setAttribute("aria-hidden", "false");
 
     const backdrop = getBackdrop();
     backdrop.classList.add("is-open");
@@ -115,6 +116,7 @@
     if (drawer) {
       drawer.classList.remove("is-open");
       drawer.removeAttribute("aria-modal");
+      drawer.setAttribute("aria-hidden", "true");
     }
 
     const backdrop = getBackdrop();

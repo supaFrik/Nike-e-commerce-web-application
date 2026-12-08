@@ -52,7 +52,6 @@ docker-data/
 /postman/product-seed-data.json
 
 /docs/refactor/
-/specs/
 /PRODUCT.md
 /reference/ci-cd-cheatsheet.html
 /reference/glossary.html
@@ -76,6 +75,11 @@ docker-data/
 e2e/node_modules/
 e2e/test-results/
 e2e/playwright-report/
+ai-agent/.venv/
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+/learn/
 
 # OS & Temp files
 Thumbs.db

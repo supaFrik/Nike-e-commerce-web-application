@@ -93,22 +93,22 @@
         itemsMount.innerHTML = order.items.map((it) => {
           const imgUrl = AdminApi.safeUrl(it.imageUrl) || `${ctx()}/images/admin/nike-icon-webpage.png`;
           return `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px; background:var(--av2-surface-subtle); border-radius:var(--av2-radius-md); border:1px solid var(--av2-hairline);">
-              <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
-                <img src="${imgUrl}" alt="${AdminApi.escapeHtml(it.productName)}" style="width:58px; height:58px; object-fit:contain; border-radius:var(--av2-radius-sm); background:#fff; padding:3px; border:1px solid var(--av2-hairline); flex-shrink:0;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:12px 14px; background:var(--av2-surface-bezel); border-radius:var(--av2-radius-control); border:1px solid var(--av2-hairline);">
+              <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1 1 200px;">
+                <img src="${imgUrl}" alt="${AdminApi.escapeHtml(it.productName)}" style="width:52px; height:52px; object-fit:contain; border-radius:var(--av2-radius-sm); background:var(--av2-surface-core); padding:3px; border:1px solid var(--av2-hairline); flex-shrink:0;">
                 <div style="min-width:0; flex:1;">
-                  <div style="font-weight:700; font-size:0.92rem; color:var(--av2-ink-950); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <div style="font-weight:600; font-size:0.875rem; color:var(--av2-ink-950); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                     ${AdminApi.escapeHtml(it.productName)}
                   </div>
-                  <div style="font-size:0.78rem; color:var(--av2-ink-500); margin-top:2px;">
+                  <div style="font-size:0.75rem; color:var(--av2-ink-500); margin-top:2px;">
                     Màu sắc: <strong>${AdminApi.escapeHtml(it.color || "Tiêu chuẩn")}</strong> · Kích cỡ: <strong>${AdminApi.escapeHtml(it.size || "Free")}</strong>
                   </div>
-                  <div style="font-size:0.78rem; color:var(--av2-ink-700); margin-top:2px;">
+                  <div style="font-size:0.75rem; color:var(--av2-ink-700); margin-top:2px; font-variant-numeric:tabular-nums;">
                     ${AdminApi.currency(it.unitPrice)} × ${it.quantity} đôi
                   </div>
                 </div>
               </div>
-              <div style="font-weight:700; font-size:0.95rem; color:var(--av2-ink-950); font-family:var(--av2-font-mono); white-space:nowrap;">
+              <div style="font-weight:700; font-size:0.9rem; color:var(--av2-ink-950); font-family:var(--av2-font-mono); white-space:nowrap; font-variant-numeric:tabular-nums;">
                 ${AdminApi.currency(it.lineTotal)}
               </div>
             </div>

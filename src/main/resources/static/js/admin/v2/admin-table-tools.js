@@ -44,12 +44,12 @@
       bulkBar.id = bulkBarId;
       bulkBar.className = "av2-bulk-bar";
       bulkBar.innerHTML = `
-        <span class="av2-bulk-count" style="font-size:0.85rem; font-weight:700;">Đã chọn 0 ${entityName}</span>
+        <span class="av2-bulk-count" style="font-size:0.8125rem; font-weight:600;">Đã chọn 0 ${entityName}</span>
         <div style="display:flex; gap:8px;">
-          <button type="button" class="av2-btn av2-bulk-export-btn" style="background:#ffffff; color:#0f1012; font-weight:600; font-size:0.75rem; padding:4px 12px; border-radius:6px; border:none; cursor:pointer;">
-            Xuất dữ liệu ⤓
+          <button type="button" class="av2-btn av2-btn-primary av2-btn-sm av2-bulk-export-btn">
+            Xuất dữ liệu
           </button>
-          <button type="button" class="av2-btn av2-bulk-clear-btn" style="background:rgba(255,255,255,0.14); color:#ffffff; font-size:0.75rem; padding:4px 10px; border-radius:6px; border:none; cursor:pointer;">
+          <button type="button" class="av2-btn av2-btn-outline av2-btn-sm av2-bulk-clear-btn">
             Bỏ chọn
           </button>
         </div>
@@ -121,7 +121,7 @@
       }
     });
 
-    // 3. Column Toggle Dropdown
+    // 3. Official Shadcn DropdownMenu for Column Visibility
     if (columnToggleBtnId) {
       const toggleBtn = document.getElementById(columnToggleBtnId);
       if (toggleBtn) {
@@ -129,15 +129,17 @@
         if (!dropdown) {
           dropdown = document.createElement("div");
           dropdown.id = columnToggleBtnId + "_dropdown";
-          dropdown.className = "av2-bezel";
-          dropdown.style.cssText = "position:absolute; z-index:50; display:none; min-width:180px; box-shadow:var(--av2-shadow-ambient-lg);";
-          
-          const core = document.createElement("div");
-          core.className = "av2-bezel-core";
-          core.style.padding = "12px";
-          core.style.display = "flex";
-          core.style.flexDirection = "column";
-          core.style.gap = "8px";
+          dropdown.className = "av2-dropdown-menu";
+          dropdown.setAttribute("role", "menu");
+
+          const titleLabel = document.createElement("div");
+          titleLabel.className = "av2-dropdown-label";
+          titleLabel.textContent = "Hiển thị cột";
+          dropdown.appendChild(titleLabel);
+
+          const sep = document.createElement("div");
+          sep.className = "av2-dropdown-sep";
+          dropdown.appendChild(sep);
 
           const headers = Array.from(thead?.querySelectorAll("tr th") || []);
           headers.forEach((th, idx) => {
@@ -145,12 +147,12 @@
             if (!txt || th.classList.contains("has-checkbox")) return;
 
             const label = document.createElement("label");
-            label.style.cssText = "display:flex; align-items:center; gap:8px; font-size:0.8rem; cursor:pointer; color:var(--av2-ink-950);";
+            label.className = "av2-dropdown-item";
             label.innerHTML = `
               <input type="checkbox" class="av2-checkbox" checked data-col-idx="${idx}">
               <span>${txt}</span>
             `;
-            core.appendChild(label);
+            dropdown.appendChild(label);
 
             label.querySelector("input").addEventListener("change", (ev) => {
               const colIdx = Number(ev.target.dataset.colIdx);
@@ -163,20 +165,18 @@
             });
           });
 
-          dropdown.appendChild(core);
           toggleBtn.parentElement.style.position = "relative";
           toggleBtn.parentElement.appendChild(dropdown);
 
           toggleBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            const isOpen = dropdown.style.display === "block";
-            dropdown.style.display = isOpen ? "none" : "block";
-            dropdown.style.top = (toggleBtn.offsetTop + toggleBtn.offsetHeight + 6) + "px";
-            dropdown.style.right = "0";
+            dropdown.classList.toggle("is-open");
           });
 
-          document.addEventListener("click", () => {
-            dropdown.style.display = "none";
+          document.addEventListener("click", (e) => {
+            if (!dropdown.contains(e.target) && e.target !== toggleBtn) {
+              dropdown.classList.remove("is-open");
+            }
           });
         }
       }
@@ -203,7 +203,27 @@
     };
   }
 
+  function emptyRow(colspan, title, description) {
+    const esc = (v) => (root.AdminApi ? root.AdminApi.escapeHtml(v) : String(v ?? ""));
+    return `
+      <tr>
+        <td colspan="${colspan}" style="padding:12px; border:none;">
+          <div class="av2-empty" data-slot="empty">
+            <div class="av2-empty-media">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </div>
+            <h4 class="av2-empty-title">${esc(title || "Không có dữ liệu")}</h4>
+            <p class="av2-empty-desc">${esc(description || "Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc hiện tại.")}</p>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
   root.AdminTableTools = {
-    setupTableEnhancements
+    setupTableEnhancements,
+    emptyRow
   };
 })(window);

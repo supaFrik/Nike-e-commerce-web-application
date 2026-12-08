@@ -401,11 +401,13 @@ justify-content: center;
 .mobile-menu-btn {
   display: none;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 4px;
   background: none;
   border: none;
   cursor: pointer;
-  padding: 8px;
+  padding: 0;
   position: relative;
 }
 
@@ -1468,7 +1470,7 @@ body.menu-open .mobile-menu-backdrop {
   border-color: #111111;
 }
 
-/* Bottom Utility Icon Links (Trợ giúp, Giỏ hàng, Đơn hàng, Tìm cửa hàng) */
+/* Bottom Utility Icon Links (Trá»£ giÃºp, Giá» hÃ ng, ÄÆ¡n hÃ ng, TÃ¬m cá»­a hÃ ng) */
 .mobile-utility-links {
   list-style: none;
   padding: 0;

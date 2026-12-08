@@ -77,8 +77,8 @@
                             </button>
                         </div>
 
-                        <!-- Status Headline (Green) -->
-                        <div class="order-status-headline-row">
+                        <!-- Status Headline (Green) + Receipt Export Actions -->
+                        <div class="order-status-headline-row" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
                             <span class="order-status-green">
                                 <c:choose>
                                     <c:when test="${orderPage.orderStatusLabel eq 'Đã hủy'}">
@@ -95,7 +95,36 @@
                                     </c:otherwise>
                                 </c:choose>
                             </span>
+                            <div class="order-receipt-actions no-print" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <a href="${env}/api/orders/${orderPage.orderId}/receipt.pdf"
+                                   download="nike-direct-order-${orderPage.orderId}.pdf"
+                                   id="downloadOrderReceiptPdfBtn"
+                                   class="order-pill-btn"
+                                   style="display:inline-flex; align-items:center; gap:6px; text-decoration:none; background:#111111; color:#ffffff; border-color:#111111;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                                    </svg>
+                                    <span>Tải biên nhận PDF</span>
+                                </a>
+                                <button type="button"
+                                        id="printOrderReceiptBtn"
+                                        class="order-pill-btn"
+                                        onclick="window.print()"
+                                        style="display:inline-flex; align-items:center; gap:6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>
+                                    </svg>
+                                    <span>In biên nhận</span>
+                                </button>
+                            </div>
                         </div>
+                        <style>
+                            @media print {
+                                header, footer, .no-print, .nike-exchanges-banner, .vw-ai-bubble-launcher, .vw-ai-chat-panel, .order-help-section {
+                                    display: none !important;
+                                }
+                            }
+                        </style>
 
                         <!-- Ordered Items List -->
                         <div class="order-items-list">

@@ -125,3 +125,6 @@
     });
 })();
 </script>
+<link rel="stylesheet" href="${env}/css/ai-chat-widget.css">
+<script src="${env}/js/common/ai-message-kit.js" defer></script>
+<script src="${env}/js/customer/components/ai-chat-widget.js" defer></script>

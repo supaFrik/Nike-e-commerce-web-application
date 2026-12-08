@@ -293,6 +293,7 @@
                                             </div>
                                             <div class="order-history-card__right">
                                                 <span class="order-history-card__total">${cfmt:format(ord.total)}</span>
+                                                <a href="${env}/api/orders/${ord.id}/receipt.pdf" download="nike-direct-order-${ord.id}.pdf" class="nike-pill-btn nike-pill-btn--outline" title="Tải biên nhận PDF">Tải PDF</a>
                                                 <a href="${env}/orders/${ord.id}" class="nike-pill-btn nike-pill-btn--outline">Xem chi tiết</a>
                                             </div>
                                         </div>

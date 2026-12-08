@@ -1,0 +1,63 @@
+{
+  "uid": "vietwear-ai-agent-ops",
+  "title": "VietWear AI Agent — Latency, Guardrails, Cache & CSAT",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "AI Request Rate by Tier & Cache Hit",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum by (tier, cache_hit) (rate(vietwear_ai_requests_total[5m]))", "legendFormat": "{{tier}} (cache={{cache_hit}})" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "AI Turn Latency p95 (SLA: 1.5s cached / 4.0s live)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, cache_hit) (rate(vietwear_ai_latency_seconds_bucket[5m])))", "legendFormat": "p95 (cache={{cache_hit}})" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Guardrail Triggers (Injection & Brand-Safety)",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "sum by (code) (vietwear_ai_guardrail_triggers_total)", "legendFormat": "{{code}}" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "MCP Tool Calls by Outcome",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 8 },
+      "targets": [
+        { "expr": "sum by (tool, outcome) (vietwear_ai_tool_calls_total)", "legendFormat": "{{tool}} ({{outcome}})" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "User Feedback (Thumbs Up vs Down)",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 8 },
+      "targets": [
+        { "expr": "sum by (rating) (vietwear_ai_feedback_total)", "legendFormat": "{{rating}}" }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Token Consumption by Model & Direction",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
+      "targets": [
+        { "expr": "sum by (model, direction) (rate(vietwear_ai_tokens_total[5m]))", "legendFormat": "{{model}} ({{direction}})" }
+      ]
+    }
+  ]
+}

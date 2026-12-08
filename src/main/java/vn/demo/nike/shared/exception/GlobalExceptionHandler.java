@@ -104,8 +104,11 @@ public class GlobalExceptionHandler {
         ));
     }
 
-    @ExceptionHandler(ProductNotFoundException.class)
-    public Object productNotFoundException(ProductNotFoundException e, HttpServletRequest request) {
+    @ExceptionHandler({
+            ProductNotFoundException.class,
+            vn.demo.nike.features.admin.product.exception.ProductNotFoundException.class
+    })
+    public Object productNotFoundException(RuntimeException e, HttpServletRequest request) {
         if (wantsHtml(request)) return notFoundView();
         return error(HttpStatus.NOT_FOUND, e.getMessage());
     }

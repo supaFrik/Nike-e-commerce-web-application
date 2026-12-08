@@ -82,7 +82,7 @@
 
     if (!filtered.length) {
       elements.tableBody.innerHTML = `
-        <tr><td colspan="7" style="text-align:center; padding:36px 0; color:var(--av2-ink-500);">Không có mã ưu đãi nào phù hợp.</td></tr>
+        <tr><td colspan="8" style="text-align:center; padding:36px 12px; color:var(--av2-ink-500);">Không có mã ưu đãi nào phù hợp.</td></tr>
       `;
       return;
     }
@@ -130,15 +130,14 @@
             ${usageStr}
           </td>
           <td>
-            <button class="av2-btn ${isActive ? "av2-btn-outline" : "av2-btn-secondary"}" 
-                    style="font-size:0.75rem; padding:3px 10px;" 
+            <button class="av2-btn av2-btn-sm ${isActive ? "av2-btn-outline" : "av2-btn-secondary"}" 
                     type="button" data-action="toggle" data-id="${c.id}">
-              <span class="av2-eyebrow-dot" style="background:${isActive ? "#22c55e" : "#ef4444"}; width:6px; height:6px;"></span>
+              <span class="av2-eyebrow-dot" style="background:${isActive ? "var(--av2-status-success-dot)" : "var(--av2-status-danger-dot)"}; width:6px; height:6px;"></span>
               <span>${isActive ? "Hoạt động" : "Tạm dừng"}</span>
             </button>
           </td>
           <td style="text-align:right;">
-            <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 8px; color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${c.id}" data-code="${AdminApi.escapeHtml(c.code)}">
+            <button class="av2-btn av2-btn-outline av2-btn-sm" style="color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${c.id}" data-code="${AdminApi.escapeHtml(c.code)}">
               Xóa
             </button>
           </td>
@@ -269,7 +268,7 @@
 
     elements.filterTabs?.querySelectorAll("[data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
-        elements.filterTabs.querySelectorAll(".av2-chip").forEach(c => c.classList.remove("is-active"));
+        elements.filterTabs.querySelectorAll("[data-filter]").forEach(c => c.classList.remove("is-active"));
         btn.classList.add("is-active");
         currentFilter = btn.dataset.filter;
         renderTable();

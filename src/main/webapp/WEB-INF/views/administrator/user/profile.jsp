@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nike Customer 360 — Hồ sơ Thành viên #${userId}</title>
+    <title>Nike Direct — Hồ sơ Thành viên #${userId}</title>
     <jsp:include page="/WEB-INF/views/administrator/layout/css.jsp" />
 </head>
 <body data-admin-v2 data-page="user-profile" data-user-id="${userId}">
@@ -15,29 +15,29 @@
     </jsp:include>
 
     <main class="av2-main">
-        <!-- Top Global Header -->
-        <jsp:include page="/WEB-INF/views/administrator/layout/header.jsp" />
+        <jsp:include page="/WEB-INF/views/administrator/layout/header.jsp">
+            <jsp:param name="pageTitle" value="Hồ sơ thành viên" />
+        </jsp:include>
 
-        <!-- Topbar -->
-        <header class="av2-topbar">
-            <div class="av2-topbar-inner">
-                <div>
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-                        <a class="av2-btn av2-btn-ghost" href="${env}/admin/users" style="padding:2px 8px; font-size:0.78rem;">
-                            ← Quay lại danh sách
-                        </a>
-                        <div class="av2-eyebrow" style="margin-bottom:0;">
-                            <span class="av2-eyebrow-dot"></span>
-                            <span>CUSTOMER 360 / PROFILE INTELLIGENCE</span>
+        <div class="av2-content-wrap">
+            <!-- Single Clean Page Action Header -->
+            <div class="av2-page-header">
+                <div class="av2-page-header-left" style="flex-wrap:wrap;">
+                    <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/users" title="Quay lại danh sách khách hàng">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6"/>
+                        </svg>
+                        <span>Danh sách</span>
+                    </a>
+                    <div style="min-width:0;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <h1 class="av2-page-title" id="pageUserTitle">Hồ sơ Thành viên #${userId}</h1>
+                            <span class="av2-badge av2-badge-obsidian" id="userRoleBadge">CUSTOMER</span>
                         </div>
+                        <p class="av2-page-subtitle">Hồ sơ khách hàng đa chiều Customer 360, lịch sử giao dịch và hành vi tiêu dùng.</p>
                     </div>
-                    <div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
-                        <h1 class="av2-page-title" id="pageUserTitle">Hồ sơ Thành viên #${userId}</h1>
-                        <span class="av2-badge av2-badge-obsidian" id="userRoleBadge">CUSTOMER</span>
-                    </div>
-                    <p class="av2-page-subtitle">Hồ sơ khách hàng đa chiều, lịch sử giao dịch và hành vi tiêu dùng.</p>
                 </div>
-                <div style="display:flex; gap:10px; align-items:center;">
+                <div class="av2-page-header-actions">
                     <button class="av2-btn av2-btn-outline" id="toggleLockBtn" type="button">
                         <span id="lockBtnText">Khóa tài khoản</span>
                     </button>
@@ -46,126 +46,142 @@
                     </button>
                 </div>
             </div>
-        </header>
 
-        <div class="av2-content-wrap">
-            <!-- Navigation Sub-Tabs matching Shadcn Profile -->
-            <div class="av2-chip-row" style="margin-bottom:20px;">
-                <button class="av2-chip is-active" type="button">Tổng quan (Overview)</button>
-                <button class="av2-chip" type="button">Lịch sử đơn hàng</button>
-                <button class="av2-chip" type="button">Nhật ký hoạt động</button>
-                <button class="av2-chip" type="button">Ưu đãi & Voucher</button>
+            <!-- Segmented Profile Sub-Tabs -->
+            <div>
+                <div class="av2-tabs-list" id="profileSubTabs" role="tablist" aria-label="Phân mục hồ sơ khách hàng">
+                    <button class="av2-tabs-trigger is-active" type="button" data-profile-tab="overview">Tổng quan (Overview)</button>
+                    <button class="av2-tabs-trigger" type="button" data-profile-tab="orders">Lịch sử đơn hàng</button>
+                    <button class="av2-tabs-trigger" type="button" data-profile-tab="activity">Nhật ký hoạt động</button>
+                    <button class="av2-tabs-trigger" type="button" data-profile-tab="vouchers">Ưu đãi &amp; Voucher</button>
+                </div>
             </div>
 
-            <!-- 2-Column Grid (35% Left, 65% Right) -->
+            <!-- 2-Column Detail Grid (340px 1fr on desktop, 1fr on <1024px) -->
             <div class="av2-detail-grid">
-                <!-- Left Column -->
-                <div style="display:flex; flex-direction:column; gap:20px;">
+                <!-- Left Column: Identity, Security Completion & Segments -->
+                <div style="display:flex; flex-direction:column; gap:16px; min-width:0;">
                     <!-- User Identity Card -->
-                    <section class="av2-bezel">
-                        <div class="av2-bezel-core" style="text-align:center; padding:28px 20px;">
-                            <div class="av2-avatar-lg" id="userAvatarLg" style="width:84px; height:84px; border-radius:50%; background:var(--av2-surface-sunken); border:2px solid var(--av2-hairline); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:1.8rem; font-weight:800; font-family:var(--av2-font-heading); color:var(--av2-ink-950);">
+                    <section class="av2-card">
+                        <div class="av2-card-body" style="text-align:center; padding:24px 18px;">
+                            <div id="userAvatarLg" style="width:76px; height:76px; border-radius:50%; background:var(--av2-surface-subtle); border:1.5px solid var(--av2-hairline-strong); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:1.5rem; font-weight:700; font-family:var(--av2-font-heading); color:var(--av2-ink-950);">
                                 --
                             </div>
-                            <h2 style="margin:0; font-family:var(--av2-font-heading); font-size:1.25rem; font-weight:700; color:var(--av2-ink-950);" id="profileUsername">Đang tải...</h2>
-                            <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin:6px 0 16px;">
-                                <span style="font-size:0.82rem; color:var(--av2-ink-500);" id="profileRoleText">Thành viên Nike Direct</span>
+                            <h2 style="margin:0; font-family:var(--av2-font-heading); font-size:1.125rem; font-weight:600; color:var(--av2-ink-950); overflow-wrap:anywhere;" id="profileUsername">Đang tải...</h2>
+                            <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin:4px 0 16px; flex-wrap:wrap;">
+                                <span style="font-size:0.78rem; color:var(--av2-ink-500);" id="profileRoleText">Thành viên Nike Direct</span>
                                 <span class="av2-badge av2-badge-obsidian" style="font-size:0.65rem; padding:1px 6px;">PRO</span>
                             </div>
 
                             <!-- 3 Stat Metrics Strip -->
-                            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; padding:12px; background:var(--av2-surface-sunken); border-radius:var(--av2-radius-md); margin-bottom:20px; border:1px solid var(--av2-hairline);">
-                                <div>
-                                    <div style="font-size:1.15rem; font-weight:800; font-family:var(--av2-font-mono);" id="statOrderCount">0</div>
-                                    <div style="font-size:0.7rem; color:var(--av2-ink-500); text-transform:uppercase;">Đơn hàng</div>
+                            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; padding:10px 8px; background:var(--av2-surface-subtle); border-radius:var(--av2-radius-control); margin-bottom:18px; border:1px solid var(--av2-hairline);">
+                                <div style="min-width:0;">
+                                    <div style="font-size:0.95rem; font-weight:700; font-family:var(--av2-font-mono); color:var(--av2-ink-950);" id="statOrderCount">0</div>
+                                    <div style="font-size:0.68rem; color:var(--av2-ink-500);">Đơn hàng</div>
                                 </div>
-                                <div>
-                                    <div style="font-size:1.15rem; font-weight:800; font-family:var(--av2-font-mono); color:var(--av2-accent-volt-dark);" id="statTotalSpent">0₫</div>
-                                    <div style="font-size:0.7rem; color:var(--av2-ink-500); text-transform:uppercase;">Chi tiêu LTV</div>
+                                <div style="min-width:0;">
+                                    <div style="font-size:0.95rem; font-weight:700; font-family:var(--av2-font-mono); color:var(--av2-status-success); overflow-wrap:anywhere;" id="statTotalSpent">0₫</div>
+                                    <div style="font-size:0.68rem; color:var(--av2-ink-500);">Chi tiêu LTV</div>
                                 </div>
-                                <div>
-                                    <div style="font-size:1.15rem; font-weight:800; font-family:var(--av2-font-mono);">6</div>
-                                    <div style="font-size:0.7rem; color:var(--av2-ink-500); text-transform:uppercase;">Ưu đãi nhận</div>
+                                <div style="min-width:0;">
+                                    <div style="font-size:0.95rem; font-weight:700; font-family:var(--av2-font-mono); color:var(--av2-ink-950);">6</div>
+                                    <div style="font-size:0.68rem; color:var(--av2-ink-500);">Ưu đãi nhận</div>
                                 </div>
                             </div>
 
-                            <!-- Contact info with copy action -->
-                            <div style="display:flex; flex-direction:column; gap:10px; text-align:left; border-top:1px solid var(--av2-hairline); padding-top:16px;">
-                                <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.82rem;">
-                                    <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-600);">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                                        <span id="profileEmail" style="word-break:break-all;">--</span>
+                            <!-- Contact info with crisp 14x14 copy SVG icons -->
+                            <div style="display:flex; flex-direction:column; gap:10px; text-align:left; border-top:1px solid var(--av2-hairline); padding-top:14px;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.8125rem;">
+                                    <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-700); min-width:0;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+                                            <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                                        </svg>
+                                        <span id="profileEmail" style="overflow-wrap:anywhere;">--</span>
                                     </div>
-                                    <button class="av2-copy-btn" id="copyEmailBtn" type="button" title="Sao chép Email">⧉</button>
+                                    <button class="av2-copy-btn" id="copyEmailBtn" type="button" title="Sao chép Email" aria-label="Sao chép Email" style="flex-shrink:0;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                                        </svg>
+                                    </button>
                                 </div>
 
-                                <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.82rem;">
-                                    <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-600);">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.8125rem;">
+                                    <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-700); min-width:0;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+                                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                        </svg>
                                         <span id="profilePhone">+84 988 123 456</span>
                                     </div>
-                                    <button class="av2-copy-btn" id="copyPhoneBtn" type="button" title="Sao chép SĐT">⧉</button>
+                                    <button class="av2-copy-btn" id="copyPhoneBtn" type="button" title="Sao chép SĐT" aria-label="Sao chép SĐT" style="flex-shrink:0;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                                        </svg>
+                                    </button>
                                 </div>
 
-                                <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--av2-ink-600);">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <div style="display:flex; align-items:center; gap:8px; font-size:0.8125rem; color:var(--av2-ink-700);">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                                    </svg>
                                     <span>Hà Nội, Việt Nam</span>
                                 </div>
 
-                                <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--av2-ink-600);">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <div style="display:flex; align-items:center; gap:8px; font-size:0.8125rem; color:var(--av2-ink-700);">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                                    </svg>
                                     <span id="profileCreatedAt">Gia nhập: --</span>
                                 </div>
                             </div>
                         </div>
                     </section>
 
-                    <!-- Complete your profile Progress Card -->
-                    <section class="av2-bezel">
-                        <div class="av2-bezel-core" style="padding:20px;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-                                <h3 style="margin:0; font-size:0.95rem; font-weight:700;">Độ hoàn thiện hồ sơ</h3>
-                                <span style="font-size:0.85rem; font-weight:800; font-family:var(--av2-font-mono); color:var(--av2-accent-volt-dark);">67%</span>
+                    <!-- Profile Security Completion Card -->
+                    <section class="av2-card">
+                        <div class="av2-card-body">
+                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                                <h2 class="av2-card-title">Độ hoàn thiện hồ sơ</h2>
+                                <span style="font-size:0.8125rem; font-weight:700; font-family:var(--av2-font-mono); color:var(--av2-status-success);">67%</span>
                             </div>
-                            <div style="font-size:0.75rem; color:var(--av2-ink-500); margin-bottom:12px;">Đã hoàn thành 4 trên 6 hạng mục bảo mật</div>
-                            
-                            <div style="height:6px; background:var(--av2-surface-sunken); border-radius:3px; overflow:hidden; margin-bottom:16px;">
-                                <div style="width:67%; height:100%; background:var(--av2-accent-volt-dark); border-radius:3px;"></div>
+                            <p class="av2-card-desc" style="margin-bottom:12px;">Đã hoàn thành 4 trên 6 hạng mục bảo mật tài khoản.</p>
+
+                            <div style="height:6px; background:var(--av2-surface-subtle); border-radius:9999px; overflow:hidden; margin-bottom:14px;">
+                                <div style="width:67%; height:100%; background:var(--av2-status-success-dot); border-radius:9999px;"></div>
                             </div>
 
-                            <div style="display:flex; flex-direction:column; gap:10px; font-size:0.8rem;">
-                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-950);">
-                                    <span style="color:var(--av2-status-success); font-weight:bold;">✓</span>
-                                    <span>Tạo tài khoản & xác minh Email</span>
+                            <div style="display:flex; flex-direction:column; gap:9px; font-size:0.78rem;">
+                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-900);">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--av2-status-success)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                    <span>Tạo tài khoản &amp; xác minh Email</span>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-950);">
-                                    <span style="color:var(--av2-status-success); font-weight:bold;">✓</span>
+                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-900);">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--av2-status-success)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                                     <span>Cập nhật họ tên khách hàng</span>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-950);">
-                                    <span style="color:var(--av2-status-success); font-weight:bold;">✓</span>
+                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-900);">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--av2-status-success)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                                     <span>Lưu địa chỉ nhận hàng mặc định</span>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-950);">
-                                    <span style="color:var(--av2-status-success); font-weight:bold;">✓</span>
+                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-900);">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--av2-status-success)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                                     <span>Hoàn tất đơn hàng đầu tiên</span>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-400);">
-                                    <span style="width:14px; height:14px; border-radius:50%; border:1px solid var(--av2-hairline); display:inline-block;"></span>
+                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-500);">
+                                    <span style="width:13px; height:13px; border-radius:50%; border:1.5px solid var(--av2-hairline-strong); display:inline-block; flex-shrink:0;"></span>
                                     <span>Xác thực số điện thoại OTP</span>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-400);">
-                                    <span style="width:14px; height:14px; border-radius:50%; border:1px solid var(--av2-hairline); display:inline-block;"></span>
+                                <div style="display:flex; align-items:center; gap:8px; color:var(--av2-ink-500);">
+                                    <span style="width:13px; height:13px; border-radius:50%; border:1.5px solid var(--av2-hairline-strong); display:inline-block; flex-shrink:0;"></span>
                                     <span>Bật xác thực hai yếu tố (2FA)</span>
                                 </div>
                             </div>
                         </div>
                     </section>
 
-                    <!-- Preferred Categories / Interests -->
-                    <section class="av2-bezel">
-                        <div class="av2-bezel-core" style="padding:20px;">
-                            <h3 style="margin:0 0 12px; font-size:0.95rem; font-weight:700;">Sở thích & Phân khúc</h3>
+                    <!-- Preferred Categories & Member Vouchers -->
+                    <section class="av2-card" id="profileVouchersSection">
+                        <div class="av2-card-body">
+                            <h2 class="av2-card-title" style="margin-bottom:10px;">Sở thích &amp; Phân khúc ưu đãi</h2>
                             <div style="display:flex; flex-wrap:wrap; gap:6px;">
                                 <span class="av2-badge av2-badge-neutral">Running</span>
                                 <span class="av2-badge av2-badge-neutral">Air Jordan</span>
@@ -178,15 +194,15 @@
                     </section>
                 </div>
 
-                <!-- Right Column -->
-                <div style="display:flex; flex-direction:column; gap:20px;">
+                <!-- Right Column: Activity Timeline & Order Transaction History -->
+                <div style="display:flex; flex-direction:column; gap:16px; min-width:0;">
                     <!-- Latest Activity Timeline -->
-                    <section class="av2-bezel">
-                        <div class="av2-bezel-core" style="padding:20px;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                    <section class="av2-card" id="profileActivitySection">
+                        <div class="av2-card-body">
+                            <div class="av2-card-header">
                                 <div>
-                                    <h3 style="margin:0; font-size:1.05rem; font-weight:700;">Dòng hoạt động gần nhất</h3>
-                                    <p style="margin:2px 0 0; font-size:0.78rem; color:var(--av2-ink-500);">Lịch sử tương tác và các mốc sự kiện trong 3 tháng qua.</p>
+                                    <h2 class="av2-card-title">Dòng hoạt động gần nhất</h2>
+                                    <p class="av2-card-desc">Lịch sử tương tác và các mốc sự kiện trong 3 tháng qua.</p>
                                 </div>
                                 <span class="av2-badge av2-badge-neutral">4 sự kiện</span>
                             </div>
@@ -195,11 +211,11 @@
                                 <div class="av2-timeline-item">
                                     <div class="av2-timeline-point"></div>
                                     <div class="av2-timeline-content">
-                                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                                            <div style="font-weight:700; font-size:0.85rem; color:var(--av2-ink-950);">Đặt đơn hàng thành công #84232</div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                            <div style="font-weight:600; font-size:0.8125rem; color:var(--av2-ink-950);">Đặt đơn hàng thành công #84232</div>
                                             <span style="font-size:0.72rem; color:var(--av2-ink-500);">Hôm nay</span>
                                         </div>
-                                        <div style="font-size:0.78rem; color:var(--av2-ink-600); margin-top:4px;">
+                                        <div style="font-size:0.78rem; color:var(--av2-ink-600); margin-top:3px;">
                                             Đã hoàn tất thanh toán VNPay cho đơn hàng gồm 2 sản phẩm (Nike Air Max Plus).
                                         </div>
                                     </div>
@@ -208,11 +224,11 @@
                                 <div class="av2-timeline-item">
                                     <div class="av2-timeline-point"></div>
                                     <div class="av2-timeline-content">
-                                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                                            <div style="font-weight:700; font-size:0.85rem; color:var(--av2-ink-950);">Áp dụng mã ưu đãi NIKE20</div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                            <div style="font-weight:600; font-size:0.8125rem; color:var(--av2-ink-950);">Áp dụng mã ưu đãi NIKE20</div>
                                             <span style="font-size:0.72rem; color:var(--av2-ink-500);">5 ngày trước</span>
                                         </div>
-                                        <div style="font-size:0.78rem; color:var(--av2-ink-600); margin-top:4px;">
+                                        <div style="font-size:0.78rem; color:var(--av2-ink-600); margin-top:3px;">
                                             Đã áp dụng giảm giá 20% cho đơn hàng thời trang mùa hè.
                                         </div>
                                     </div>
@@ -221,11 +237,11 @@
                                 <div class="av2-timeline-item">
                                     <div class="av2-timeline-point"></div>
                                     <div class="av2-timeline-content">
-                                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                                            <div style="font-weight:700; font-size:0.85rem; color:var(--av2-ink-950);">Cập nhật địa chỉ nhận hàng</div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                            <div style="font-weight:600; font-size:0.8125rem; color:var(--av2-ink-950);">Cập nhật địa chỉ nhận hàng</div>
                                             <span style="font-size:0.72rem; color:var(--av2-ink-500);">2 tuần trước</span>
                                         </div>
-                                        <div style="font-size:0.78rem; color:var(--av2-ink-600); margin-top:4px;">
+                                        <div style="font-size:0.78rem; color:var(--av2-ink-600); margin-top:3px;">
                                             Thay đổi địa chỉ giao hàng mặc định tại Hà Nội.
                                         </div>
                                     </div>
@@ -234,11 +250,11 @@
                                 <div class="av2-timeline-item">
                                     <div class="av2-timeline-point"></div>
                                     <div class="av2-timeline-content">
-                                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                                            <div style="font-weight:700; font-size:0.85rem; color:var(--av2-ink-950);">Gia nhập Nike Membership</div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                            <div style="font-weight:600; font-size:0.8125rem; color:var(--av2-ink-950);">Gia nhập Nike Membership</div>
                                             <span style="font-size:0.72rem; color:var(--av2-ink-500);" id="timelineJoinedDate">3 tháng trước</span>
                                         </div>
-                                        <div style="font-size:0.78rem; color:var(--av2-ink-600); margin-top:4px;">
+                                        <div style="font-size:0.78rem; color:var(--av2-ink-600); margin-top:3px;">
                                             Tạo tài khoản và kích hoạt quyền lợi thành viên Nike Direct.
                                         </div>
                                     </div>
@@ -248,31 +264,32 @@
                     </section>
 
                     <!-- Transaction History Table -->
-                    <section class="av2-bezel">
-                        <div class="av2-bezel-core" style="padding:20px;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                    <section class="av2-card" id="profileOrdersSection">
+                        <div class="av2-card-body">
+                            <div class="av2-card-header">
                                 <div>
-                                    <h3 style="margin:0; font-size:1.05rem; font-weight:700;">Lịch sử giao dịch & Đơn hàng</h3>
-                                    <p style="margin:2px 0 0; font-size:0.78rem; color:var(--av2-ink-500);">Các khoản thanh toán và trạng thái xử lý gần nhất.</p>
+                                    <h2 class="av2-card-title">Lịch sử giao dịch &amp; Đơn hàng</h2>
+                                    <p class="av2-card-desc">Các khoản thanh toán và trạng thái xử lý gần nhất.</p>
                                 </div>
-                                <a class="av2-btn av2-btn-outline" href="${env}/admin/order/list" style="font-size:0.78rem; padding:4px 10px;">
-                                    Tất cả đơn hàng ↗
+                                <a class="av2-btn av2-btn-outline av2-btn-sm" href="${env}/admin/order/list">
+                                    <span>Tất cả đơn hàng</span>
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                                 </a>
                             </div>
 
-                            <div class="av2-table-wrap" style="box-shadow:none; border:none; padding:0;">
+                            <div class="av2-table-wrap">
                                 <table class="av2-table">
                                     <thead>
                                     <tr>
-                                        <th>MÃ ĐƠN HÀNG</th>
-                                        <th>TRẠNG THÁI</th>
-                                        <th style="text-align:right;">SỐ TIỀN</th>
-                                        <th style="text-align:right;">THAO TÁC</th>
+                                        <th>Mã đơn hàng</th>
+                                        <th>Trạng thái</th>
+                                        <th style="text-align:right;">Số tiền</th>
+                                        <th style="text-align:right;">Thao tác</th>
                                     </tr>
                                     </thead>
                                     <tbody id="userOrdersTableBody">
                                     <tr>
-                                        <td colspan="4" style="text-align:center; padding:24px 0; color:var(--av2-ink-500);">
+                                        <td colspan="4" style="text-align:center; padding:24px 12px; color:var(--av2-ink-500);">
                                             Đang tải dữ liệu giao dịch...
                                         </td>
                                     </tr>

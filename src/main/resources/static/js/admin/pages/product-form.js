@@ -56,6 +56,9 @@
   const editStatusBadge = document.getElementById("editStatusBadge");
 
   function ctx() {
+    if (window.AdminApi && typeof window.AdminApi.ctx === "function") {
+      return window.AdminApi.ctx();
+    }
     return (window.APP_CTX || "").replace(/\/$/, "");
   }
 
@@ -63,10 +66,29 @@
     if (!path) {
       return "";
     }
+    if (window.NikeRuntime && typeof window.NikeRuntime.resolveImagePath === "function") {
+      return window.NikeRuntime.resolveImagePath(path);
+    }
     if (/^\/https?:/.test(path)) {
       return path.slice(1);
     }
-    return /^(blob:|data:|https?:)/.test(path) ? path : window.AdminSuite.asset(path);
+    if (/^(blob:|data:|https?:)/.test(path)) {
+      return path;
+    }
+    const base = ctx();
+    return String(path).startsWith("/") ? `${base}${path}` : `${base}/${path}`;
+  }
+
+  function escapeHtml(val) {
+    if (window.AdminApi && typeof window.AdminApi.escapeHtml === "function") {
+      return window.AdminApi.escapeHtml(val);
+    }
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function normalizeSlug(value) {
@@ -93,6 +115,9 @@
   }
 
   function buildCsrfHeaders() {
+    if (window.AdminApi && typeof window.AdminApi.csrfHeaders === "function") {
+      return window.AdminApi.csrfHeaders();
+    }
     const token = window.APP_CSRF?.token;
     const headerName = window.APP_CSRF?.headerName;
     return token && headerName ? { [headerName]: token } : {};
@@ -145,16 +170,6 @@
       button.textContent = isSaving && button === activeButton
         ? savingLabel(mode)
         : (button.dataset.idleLabel || idleLabel(mode));
-    });
-    return;
-    saveButtons.forEach((button) => {
-      if (!button) {
-        return;
-      }
-      button.disabled = isSaving;
-      button.textContent = isSaving
-        ? (formType === "edit" ? "Đang cập nhật..." : "Đang lưu...")
-        : (formType === "edit" ? "Cập nhật sản phẩm" : "Lưu sản phẩm");
     });
   }
 
@@ -255,7 +270,7 @@
     productCategoryInput.innerHTML = state.categories
       .map((category) => {
         const selected = String(category.id) === String(selectedCategoryId ?? "");
-        return `<option value="${category.id}" ${selected ? "selected" : ""}>${category.name}</option>`;
+        return `<option value="${escapeHtml(category.id)}" ${selected ? "selected" : ""}>${escapeHtml(category.name)}</option>`;
       })
       .join("");
   }
@@ -278,13 +293,13 @@
 
     if (sizeColor) {
       sizeColor.innerHTML = state.colors
-        .map((color) => `<option value="${color.colorName}">${color.colorName}</option>`)
+        .map((color) => `<option value="${escapeHtml(color.colorName)}">${escapeHtml(color.colorName)}</option>`)
         .join("");
     }
 
     if (uploadColor) {
       uploadColor.innerHTML = state.colors
-        .map((color) => `<option value="${color.colorName}">${color.colorName}</option>`)
+        .map((color) => `<option value="${escapeHtml(color.colorName)}">${escapeHtml(color.colorName)}</option>`)
         .join("");
     }
 
@@ -324,8 +339,9 @@
       summaryCategory.textContent = selected || "Chưa chọn";
     }
     if (summaryPrice) {
+      const formatMoney = window.AdminApi?.currency || window.NikeRuntime?.formatVnd || ((n) => `${n}₫`);
       summaryPrice.textContent = regularPriceInput?.value.trim()
-        ? window.AdminSuite.currency(Number(regularPriceInput.value))
+        ? formatMoney(Number(regularPriceInput.value))
         : "Chưa nhập";
     }
     if (summaryColors) {
@@ -337,16 +353,18 @@
     }
 
     const statusText = productStatusInput?.selectedOptions?.[0]?.textContent || "Nháp";
+    const statusCode = productStatusInput?.value || statusText;
+    const statusBadgeCls = window.AdminApi ? window.AdminApi.badgeClass(statusCode) : "av2-badge-neutral";
     if (launchStatusBadge) {
       launchStatusBadge.textContent = statusText;
-      launchStatusBadge.className = `badge ${window.AdminSuite.badgeClass(statusText)}`;
+      launchStatusBadge.className = `av2-badge ${statusBadgeCls}`;
     }
     if (mobilePreviewState) {
       mobilePreviewState.textContent = statusText;
     }
     if (editStatusBadge) {
       editStatusBadge.textContent = statusText;
-      editStatusBadge.className = `badge ${window.AdminSuite.badgeClass(statusText)}`;
+      editStatusBadge.className = `av2-badge ${statusBadgeCls}`;
     }
   }
 
@@ -376,10 +394,11 @@
 
     const readyCount = checks.filter(Boolean).length;
     if (readinessPill) {
-      readinessPill.textContent = `${readyCount} / 4 ready`;
+      readinessPill.textContent = `${readyCount} / 4 sẵn sàng`;
+      readinessPill.className = readyCount === 4 ? "av2-badge av2-badge-success" : "av2-badge av2-badge-neutral";
     }
     if (mobileReadinessText) {
-      mobileReadinessText.textContent = `${readyCount} / 4 ready`;
+      mobileReadinessText.textContent = `${readyCount} / 4 sẵn sàng`;
     }
   }
 
@@ -390,12 +409,13 @@
 
     colorList.innerHTML = state.colors.length
       ? state.colors.map((color) => `
-          <span class="swatch">
-            <span class="swatch-dot" style="display:inline-block; width:14px; height:14px; border-radius:50%; background-color: ${color.hexCode || '#111111'}; border: 1px solid rgba(0,0,0,0.15); vertical-align:middle; margin-right:6px; flex-shrink:0;"></span><span style="vertical-align:middle;">${color.colorName}</span>
-            <button class="swatch-remove" type="button" data-remove-color="${color.colorName}" aria-label="Remove ${color.colorName} colorway">&times;</button>
+          <span class="swatch av2-badge no-dot" style="padding:4px 8px; gap:6px; background:var(--av2-surface-subtle);">
+            <span class="swatch-dot" style="display:inline-block; width:12px; height:12px; border-radius:50%; background-color:${escapeHtml(color.hexCode || '#111111')}; border:1px solid var(--av2-hairline-strong); flex-shrink:0;"></span>
+            <span>${escapeHtml(color.colorName)}</span>
+            <button class="swatch-remove" type="button" data-remove-color="${escapeHtml(color.colorName)}" aria-label="Remove ${escapeHtml(color.colorName)} colorway" style="border:none; background:transparent; color:var(--av2-ink-500); cursor:pointer; font-size:0.95rem; line-height:1; padding:0 2px;">&times;</button>
           </span>
         `).join("")
-      : `<div class="empty-state">Chưa có màu sắc nào.</div>`;
+      : `<div style="font-size:0.78rem; color:var(--av2-ink-500);">Chưa có màu sắc nào.</div>`;
   }
 
   function renderSizes() {
@@ -404,23 +424,23 @@
     }
 
     sizeContainer.innerHTML = state.colors.length
-      ? state.colors.map((color) => `
-          <div class="inventory-item">
-            <div>
-              <strong>${color.colorName}</strong>
-              <span>Size coverage</span>
+      ? `<div style="display:flex; flex-direction:column; gap:8px;">` + state.colors.map((color) => `
+          <div class="inventory-item" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 12px; border-radius:var(--av2-radius-control); border:1px solid var(--av2-hairline); background:var(--av2-surface-bezel);">
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <strong style="font-size:0.8125rem; color:var(--av2-ink-950);">${escapeHtml(color.colorName)}</strong>
+              <span style="font-size:0.72rem; color:var(--av2-ink-500);">${color.variants.length} kích cỡ</span>
             </div>
-            <div class="chip-row">
-              ${color.variants.map((variant) => `
-                <span class="chip chip-with-action">
-                  ${variant.size}
-                  <button class="chip-remove" type="button" data-remove-size data-color="${color.colorName}" data-size="${variant.size}" aria-label="Remove size ${variant.size} from ${color.colorName}">&times;</button>
+            <div class="chip-row" style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${color.variants.length ? color.variants.map((variant) => `
+                <span class="chip chip-with-action av2-badge no-dot" style="padding:3px 8px; gap:5px;">
+                  <span>${escapeHtml(variant.size)}</span>
+                  <button class="chip-remove" type="button" data-remove-size data-color="${escapeHtml(color.colorName)}" data-size="${escapeHtml(variant.size)}" aria-label="Remove size ${escapeHtml(variant.size)} from ${escapeHtml(color.colorName)}" style="border:none; background:transparent; color:var(--av2-ink-500); cursor:pointer; font-size:0.9rem; line-height:1; padding:0;">&times;</button>
                 </span>
-              `).join("")}
+              `).join("") : `<span style="font-size:0.75rem; color:var(--av2-ink-500);">Chưa có size</span>`}
             </div>
           </div>
-        `).join("")
-      : `<div class="empty-state">Thêm kích cỡ để tạo biến thể tồn kho.</div>`;
+        `).join("") + `</div>`
+      : `<div style="font-size:0.78rem; color:var(--av2-ink-500);">Thêm kích cỡ để tạo biến thể tồn kho.</div>`;
   }
 
   function renderUploads() {
@@ -430,18 +450,16 @@
 
     const color = getColorState(activeUploadColor());
     if (!color) {
-      uploadPreview.innerHTML = `<div class="empty-state">Hãy thêm màu sắc trước rồi mới tải ảnh lên.</div>`;
+      uploadPreview.innerHTML = `<div style="font-size:0.78rem; color:var(--av2-ink-500); padding:10px 12px; border-radius:var(--av2-radius-control); background:var(--av2-surface-subtle);">Hãy thêm màu sắc trước rồi mới tải ảnh lên.</div>`;
       return;
     }
 
     const images = color.images;
     if (!images.length) {
       uploadPreview.innerHTML = `
-        <div class="media-card">
-          <div class="copy">
-            <h4>${color.colorName}</h4>
-            <p>Màu này chưa có ảnh nào.</p>
-          </div>
+        <div class="media-card" style="padding:12px 14px; border-radius:var(--av2-radius-control); border:1px solid var(--av2-hairline); background:var(--av2-surface-bezel);">
+          <div style="font-weight:600; font-size:0.8125rem; color:var(--av2-ink-950);">${escapeHtml(color.colorName)}</div>
+          <div style="font-size:0.75rem; color:var(--av2-ink-500); margin-top:2px;">Màu này chưa có ảnh nào.</div>
         </div>
       `;
       return;
@@ -452,39 +470,41 @@
     const mainIndex = Math.max(images.findIndex((image) => image.isMainForColor), 0);
 
     uploadPreview.innerHTML = `
-      <div class="media-card">
-        <div class="copy">
-          <h4>${color.colorName}</h4>
-          <p>${images.length} ảnh đang gắn với màu này.</p>
-          <div class="upload-slider" style="margin-top:12px;">
-            <div class="upload-stage">
-              <img src="${resolveImagePath(activeImage.path)}" alt="${color.colorName} preview">
-              <div class="upload-stage-actions">
-                <button class="slider-arrow" type="button" data-slider-action="prev" data-color="${color.colorName}" ${images.length <= 1 ? "disabled" : ""} aria-label="Ảnh trước">&#8249;</button>
-                <button class="slider-arrow" type="button" data-slider-action="next" data-color="${color.colorName}" ${images.length <= 1 ? "disabled" : ""} aria-label="Ảnh sau">&#8250;</button>
-              </div>
-            </div>
-            <div class="upload-meta-bar">
-              <span class="main-image-pill">Ảnh chính ${mainIndex + 1}</span>
-              <button class="btn btn-light" type="button" data-set-main data-color="${color.colorName}" data-index="${activeIndex}">Đặt làm ảnh chính</button>
-            </div>
-            <div class="upload-thumbs">
-              ${images.map((image, index) => `
-                <div class="upload-thumb-card ${index === activeIndex ? "is-active" : ""}" draggable="true" data-drag-image data-color="${color.colorName}" data-index="${index}">
-                  <button class="upload-thumb ${index === activeIndex ? "is-active" : ""}" type="button" data-thumb-index="${index}" data-color="${color.colorName}" aria-label="${color.colorName} image ${index + 1}">
-                    <img src="${resolveImagePath(image.path)}" alt="${color.colorName} ${index + 1}">
-                  </button>
-                  <button class="upload-thumb-remove" type="button" data-remove-image data-color="${color.colorName}" data-index="${index}" aria-label="Remove ${color.colorName} image ${index + 1}">&times;</button>
-                </div>
-              `).join("")}
-            </div>
+      <div class="media-card" style="padding:14px; border-radius:var(--av2-radius-card); border:1px solid var(--av2-hairline); background:var(--av2-surface-bezel); display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-weight:600; font-size:0.845rem; color:var(--av2-ink-950);">${escapeHtml(color.colorName)}</div>
+            <div style="font-size:0.75rem; color:var(--av2-ink-500);">${images.length} ảnh đang gắn với màu này</div>
           </div>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span class="av2-badge av2-badge-success">Ảnh chính #${mainIndex + 1}</span>
+            <button class="av2-btn av2-btn-outline av2-btn-sm" type="button" data-set-main data-color="${escapeHtml(color.colorName)}" data-index="${activeIndex}">Đặt làm ảnh chính</button>
+          </div>
+        </div>
+
+        <div class="upload-stage" style="position:relative; border-radius:var(--av2-radius-control); border:1px solid var(--av2-hairline); background:var(--av2-surface-core); height:220px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+          <img src="${resolveImagePath(activeImage.path)}" alt="${escapeHtml(color.colorName)} preview" style="max-width:100%; max-height:100%; object-fit:contain;">
+          <div class="upload-stage-actions" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 8px; pointer-events:none;">
+            <button class="av2-btn av2-btn-outline av2-btn-sm" style="pointer-events:auto; width:28px; padding:0;" type="button" data-slider-action="prev" data-color="${escapeHtml(color.colorName)}" ${images.length <= 1 ? "disabled" : ""} aria-label="Ảnh trước">&#8249;</button>
+            <button class="av2-btn av2-btn-outline av2-btn-sm" style="pointer-events:auto; width:28px; padding:0;" type="button" data-slider-action="next" data-color="${escapeHtml(color.colorName)}" ${images.length <= 1 ? "disabled" : ""} aria-label="Ảnh sau">&#8250;</button>
+          </div>
+        </div>
+
+        <div class="upload-thumbs" style="display:flex; flex-wrap:wrap; gap:8px;">
+          ${images.map((image, index) => `
+            <div class="upload-thumb-card ${index === activeIndex ? "is-active" : ""}" draggable="true" data-drag-image data-color="${escapeHtml(color.colorName)}" data-index="${index}" style="position:relative; width:64px; height:64px; border-radius:var(--av2-radius-md); border:${index === activeIndex ? '2px solid var(--av2-primary)' : '1px solid var(--av2-hairline-strong)'}; background:var(--av2-surface-core); overflow:hidden;">
+              <button class="upload-thumb ${index === activeIndex ? "is-active" : ""}" type="button" data-thumb-index="${index}" data-color="${escapeHtml(color.colorName)}" aria-label="${escapeHtml(color.colorName)} image ${index + 1}" style="width:100%; height:100%; padding:0; border:none; background:transparent; cursor:pointer;">
+                <img src="${resolveImagePath(image.path)}" alt="${escapeHtml(color.colorName)} ${index + 1}" style="width:100%; height:100%; object-fit:cover;">
+              </button>
+              <button class="upload-thumb-remove" type="button" data-remove-image data-color="${escapeHtml(color.colorName)}" data-index="${index}" aria-label="Remove ${escapeHtml(color.colorName)} image ${index + 1}" style="position:absolute; top:2px; right:2px; width:18px; height:18px; border-radius:50%; border:none; background:var(--av2-primary); color:var(--av2-primary-fg); font-size:0.75rem; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;">&times;</button>
+            </div>
+          `).join("")}
         </div>
       </div>
     `;
 
     if (uploadDropzoneCopy) {
-      uploadDropzoneCopy.textContent = `${images.length} ảnh cho màu ${color.colorName}. Ảnh chính: ${mainIndex + 1}.`;
+      uploadDropzoneCopy.textContent = `${images.length} ảnh cho màu ${color.colorName}. Ảnh chính: #${mainIndex + 1}.`;
     }
   }
 
@@ -494,28 +514,30 @@
     }
 
     const rows = state.colors.flatMap((color) => color.variants.map((variant, index) => `
-      <div class="inventory-item">
-        <div>
-          <strong>${color.colorName} / ${variant.size}</strong>
-          <span>${variant.sku || buildVariantSku(productSkuInput?.value, color.colorName, variant.size, index)}</span>
+      <div class="inventory-item" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 12px; border-radius:var(--av2-radius-control); border:1px solid var(--av2-hairline); background:var(--av2-surface-bezel);">
+        <div style="min-width:0; flex:1 1 150px;">
+          <div style="font-weight:600; font-size:0.8125rem; color:var(--av2-ink-950);">${escapeHtml(color.colorName)} / Size ${escapeHtml(variant.size)}</div>
+          <div style="font-size:0.72rem; color:var(--av2-ink-500); font-family:var(--av2-font-mono); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(variant.sku || buildVariantSku(productSkuInput?.value, color.colorName, variant.size, index))}</div>
         </div>
-        <div class="inventory-actions">
+        <div class="inventory-actions" style="display:flex; align-items:center; gap:8px;">
           <input
-            class="input"
+            class="av2-input"
             type="number"
             min="0"
             value="${variant.stock ?? 0}"
             data-stock-input
-            data-color="${color.colorName}"
-            data-size="${variant.size}"
-            style="max-width:120px;"
+            data-color="${escapeHtml(color.colorName)}"
+            data-size="${escapeHtml(variant.size)}"
+            style="width:92px; font-family:var(--av2-font-mono);"
           >
-          <button class="btn btn-light btn-inline-remove" type="button" data-remove-size data-color="${color.colorName}" data-size="${variant.size}">Xóa</button>
+          <button class="av2-btn av2-btn-outline av2-btn-sm" type="button" data-remove-size data-color="${escapeHtml(color.colorName)}" data-size="${escapeHtml(variant.size)}" style="color:var(--av2-status-danger);">Xóa</button>
         </div>
       </div>
     `));
 
-    stockContainer.innerHTML = rows.length ? rows.join("") : `<div class="empty-state">Tồn kho biến thể sẽ xuất hiện khi đã có màu và kích cỡ.</div>`;
+    stockContainer.innerHTML = rows.length
+      ? `<div style="display:flex; flex-direction:column; gap:8px;">${rows.join("")}</div>`
+      : `<div style="font-size:0.78rem; color:var(--av2-ink-500);">Tồn kho biến thể sẽ xuất hiện khi đã có màu và kích cỡ.</div>`;
   }
 
   function refreshAll() {
@@ -703,7 +725,7 @@
           const errorBody = await response.json();
           message = errorBody.message || errorBody.error || message;
         } catch (error) {
-          // Keep the generic error.
+          // Keep generic fallback error.
         }
         throw new Error(message);
       }
@@ -721,6 +743,24 @@
     }
   }
 
+  function deriveBaseSku(product) {
+    const firstColor = (product.colors || [])[0];
+    const firstVariant = firstColor && (firstColor.variants || [])[0];
+    const rawSku = firstVariant?.sku ? String(firstVariant.sku).trim() : "";
+    if (!rawSku) return "";
+    const safeColor = normalizeSlug(firstColor.colorName).toUpperCase();
+    const safeSize = String(firstVariant.size || "").trim().replace(/[^0-9A-Za-z]+/g, "");
+    const suffix = `-${safeColor}-${safeSize}`;
+    if (safeColor && safeSize && rawSku.toUpperCase().endsWith(suffix.toUpperCase()) && rawSku.length > suffix.length) {
+      return rawSku.slice(0, rawSku.length - suffix.length);
+    }
+    const sizeSuffix = `-${safeSize}`;
+    if (safeSize && rawSku.toUpperCase().endsWith(sizeSuffix.toUpperCase()) && rawSku.length > sizeSuffix.length) {
+      return rawSku.slice(0, rawSku.length - sizeSuffix.length);
+    }
+    return rawSku;
+  }
+
   function hydrateForm(product) {
     if (productNameInput) {
       productNameInput.value = product.name || "";
@@ -728,8 +768,19 @@
     if (productDescriptionInput) {
       productDescriptionInput.value = product.description || "";
     }
+    if (productSkuInput) {
+      productSkuInput.value = deriveBaseSku(product);
+    }
     if (productTypeInput) {
-      productTypeInput.value = product.type || "UNISEX";
+      const targetType = product.type || "UNISEX";
+      const hasOption = Array.from(productTypeInput.options).some((opt) => opt.value === targetType);
+      if (targetType && !hasOption) {
+        const dynamicOpt = document.createElement("option");
+        dynamicOpt.value = targetType;
+        dynamicOpt.textContent = targetType;
+        productTypeInput.appendChild(dynamicOpt);
+      }
+      productTypeInput.value = targetType;
     }
     if (productStatusInput) {
       productStatusInput.value = product.productStatus || "ACTIVE";
@@ -799,16 +850,32 @@
     refreshAll();
   }
 
-  [productNameInput, productDescriptionInput, regularPriceInput, salePriceInput, productSkuInput]
+  [productNameInput, productDescriptionInput, regularPriceInput, salePriceInput]
     .filter(Boolean)
     .forEach((field) => field.addEventListener("input", () => {
-      state.colors.forEach((color) => {
-        color.variants.forEach((variant, index) => {
-          variant.sku = buildVariantSku(productSkuInput?.value, color.colorName, variant.size, index);
+      if (formType === "add" && field === productNameInput && !(productSkuInput?.value || "").trim()) {
+        state.colors.forEach((color) => {
+          color.variants.forEach((variant, index) => {
+            variant.sku = buildVariantSku("", color.colorName, variant.size, index);
+          });
         });
-      });
+      }
       refreshAll();
     }));
+
+  if (productSkuInput) {
+    productSkuInput.addEventListener("input", () => {
+      const base = productSkuInput.value.trim();
+      if (base || formType === "add") {
+        state.colors.forEach((color) => {
+          color.variants.forEach((variant, index) => {
+            variant.sku = buildVariantSku(base, color.colorName, variant.size, index);
+          });
+        });
+      }
+      refreshAll();
+    });
+  }
 
   [productCategoryInput, productStatusInput, productTypeInput]
     .filter(Boolean)
@@ -820,7 +887,11 @@
       try {
         await submitProduct(button.dataset.saveMode || "publish", button);
       } catch (error) {
-        alert(error.message || "Không thể lưu sản phẩm.");
+        if (window.AdminToast) {
+          window.AdminToast.error(error.message || "Không thể lưu sản phẩm.");
+        } else {
+          alert(error.message || "Không thể lưu sản phẩm.");
+        }
       }
     });
   });
@@ -1053,6 +1124,24 @@
 
   bootstrap().catch((error) => {
     console.error("Failed to bootstrap product form", error);
-    alert(error.message || "Không thể tải form sản phẩm.");
+    const isNotFound = /status 404/i.test(error?.message || "");
+    if (editStatusBadge) {
+      editStatusBadge.className = "av2-badge av2-badge-danger";
+      editStatusBadge.textContent = isNotFound ? "Không tìm thấy" : "Lỗi tải dữ liệu";
+    }
+    if (formTitle && isNotFound) {
+      formTitle.textContent = `Không tìm thấy sản phẩm #${productId}`;
+    }
+    if (formCopy) {
+      formCopy.textContent = isNotFound
+        ? "Sản phẩm không tồn tại hoặc đã bị xóa khỏi hệ thống."
+        : (error.message || "Không thể tải dữ liệu sản phẩm.");
+    }
+    saveButtons.forEach((button) => {
+      if (button) button.disabled = true;
+    });
+    if (window.AdminToast) {
+      window.AdminToast.error(isNotFound ? `Sản phẩm #${productId} không tồn tại hoặc đã bị xóa.` : (error.message || "Không thể tải form sản phẩm."));
+    }
   });
 })();
