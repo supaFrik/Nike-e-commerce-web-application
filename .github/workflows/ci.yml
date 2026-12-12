@@ -179,7 +179,7 @@ jobs:
                 echo "Both app and ai-agent are healthy (attempt $i/36)."
                 return 0
               fi
-              echo "Waiting for services (attempt $i/36: app=$app_ok, ai-agent=$ai-ok)..."
+              echo "Waiting for services (attempt $i/36: app=$app_ok, ai-agent=$ai_ok)..."
               sleep 5
             done
             return 1
