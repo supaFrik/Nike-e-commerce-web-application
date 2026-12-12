@@ -130,7 +130,7 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           NEW_TAG: ${{ github.sha }}
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "${VPS_USER}@${VPS_HOST}" bash -s "$NEW_TAG" << 'REMOTE_EOF'
+          cat << 'REMOTE_EOF' > /tmp/ec2-deploy.sh
           set -euo pipefail
           NEW_TAG="$1"
           cd /opt/nike-ecommerce
@@ -144,7 +144,7 @@ jobs:
           if docker compose ps -q mysql-db | grep -q .; then
             BACKUP_FILE="backups/db_predeploy_$(date -u +%Y%m%d_%H%M%S).sql.gz"
             echo "Creating pre-deploy MySQL backup: $BACKUP_FILE"
-            docker compose exec -T mysql-db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers "${MYSQL_DATABASE:-nike_store}"' | gzip > "$BACKUP_FILE"
+            docker compose exec -T mysql-db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers "${MYSQL_DATABASE:-nike_store}"' < /dev/null | gzip > "$BACKUP_FILE"
             ls -1t backups/db_predeploy_*.sql.gz | tail -n +6 | xargs -r rm -f
           fi
 
@@ -160,7 +160,7 @@ jobs:
           echo "Pulling images for tag $NEW_TAG..."
           IMAGE_TAG="$NEW_TAG" docker compose pull app ai-agent
 
-          docker compose exec -T mysql-db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "${MYSQL_DATABASE:-nike_store}" -e "DELETE FROM flyway_schema_history WHERE success = 0;"' || true
+          docker compose exec -T mysql-db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "${MYSQL_DATABASE:-nike_store}" -e "DELETE FROM flyway_schema_history WHERE success = 0;"' < /dev/null || true
 
           echo "Starting updated stack..."
           IMAGE_TAG="$NEW_TAG" docker compose up -d --remove-orphans
@@ -172,14 +172,14 @@ jobs:
               if curl -sf http://127.0.0.1:8080/actuator/health | grep -q '"status":"UP"'; then
                 app_ok=1
               fi
-              if docker compose exec -T ai-agent python -c "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=3); assert r.status == 200" >/dev/null 2>&1; then
+              if docker compose exec -T ai-agent python -c "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=3); assert r.status == 200" < /dev/null >/dev/null 2>&1; then
                 ai_ok=1
               fi
               if [ "$app_ok" -eq 1 ] && [ "$ai_ok" -eq 1 ]; then
                 echo "Both app and ai-agent are healthy (attempt $i/36)."
                 return 0
               fi
-              echo "Waiting for services (attempt $i/36: app=$app_ok, ai-agent=$ai_ok)..."
+              echo "Waiting for services (attempt $i/36: app=$app_ok, ai-agent=$ai-ok)..."
               sleep 5
             done
             return 1
@@ -202,3 +202,5 @@ jobs:
           fi
           exit 1
           REMOTE_EOF
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new /tmp/ec2-deploy.sh "${VPS_USER}@${VPS_HOST}:/tmp/ec2-deploy.sh"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "${VPS_USER}@${VPS_HOST}" "bash /tmp/ec2-deploy.sh '$NEW_TAG'; rc=\$?; rm -f /tmp/ec2-deploy.sh; exit \$rc"
