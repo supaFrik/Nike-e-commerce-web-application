@@ -6,7 +6,7 @@
         data-csrf-header="${_csrf.headerName}">
 </div>
 <script src="${env}/js/common/runtime.js"></script>
-<script src="${env}/js/admin/v2/admin-api.js"></script>
+<script src="${env}/js/admin/v2/admin-api.js?v=20261212c"></script>
 <script src="${env}/js/admin/v2/admin-toast.js"></script>
 <script src="${env}/js/admin/v2/admin-modal.js"></script>
 <script src="${env}/js/admin/v2/admin-header.js"></script>

@@ -20,14 +20,13 @@
         </jsp:include>
 
         <div class="av2-content-wrap">
-            <!-- Single Clean Page Action Header -->
             <div class="av2-page-header">
                 <div class="av2-page-header-left">
-                    <h1 class="av2-page-title">Mã Giảm Giá</h1>
+                    <h1 class="av2-page-title">Mã ưu đãi</h1>
                 </div>
                 <div class="av2-page-header-actions">
                     <a class="av2-btn av2-btn-primary" id="openCreateCouponBtn" href="${env}/admin/coupon/add">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M5 12h14"/><path d="M12 5v14"/>
                         </svg>
                         <span>Tạo mã ưu đãi</span>
@@ -35,66 +34,43 @@
                 </div>
             </div>
 
-            <!-- Compact 4-Card KPI Grid -->
+            <!-- Compact 4-Card KPI Grid (Frame-0 Skeletons) -->
             <section class="av2-kpi-grid" aria-label="Chỉ số mã ưu đãi">
-                <div class="av2-card">
+                <article class="av2-card">
                     <div class="av2-card-body av2-kpi-card">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Tổng Coupon</span>
-                            <svg class="av2-kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
-                            </svg>
-                        </div>
-                        <div class="av2-kpi-value" id="kpiTotalCoupons">0</div>
+                        <span class="av2-kpi-label">Tổng mã ưu đãi</span>
+                        <div class="av2-kpi-value" id="kpiTotalCoupons"><span class="av2-skeleton av2-sk-kpi-sm" aria-hidden="true"></span></div>
                     </div>
-                </div>
-
-                <div class="av2-card">
+                </article>
+                <article class="av2-card">
                     <div class="av2-card-body av2-kpi-card">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Đang kích hoạt</span>
-                            <svg class="av2-kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
-                            </svg>
-                        </div>
-                        <div class="av2-kpi-value" id="kpiActiveCoupons" style="color:var(--av2-status-success);">0</div>
+                        <span class="av2-kpi-label">Đang kích hoạt</span>
+                        <div class="av2-kpi-value" id="kpiActiveCoupons"><span class="av2-skeleton av2-sk-kpi-sm" aria-hidden="true"></span></div>
                     </div>
-                </div>
-
-                <div class="av2-card">
+                </article>
+                <article class="av2-card">
                     <div class="av2-card-body av2-kpi-card">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Tạm dừng / Hết hạn</span>
-                            <svg class="av2-kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/>
-                            </svg>
-                        </div>
-                        <div class="av2-kpi-value" id="kpiInactiveCoupons" style="color:var(--av2-status-warn);">0</div>
+                        <span class="av2-kpi-label">Tạm dừng / Hết hạn</span>
+                        <div class="av2-kpi-value" id="kpiInactiveCoupons"><span class="av2-skeleton av2-sk-kpi-sm" aria-hidden="true"></span></div>
                     </div>
-                </div>
-
-                <div class="av2-card">
+                </article>
+                <article class="av2-card">
                     <div class="av2-card-body av2-kpi-card">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Lượt đã dùng</span>
-                            <svg class="av2-kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
-                            </svg>
-                        </div>
-                        <div class="av2-kpi-value" id="kpiTotalUsage">0</div>
+                        <span class="av2-kpi-label">Lượt đã dùng</span>
+                        <div class="av2-kpi-value" id="kpiTotalUsage"><span class="av2-skeleton av2-sk-kpi-sm" aria-hidden="true"></span></div>
                     </div>
-                </div>
+                </article>
             </section>
 
             <!-- Coupons Data Table Card -->
             <section class="av2-card">
-                <div class="av2-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="av2-card-body" style="display:flex; flex-direction:column; gap:16px;">
                     <div class="av2-card-header" style="margin-bottom:0;">
                         <div>
                             <h2 class="av2-card-title">Danh sách mã ưu đãi</h2>
-                            <p class="av2-card-desc">Tìm kiếm, lọc trạng thái và bật/tắt hiệu lực mã giảm giá tức thì.</p>
+                            <p class="av2-card-desc">Lọc trạng thái và bật tắt hiệu lực mã giảm giá</p>
                         </div>
-                        <span class="av2-badge av2-badge-neutral" id="couponCountBadge">Đang tải...</span>
+                        <span style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-500);" id="couponCountBadge"><span class="av2-skeleton av2-sk-sub" style="width:76px;" aria-hidden="true"></span></span>
                     </div>
 
                     <div class="av2-toolbar">
@@ -104,7 +80,7 @@
                             <button class="av2-tabs-trigger av2-chip" type="button" data-filter="INACTIVE">Tạm dừng / Khóa</button>
                         </div>
                         <div style="flex:1 1 200px; max-width:300px; min-width:0;">
-                            <input class="av2-input" id="couponSearch" type="search" placeholder="Tìm theo mã hoặc mô tả...">
+                            <input class="av2-input" id="couponSearch" type="search" placeholder="Tìm theo mã hoặc mô tả">
                         </div>
                     </div>
 
@@ -123,9 +99,9 @@
                             </tr>
                             </thead>
                             <tbody id="couponTableBody">
-                            <tr>
-                                <td colspan="8" style="text-align:center; padding:36px 12px; color:var(--av2-ink-500);">Đang tải dữ liệu mã giảm giá...</td>
-                            </tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line" style="width:88px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:140px;"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:64px;"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:80px;"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:96px;"></span></td><td style="text-align:center;"><span class="av2-skeleton av2-sk-line-sm" style="width:48px; margin:0 auto;"></span></td><td><span class="av2-skeleton av2-sk-badge"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="margin-left:auto;"></span></td></tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line" style="width:80px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:120px;"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:64px;"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:72px;"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:96px;"></span></td><td style="text-align:center;"><span class="av2-skeleton av2-sk-line-sm" style="width:48px; margin:0 auto;"></span></td><td><span class="av2-skeleton av2-sk-badge"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="margin-left:auto;"></span></td></tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line" style="width:92px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:152px;"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:64px;"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:84px;"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:96px;"></span></td><td style="text-align:center;"><span class="av2-skeleton av2-sk-line-sm" style="width:48px; margin:0 auto;"></span></td><td><span class="av2-skeleton av2-sk-badge"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="margin-left:auto;"></span></td></tr>
                             </tbody>
                         </table>
                     </div>

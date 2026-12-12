@@ -14,13 +14,24 @@ from app.guardrails.input_guard import inspect_user_input
 from app.guardrails.output_guard import OutputGuard
 from app.mcp_client.client import McpClient
 from app.orchestrator.admin_ops import (
-    detect_admin_ops_intent,
-    format_admin_ops_reply,
+    detect_admin_ops_intents,
+    format_multi_admin_ops_reply,
 )
 from app.orchestrator.conversational import match_conversational
+from app.orchestrator.locale import detect_locale as detect_bilingual_locale
 from app.orchestrator.recommendations import (
     detect_recommendation_intent,
     format_recommendation_reply,
+    prioritize_footwear,
+)
+from app.orchestrator.storefront_ops import (
+    detect_storefront_intent,
+    format_customer_order_list,
+    format_customer_order_status,
+    format_guest_auth_required,
+    format_order_cancel_preview,
+    format_order_cancel_result,
+    format_policy_reply,
 )
 from app.rag.retriever import HybridRetriever
 from app.routing.router import ModelRouter
@@ -67,9 +78,7 @@ class VietWearAgentOrchestrator:
 
     @staticmethod
     def detect_locale(message: str, explicit_locale: str | None) -> str:
-        if explicit_locale and explicit_locale.lower().startswith(("vi", "en")):
-            return "vi" if explicit_locale.lower().startswith("vi") else "en"
-        return "vi" if VI_DIACRITIC_RE.search(message) else "en"
+        return detect_bilingual_locale(message, explicit_locale)
 
     async def handle_turn(
         self,
@@ -180,20 +189,27 @@ class VietWearAgentOrchestrator:
                     "full_buffer": False,
                 }
 
-            # 1b-admin. Live operational queries for Admin Copilot (COD/pending orders, revenue KPIs, low stock, order lookup)
+            # 1b-admin. Live operational queries for Admin Copilot (supports multi-intent)
             if channel == "admin":
-                admin_intent = detect_admin_ops_intent(sanitized_message)
-                if admin_intent is not None:
-                    ops_data, ops_ok = await self._invoke_admin_ops_tool(admin_intent, caller)
-                    ops_answer, ops_suggestions = format_admin_ops_reply(
-                        admin_intent, ops_data, locale=resolved_locale
+                admin_intents = detect_admin_ops_intents(sanitized_message)
+                if admin_intents:
+                    pairs: list[tuple[Any, Any]] = []
+                    tool_calls_log: list[dict[str, Any]] = []
+                    for admin_intent in admin_intents:
+                        ops_data, ops_ok = await self._invoke_admin_ops_tool(admin_intent, caller)
+                        pairs.append((admin_intent, ops_data))
+                        tool_calls_log.append(
+                            {"name": admin_intent.tool_name, "outcome": "ok" if ops_ok else "error"}
+                        )
+                    ops_answer, ops_suggestions = format_multi_admin_ops_reply(
+                        pairs, locale=resolved_locale
                     )
                     root_obs.update(
-                        output={"answer": ops_answer[:1000], "tool": admin_intent.tool_name, "ok": ops_ok},
+                        output={"answer": ops_answer[:1000], "tools": [t["name"] for t in tool_calls_log]},
                         metadata={"model_used": "admin-ops-live-router", "cost_usd": 0.0},
                     )
                     self.telemetry.update_current_trace(
-                        output_data={"answer": ops_answer[:1000], "tool": admin_intent.tool_name},
+                        output_data={"answer": ops_answer[:1000], "tools": [t["name"] for t in tool_calls_log]},
                         tags=[
                             "channel:admin",
                             "tier:admin_ops",
@@ -211,13 +227,55 @@ class VietWearAgentOrchestrator:
                         latency_seconds=time.perf_counter() - started,
                         prompt_tokens=0,
                         completion_tokens=0,
-                        tool_calls=[{"name": admin_intent.tool_name, "outcome": "ok" if ops_ok else "error"}],
+                        tool_calls=tool_calls_log,
                     )
                     return {
                         "trace_id": trace_id,
                         "answer": ops_answer,
                         "citations": [],
                         "suggestions": ops_suggestions,
+                        "cache_hit": False,
+                        "guardrail_code": None,
+                        "full_buffer": False,
+                    }
+
+            # 1b-storefront. Live customer order lookup, cancel/HITL & focused bilingual policy FAQ
+            if channel == "storefront":
+                sf_intent = detect_storefront_intent(sanitized_message)
+                if sf_intent is not None:
+                    sf_answer, sf_suggestions, sf_tools = await self._handle_storefront_intent(
+                        sf_intent, sanitized_message, caller, resolved_locale
+                    )
+                    root_obs.update(
+                        output={"answer": sf_answer[:1000], "intent": sf_intent.kind},
+                        metadata={"model_used": "storefront-live-router", "cost_usd": 0.0},
+                    )
+                    self.telemetry.update_current_trace(
+                        output_data={"answer": sf_answer[:1000], "intent": sf_intent.kind},
+                        tags=[
+                            "channel:storefront",
+                            "tier:storefront_ops",
+                            f"locale:{resolved_locale}",
+                            f"role:{primary_role}",
+                            "status:ok",
+                        ],
+                    )
+                    self.telemetry.record_metrics(
+                        channel=channel,
+                        tier="storefront_ops",
+                        model_id="storefront-live-router",
+                        cache_hit=False,
+                        status="ok",
+                        latency_seconds=time.perf_counter() - started,
+                        prompt_tokens=0,
+                        completion_tokens=0,
+                        tool_calls=sf_tools,
+                    )
+                    return {
+                        "trace_id": trace_id,
+                        "answer": sf_answer,
+                        "citations": [],
+                        "suggestions": sf_suggestions,
                         "cache_hit": False,
                         "guardrail_code": None,
                         "full_buffer": False,
@@ -230,6 +288,20 @@ class VietWearAgentOrchestrator:
                 rec_answer, rec_suggestions = format_recommendation_reply(
                     rec_intent, products, locale=resolved_locale, channel=channel
                 )
+                ranked = prioritize_footwear(products, wants_shoes=rec_intent.wants_shoes)[:5]
+                cards = [
+                    {
+                        "id": p.get("id"),
+                        "name": p.get("name"),
+                        "category": p.get("category"),
+                        "price": p.get("price"),
+                        "salePrice": p.get("salePrice"),
+                        "imageUrl": p.get("imageUrl"),
+                        "url": f"/products/{p.get('id')}" if p.get("id") else "/products/list",
+                    }
+                    for p in ranked
+                    if p.get("id")
+                ] if channel == "storefront" else []
                 root_obs.update(
                     output={"answer": rec_answer[:1000], "product_count": len(products)},
                     metadata={"model_used": "live-catalog-recommender", "cost_usd": 0.0},
@@ -260,6 +332,7 @@ class VietWearAgentOrchestrator:
                     "answer": rec_answer,
                     "citations": [],
                     "suggestions": rec_suggestions,
+                    "cards": cards,
                     "cache_hit": False,
                     "guardrail_code": None,
                     "full_buffer": False,
@@ -509,6 +582,7 @@ class VietWearAgentOrchestrator:
             "cache_hit": result["cache_hit"],
             "citations": result["citations"],
             "suggestions": result.get("suggestions", []),
+            "cards": result.get("cards", []),
         }
         yield f"event: meta\ndata: {json.dumps(meta, ensure_ascii=False)}\n\n"
 
@@ -534,6 +608,93 @@ class VietWearAgentOrchestrator:
         except Exception:
             return None, False
 
+    async def _handle_storefront_intent(
+        self, sf_intent: Any, raw_message: str, caller: CallerContext, locale: str
+    ) -> tuple[str, list[str], list[dict[str, Any]]]:
+        if sf_intent.kind == "POLICY_FAQ":
+            ans, sugg = format_policy_reply(sf_intent.policy_topic or "all", locale)
+            return ans, sugg, []
+
+        is_guest = not caller.roles or all(r == "ROLE_GUEST" for r in caller.roles)
+        if is_guest:
+            action_vi = "hủy đơn hàng" if sf_intent.kind in ("ORDER_CANCEL", "ORDER_CANCEL_CONFIRM") else "kiểm tra đơn hàng"
+            action_en = "cancel your order" if sf_intent.kind in ("ORDER_CANCEL", "ORDER_CANCEL_CONFIRM") else "check your orders"
+            ans, sugg = format_guest_auth_required(action_vi if locale == "vi" else action_en, locale)
+            return ans, sugg, []
+
+        try:
+            manifest = await self.mcp_client.fetch_manifest()
+        except Exception:
+            manifest = []
+
+        if sf_intent.kind == "LIST_MY_ORDERS":
+            res = await self.mcp_client.invoke(
+                "list_my_orders", {}, caller_jwt=caller.raw_jwt, roles=caller.roles, manifest=manifest
+            )
+            orders = res.data if (res.ok and isinstance(res.data, list)) else []
+            ans, sugg = format_customer_order_list(orders, locale)
+            return ans, sugg, [{"name": "list_my_orders", "outcome": "ok" if res.ok else f"err_{res.status_code}"}]
+
+        if sf_intent.kind == "ORDER_STATUS" and sf_intent.order_id is not None:
+            res = await self.mcp_client.invoke(
+                "get_order_status",
+                {"orderId": sf_intent.order_id},
+                caller_jwt=caller.raw_jwt,
+                roles=caller.roles,
+                manifest=manifest,
+            )
+            ans, sugg = format_customer_order_status(res.data if res.ok else None, sf_intent.order_id, locale)
+            return ans, sugg, [{"name": "get_order_status", "outcome": "ok" if res.ok else f"err_{res.status_code}"}]
+
+        if sf_intent.kind == "ORDER_CANCEL":
+            if sf_intent.order_id is None:
+                ans, sugg = format_order_cancel_preview(None, None, locale)
+                return ans, sugg, []
+            res = await self.mcp_client.invoke(
+                "get_order_status",
+                {"orderId": sf_intent.order_id},
+                caller_jwt=caller.raw_jwt,
+                roles=caller.roles,
+                manifest=manifest,
+            )
+            ans, sugg = format_order_cancel_preview(res.data if res.ok else None, sf_intent.order_id, locale)
+            return ans, sugg, [{"name": "get_order_status", "outcome": "ok" if res.ok else f"err_{res.status_code}"}]
+
+        if sf_intent.kind == "ORDER_CANCEL_CONFIRM" and sf_intent.order_id is not None:
+            res = await self.mcp_client.invoke(
+                "cancel_order",
+                {
+                    "orderId": sf_intent.order_id,
+                    "confirmed": True,
+                    "reason": "Khách hàng yêu cầu hủy qua VietWear AI",
+                    "conversationSummary": raw_message[:300],
+                },
+                caller_jwt=caller.raw_jwt,
+                roles=caller.roles,
+                manifest=manifest,
+            )
+            ans, sugg = format_order_cancel_result(res.data if res.ok else None, sf_intent.order_id, locale)
+            return ans, sugg, [{"name": "cancel_order", "outcome": "ok" if res.ok else f"err_{res.status_code}"}]
+
+        if sf_intent.kind == "ORDER_REFUND" and sf_intent.order_id is not None:
+            res = await self.mcp_client.invoke(
+                "request_refund",
+                {
+                    "orderId": sf_intent.order_id,
+                    "reason": "Khách hàng yêu cầu hoàn tiền qua VietWear AI",
+                    "disputed": False,
+                    "conversationSummary": raw_message[:300],
+                },
+                caller_jwt=caller.raw_jwt,
+                roles=caller.roles,
+                manifest=manifest,
+            )
+            ans, sugg = format_order_cancel_result(res.data if res.ok else None, sf_intent.order_id, locale)
+            return ans, sugg, [{"name": "request_refund", "outcome": "ok" if res.ok else f"err_{res.status_code}"}]
+
+        ans, sugg = format_policy_reply("all", locale)
+        return ans, sugg, []
+
     async def _fetch_recommended_products(self, rec_intent: Any, caller: CallerContext) -> list[dict[str, Any]]:
         try:
             manifest = await self.mcp_client.fetch_manifest()
@@ -546,9 +707,11 @@ class VietWearAgentOrchestrator:
                 "search_products", args, caller_jwt=caller.raw_jwt, roles=caller.roles, manifest=manifest
             )
             items = res.data if (res.ok and isinstance(res.data, list)) else []
-            # If model/category combo was too narrow, broaden to sport type
-            if not items and (rec_intent.search_query != rec_intent.profile.query or rec_intent.category):
+            # If model-specific query was too narrow, broaden to sport type while KEEPING gender/category + maxPrice!
+            if not items and rec_intent.search_query != rec_intent.profile.query:
                 fallback_args: dict[str, Any] = {"query": rec_intent.profile.query, "limit": 15}
+                if rec_intent.category:
+                    fallback_args["category"] = rec_intent.category
                 if rec_intent.max_price:
                     fallback_args["maxPrice"] = rec_intent.max_price
                 res2 = await self.mcp_client.invoke(
@@ -566,14 +729,14 @@ class VietWearAgentOrchestrator:
                 return (
                     "Hiện chưa cấu hình API key cho mô hình LLM nên mình đang chạy chế độ tra cứu vận hành trực tiếp.\n\n"
                     "Bạn có thể hỏi ngay các câu lệnh vận hành trực tiếp:\n"
-                    "- **Đơn hàng:** `Còn bao nhiêu đơn cod`, `Có bao nhiêu đơn đang chờ xử lý`, `Kiểm tra đơn #11`\n"
-                    "- **Doanh thu & KPI:** `Doanh thu hiện tại là bao nhiêu`\n"
-                    "- **Kho hàng:** `Sản phẩm nào sắp hết hàng`, `List available football shoes`\n\n"
+                    "- **Đơn hàng:** `Đơn COD nào đang chờ xử lý?`, `Doanh thu và đơn hủy`, `Tra cứu đơn #1`\n"
+                    "- **Sản phẩm & Kho:** `Top sản phẩm bán chạy nhất`, `Sản phẩm nào sắp hết hàng`\n"
+                    "- **Khách hàng:** `Có bao nhiêu khách hàng?`\n\n"
                     "Để bật hội thoại LLM mở rộng, hãy thêm OpenRouter / Gemini API key tại [AI Copilot Settings](/admin/ai/settings)."
                 )
             return (
                 "No LLM API key is configured yet, so Admin Copilot is running in direct live-ops mode.\n\n"
-                "Try live operational queries like `How many COD orders remain?`, `Current revenue KPIs`, `Low stock products`, or `Check order #11`.\n\n"
+                "Try live operational queries like `How many COD orders remain?`, `Top selling products`, `How many customers?`, `Current revenue KPIs`, `Low stock products`, or `Check order #1`.\n\n"
                 "Add an OpenRouter / Gemini API key in [AI Copilot Settings](/admin/ai/settings) for open-ended reasoning."
             )
         clean = snippet.strip()
@@ -585,8 +748,8 @@ class VietWearAgentOrchestrator:
         else:
             excerpt = clean
         if locale == "vi":
-            return f"{excerpt}\n\nBạn có muốn mình tư vấn thêm chi tiết hoặc hỗ trợ kiểm tra sản phẩm không? Nếu cần gặp đội ngũ chăm sóc, bạn cũng có thể ghé /contact nhé!"
-        return f"{excerpt}\n\nWould you like me to help with anything else, such as picking a size or checking a product? You can also reach our team anytime at /contact!"
+            return f"{excerpt}\n\nBạn có muốn mình tư vấn thêm chi tiết hoặc hỗ trợ kiểm tra sản phẩm không? Nếu cần gặp đội ngũ chăm sóc, bạn có thể ghé [Liên hệ hỗ trợ](/contact) nhé!"
+        return f"{excerpt}\n\nWould you like me to help with anything else, such as picking a size or checking a product? You can also reach our team anytime at [Contact Support](/contact)!"
 
     @staticmethod
     def _safe_refusal(locale: str, reason: str) -> str:

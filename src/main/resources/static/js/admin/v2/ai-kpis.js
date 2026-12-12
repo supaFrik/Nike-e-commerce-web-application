@@ -37,7 +37,21 @@
         `;
     }
 
+    function renderLoadingSkeletons() {
+        cardsEl.innerHTML = [72, 88, 104, 96].map((w, i) => `
+            <article class="av2-card"><div class="av2-card-body av2-kpi-card">
+                <span class="av2-skeleton av2-sk-sub" style="width:${w}px;" aria-hidden="true"></span>
+                <span class="av2-skeleton ${i === 2 ? 'av2-sk-kpi' : 'av2-sk-kpi-sm'}" aria-hidden="true"></span>
+                <span class="av2-skeleton av2-sk-sub" style="width:120px;" aria-hidden="true"></span>
+            </div></article>
+        `).join('');
+        if (window.AdminApi && typeof window.AdminApi.skeletonRows === 'function') {
+            tbody.innerHTML = window.AdminApi.skeletonRows(['text-sm', 'badge', 'text-sm', 'text', 'action'], 3);
+        }
+    }
+
     async function loadKpis() {
+        renderLoadingSkeletons();
         try {
             const resp = await fetch(`${appCtx}/admin/api/ai/kpis`);
             if (!resp.ok) {
@@ -76,6 +90,7 @@
                     Number(k.outOfStockProducts) > 0 ? 'var(--av2-status-danger)' : ''
                 )
             ].join('');
+            if (window.AdminApi && typeof window.AdminApi.reveal === 'function') window.AdminApi.reveal(cardsEl);
 
             const rows = k.recentNegativeFeedback || [];
             if (countBadge) {
@@ -102,6 +117,7 @@
                     </td>
                 </tr>
             `).join('');
+            if (window.AdminApi && typeof window.AdminApi.reveal === 'function') window.AdminApi.reveal(tbody);
         } catch (_err) {
             tbody.innerHTML = '<tr><td colspan="5" style="padding:24px 12px;text-align:center;color:var(--av2-status-danger);">Lỗi kết nối khi tải AI KPIs.</td></tr>';
             if (window.AdminToast) window.AdminToast.error('Lỗi kết nối khi tải AI KPIs.');

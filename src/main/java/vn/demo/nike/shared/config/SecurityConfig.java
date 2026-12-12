@@ -59,6 +59,21 @@ public class SecurityConfig {
     private final AiInternalTokenService aiInternalTokenService;
 
     @Bean
+    @Order(0)
+    public SecurityFilterChain staticResourcesSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher("/fonts/**", "/css/**", "/js/**", "/images/**", "/videos/**", "/favicon.ico")
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .csrf(csrf -> csrf.disable())
+                .requestCache(rc -> rc.disable())
+                .securityContext(sc -> sc.disable())
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .headers(headers -> headers.cacheControl(cache -> cache.disable()));
+
+        return http.build();
+    }
+
+    @Bean
     @Order(2)
     public SecurityFilterChain internalAiSecurityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -102,7 +117,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.INCLUDE, DispatcherType.ERROR).permitAll()
 
-                        .requestMatchers("/", "/login", "/register", "/signup", "/search", "/favourites", "/wishlist", "/api/auth/lookup", "/api/auth/signup-verification-code", "/api/auth/forgot-password/code", "/api/auth/forgot-password/reset", "/api/auth/check-duplicate", "/api/v1/auth/verification-codes", "/api/v1/auth/availability", "/api/ai/chat/**", "/api/ai/feedback", "/api/ai/widget-config", "/error", "/favicon.ico", "/products/**", "/product-detail", "/api/products/search", "/api/v1/products/**", "/api/payments/vnpay/return", "/api/payments/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/videos/**", "/fonts/**", "/static/**", "/assets/**", "/uploads/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/", "/contact", "/login", "/register", "/signup", "/search", "/favourites", "/wishlist", "/api/auth/lookup", "/api/auth/signup-verification-code", "/api/auth/forgot-password/code", "/api/auth/forgot-password/reset", "/api/auth/check-duplicate", "/api/v1/auth/verification-codes", "/api/v1/auth/availability", "/api/ai/chat/**", "/api/ai/feedback", "/api/ai/widget-config", "/error", "/favicon.ico", "/products/**", "/product-detail", "/api/products/search", "/api/v1/products/**", "/api/payments/vnpay/return", "/api/payments/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/videos/**", "/fonts/**", "/static/**", "/assets/**", "/uploads/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
                         .requestMatchers("/actuator/health",
                                 "/actuator/info",
@@ -110,7 +125,7 @@ public class SecurityConfig {
                                 "/actuator/metrics/**",
                                 "/actuator/prometheus").permitAll()
 
-                        .requestMatchers("/admin/ai/hitl", "/admin/ai/kpis", "/admin/ai/settings", "/admin/api/ai/**", "/admin/api/export/**", "/admin/api/notifications/**").hasAnyRole("SUPPORT", "MANAGER", "ADMIN")
+                        .requestMatchers("/admin/contacts", "/admin/api/contacts/**", "/admin/ai/hitl", "/admin/ai/kpis", "/admin/ai/settings", "/admin/api/ai/**", "/admin/api/export/**", "/admin/api/notifications/**").hasAnyRole("SUPPORT", "MANAGER", "ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/coupons/admin/**").hasRole("ADMIN")
 

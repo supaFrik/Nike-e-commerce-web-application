@@ -14,12 +14,15 @@ import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.repository.ProductRepository;
 import vn.demo.nike.features.catalog.product.service.ProductImageSelector;
 import vn.demo.nike.features.order.entity.Order;
+import vn.demo.nike.features.order.entity.OrderItem;
 import vn.demo.nike.features.order.enums.OrderStatus;
+import vn.demo.nike.features.order.enums.ShippingMethod;
 import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.features.order.service.OrderDisplayFormatter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -56,7 +59,7 @@ public class AdminPageDataService {
     }
 
     public AdminDashboardResponse getDashboard() {
-        List<Order> recentOrderList = orderRepository.findAll(PageRequest.of(0, 100, Sort.by(Sort.Direction.DESC, "createDate"))).getContent();
+        List<Order> recentOrderList = orderRepository.findAll(PageRequest.of(0, 500, Sort.by(Sort.Direction.DESC, "createDate"))).getContent();
 
         Map<String, Long> statusCounts = new LinkedHashMap<>();
         for (OrderStatus st : OrderStatus.values()) {
@@ -68,30 +71,24 @@ public class AdminPageDataService {
             }
         }
 
-        // Calculate 7-day revenue trend
+        List<Order> validOrders = recentOrderList.stream()
+                .filter(o -> o.getOrderStatus() != OrderStatus.CANCELLED && o.getOrderStatus() != OrderStatus.PAYMENT_FAILED)
+                .toList();
+
+        // Real 7D, 30D, and 12M revenue series from database orders
         LocalDate today = LocalDate.now();
-        List<String> chartLabels = new ArrayList<>();
-        List<BigDecimal> chartRevenues = new ArrayList<>();
+        AdminDashboardResponse.RevenueSeries series7d = buildDailySeries(validOrders, today, 7);
+        AdminDashboardResponse.RevenueSeries series30d = buildDailySeries(validOrders, today, 30);
+        AdminDashboardResponse.RevenueSeries series12m = buildMonthlySeries(validOrders, today, 12);
 
-        for (int i = 6; i >= 0; i--) {
-            LocalDate day = today.minusDays(i);
-            chartLabels.add(day.format(CHART_DAY_FORMATTER));
+        Map<String, AdminDashboardResponse.RevenueSeries> revenueSeries = new LinkedHashMap<>();
+        revenueSeries.put("7D", series7d);
+        revenueSeries.put("30D", series30d);
+        revenueSeries.put("12M", series12m);
 
-            BigDecimal daySum = recentOrderList.stream()
-                    .filter(o -> o.getCreateDate() != null
-                            && o.getCreateDate().toLocalDate().isEqual(day)
-                            && o.getOrderStatus() != OrderStatus.CANCELLED
-                            && o.getOrderStatus() != OrderStatus.PAYMENT_FAILED)
-                    .map(Order::getTotal)
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            chartRevenues.add(daySum);
-        }
-
-        // 5 Recent Orders
+        // Real Recent Orders (up to 20 so pagination reflects real DB volume)
         List<AdminDashboardResponse.RecentOrderSummary> recentSummaries = recentOrderList.stream()
-                .limit(5)
+                .limit(20)
                 .map(o -> new AdminDashboardResponse.RecentOrderSummary(
                         o.getId(),
                         o.getShippingRecipientName() != null ? o.getShippingRecipientName() : (o.getUser() != null ? o.getUser().getUsername() : "Khách hàng"),
@@ -101,12 +98,12 @@ public class AdminPageDataService {
                 ))
                 .toList();
 
-        // Products & Stock metrics
-        List<Product> products = productRepository.findAll(PageRequest.of(0, 50, Sort.by(Sort.Direction.DESC, "createDate"))).getContent();
+        // Products & Stock metrics + image map for real top-selling aggregation
+        List<Product> products = productRepository.findAll(PageRequest.of(0, 200, Sort.by(Sort.Direction.DESC, "createDate"))).getContent();
+        Map<Long, String> productImageMap = new HashMap<>();
 
         long totalStock = 0;
         List<AdminDashboardResponse.LowStockAlertItem> lowStockList = new ArrayList<>();
-        List<AdminDashboardResponse.TopSellingProductItem> topSelling = new ArrayList<>();
 
         for (Product p : products) {
             int pStock = 0;
@@ -124,6 +121,8 @@ public class AdminPageDataService {
             totalStock += pStock;
 
             String pImg = ProductImageSelector.resolveProductMainImage(p);
+            productImageMap.put(p.getId(), pImg);
+
             if (pStock <= LOW_STOCK_THRESHOLD && lowStockList.size() < 5) {
                 lowStockList.add(new AdminDashboardResponse.LowStockAlertItem(
                         p.getId(),
@@ -133,17 +132,43 @@ public class AdminPageDataService {
                         p.getCategory() != null ? p.getCategory().getName() : "Giày Nike"
                 ));
             }
+        }
 
-            if (topSelling.size() < 5) {
-                topSelling.add(new AdminDashboardResponse.TopSellingProductItem(
-                        p.getId(),
-                        p.getName(),
-                        pImg,
-                        Math.max(5, (p.getId().hashCode() % 40) + 10),
-                        p.getPrice() != null ? p.getPrice().multiply(BigDecimal.valueOf(15)) : BigDecimal.ZERO
-                ));
+        // Real Top Selling Products aggregated from non-cancelled OrderItems
+        Map<Long, ProductSalesAgg> salesByProduct = new LinkedHashMap<>();
+        for (Order o : validOrders) {
+            if (o.getItems() == null) continue;
+            for (OrderItem item : o.getItems()) {
+                if (item.getProductId() == null) continue;
+                ProductSalesAgg agg = salesByProduct.computeIfAbsent(
+                        item.getProductId(),
+                        id -> new ProductSalesAgg(id, item.getProductName(), productImageMap.getOrDefault(id, ""))
+                );
+                agg.qty += item.getQuantity() != null ? item.getQuantity() : 0;
+                agg.revenue = agg.revenue.add(item.getLineTotal() != null ? item.getLineTotal() : BigDecimal.ZERO);
             }
         }
+
+        List<AdminDashboardResponse.TopSellingProductItem> topSelling = salesByProduct.values().stream()
+                .sorted(Comparator.comparing(ProductSalesAgg::revenue).reversed())
+                .limit(10)
+                .map(a -> new AdminDashboardResponse.TopSellingProductItem(a.id, a.name, a.imageUrl, a.qty, a.revenue))
+                .toList();
+
+        // Real Location Sales aggregated from non-cancelled Order destinations
+        Map<String, LocationAgg> salesByLocation = new LinkedHashMap<>();
+        for (Order o : validOrders) {
+            String loc = resolveLocationBucket(o);
+            LocationAgg agg = salesByLocation.computeIfAbsent(loc, LocationAgg::new);
+            agg.orderCount += 1;
+            agg.revenue = agg.revenue.add(o.getTotal() != null ? o.getTotal() : BigDecimal.ZERO);
+        }
+
+        List<AdminDashboardResponse.LocationRevenueItem> locationSales = salesByLocation.values().stream()
+                .sorted(Comparator.comparing(LocationAgg::revenue).reversed())
+                .limit(6)
+                .map(a -> new AdminDashboardResponse.LocationRevenueItem(a.location, a.orderCount, a.revenue))
+                .toList();
 
         long pendingCount = statusCounts.getOrDefault(OrderStatus.PENDING_PAYMENT.name(), 0L)
                 + statusCounts.getOrDefault(OrderStatus.PROCESSING.name(), 0L);
@@ -160,13 +185,104 @@ public class AdminPageDataService {
                 pendingCount,
                 totalRev,
                 netRev != null ? netRev : totalRev,
-                chartLabels,
-                chartRevenues,
+                series7d.labels(),
+                series7d.revenues(),
                 statusCounts,
                 topSelling,
                 recentSummaries,
-                lowStockList
+                lowStockList,
+                revenueSeries,
+                locationSales
         );
+    }
+
+    private AdminDashboardResponse.RevenueSeries buildDailySeries(List<Order> validOrders, LocalDate today, int days) {
+        List<String> labels = new ArrayList<>(days);
+        List<BigDecimal> revenues = new ArrayList<>(days);
+        long orderCount = 0;
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (int i = days - 1; i >= 0; i--) {
+            LocalDate day = today.minusDays(i);
+            labels.add(day.format(CHART_DAY_FORMATTER));
+            BigDecimal daySum = BigDecimal.ZERO;
+            for (Order o : validOrders) {
+                if (o.getCreateDate() != null && o.getCreateDate().toLocalDate().isEqual(day)) {
+                    orderCount++;
+                    if (o.getTotal() != null) {
+                        daySum = daySum.add(o.getTotal());
+                    }
+                }
+            }
+            revenues.add(daySum);
+            total = total.add(daySum);
+        }
+        return new AdminDashboardResponse.RevenueSeries(labels, revenues, orderCount, total);
+    }
+
+    private AdminDashboardResponse.RevenueSeries buildMonthlySeries(List<Order> validOrders, LocalDate today, int months) {
+        List<String> labels = new ArrayList<>(months);
+        List<BigDecimal> revenues = new ArrayList<>(months);
+        long orderCount = 0;
+        BigDecimal total = BigDecimal.ZERO;
+        YearMonth currentYm = YearMonth.from(today);
+
+        for (int i = months - 1; i >= 0; i--) {
+            YearMonth ym = currentYm.minusMonths(i);
+            labels.add("T" + ym.getMonthValue());
+            BigDecimal monthSum = BigDecimal.ZERO;
+            for (Order o : validOrders) {
+                if (o.getCreateDate() != null && YearMonth.from(o.getCreateDate()).equals(ym)) {
+                    orderCount++;
+                    if (o.getTotal() != null) {
+                        monthSum = monthSum.add(o.getTotal());
+                    }
+                }
+            }
+            revenues.add(monthSum);
+            total = total.add(monthSum);
+        }
+        return new AdminDashboardResponse.RevenueSeries(labels, revenues, orderCount, total);
+    }
+
+    private String resolveLocationBucket(Order order) {
+        String province = order.getShippingProvince() == null ? "" : order.getShippingProvince().trim();
+        String city = order.getShippingCity() == null ? "" : order.getShippingCity().trim();
+        if (!province.isBlank()) return province;
+        if (!city.isBlank()) return city;
+        return "Nhận tại cửa hàng";
+    }
+
+    private static final class ProductSalesAgg {
+        final Long id;
+        final String name;
+        final String imageUrl;
+        long qty;
+        BigDecimal revenue = BigDecimal.ZERO;
+
+        ProductSalesAgg(Long id, String name, String imageUrl) {
+            this.id = id;
+            this.name = name;
+            this.imageUrl = imageUrl;
+        }
+
+        BigDecimal revenue() {
+            return revenue;
+        }
+    }
+
+    private static final class LocationAgg {
+        final String location;
+        long orderCount;
+        BigDecimal revenue = BigDecimal.ZERO;
+
+        LocationAgg(String location) {
+            this.location = location;
+        }
+
+        BigDecimal revenue() {
+            return revenue;
+        }
     }
 
     private AdminProductInventoryItemResponse toInventoryItem(Product product) {
@@ -223,7 +339,7 @@ public class AdminPageDataService {
                 order.getShippingPhone(),
                 OrderDisplayFormatter.formatAdminOrderStatus(order.getOrderStatus()),
                 order.getTotal(),
-                order.getShippingMethod() == null ? "Tiêu chuẩn" : order.getShippingMethod().label(),
+                toShippingLabel(order.getShippingMethod()),
                 order.getItems() == null ? 0 : order.getItems().size(),
                 buildDestinationLabel(order),
                 order.getPaymentMethod() == null ? "Chưa xác định" : toPaymentLabel(order.getPaymentMethod().name())
@@ -237,6 +353,15 @@ public class AdminPageDataService {
             return city + ", " + province;
         }
         return !city.isBlank() ? city : province;
+    }
+
+    private String toShippingLabel(ShippingMethod method) {
+        if (method == null) return "Tiêu chuẩn (3–5 ngày)";
+        return switch (method) {
+            case STANDARD -> "Tiêu chuẩn (3–5 ngày)";
+            case EXPRESS -> "Hỏa tốc (1–2 ngày)";
+            case PICKUP -> "Nhận tại cửa hàng";
+        };
     }
 
     private String toPaymentLabel(String paymentMethod) {

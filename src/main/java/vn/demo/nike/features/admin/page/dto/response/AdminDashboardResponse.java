@@ -18,8 +18,23 @@ public record AdminDashboardResponse(
         Map<String, Long> ordersByStatus,
         List<TopSellingProductItem> topSellingProducts,
         List<RecentOrderSummary> recentOrders,
-        List<LowStockAlertItem> lowStockAlerts
+        List<LowStockAlertItem> lowStockAlerts,
+        Map<String, RevenueSeries> revenueSeries,
+        List<LocationRevenueItem> locationSales
 ) {
+    public record RevenueSeries(
+            List<String> labels,
+            List<BigDecimal> revenues,
+            long orderCount,
+            BigDecimal totalRevenue
+    ) {}
+
+    public record LocationRevenueItem(
+            String location,
+            long orderCount,
+            BigDecimal revenue
+    ) {}
+
     public record TopSellingProductItem(
             Long productId,
             String productName,

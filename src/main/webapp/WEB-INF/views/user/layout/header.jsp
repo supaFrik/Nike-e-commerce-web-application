@@ -17,9 +17,9 @@
                 </div>
                 <div class="header-top-right">
                     <div class="header-links">
-                        <a href="#" class="header-link">Tìm cửa hàng</a>
+                        <a href="${env}/contact#stores" class="header-link">Tìm cửa hàng</a>
                         <span class="separator">|</span>
-                        <a href="#" class="header-link">Trợ giúp</a>
+                        <a href="${env}/contact" class="header-link">Trợ giúp</a>
                         <span class="separator">|</span>
                         <c:choose>
                             <c:when test="${isAuthenticated}">

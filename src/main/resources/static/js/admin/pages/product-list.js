@@ -31,6 +31,7 @@
     countBadge: document.getElementById("productCountBadge"),
     statusTabs: document.getElementById("statusFilterTabs"),
     categoryRow: document.getElementById("categoryFilterRow"),
+    categorySelect: document.getElementById("categoryFilterSelect"),
     pagination: document.getElementById("pagination"),
     kpiTotalProducts: document.getElementById("kpiTotalProducts"),
     kpiTotalUnits: document.getElementById("kpiTotalUnits"),
@@ -77,14 +78,33 @@
 
     if (elements.kpiTotalProducts) elements.kpiTotalProducts.textContent = allProducts.length.toLocaleString("vi-VN");
     if (elements.kpiTotalUnits) elements.kpiTotalUnits.textContent = totalUnits.toLocaleString("vi-VN");
-    if (elements.kpiLowStock) elements.kpiLowStock.textContent = lowStock.toLocaleString("vi-VN");
-    if (elements.kpiOutOfStock) elements.kpiOutOfStock.textContent = outOfStock.toLocaleString("vi-VN");
+    if (elements.kpiLowStock) {
+      elements.kpiLowStock.textContent = lowStock.toLocaleString("vi-VN");
+      elements.kpiLowStock.style.color = lowStock > 0 ? "var(--av2-status-warn)" : "var(--av2-ink-500)";
+    }
+    if (elements.kpiOutOfStock) {
+      elements.kpiOutOfStock.textContent = outOfStock.toLocaleString("vi-VN");
+      elements.kpiOutOfStock.style.color = outOfStock > 0 ? "var(--av2-status-danger)" : "var(--av2-ink-500)";
+    }
   }
 
   function renderCategoryFilters() {
-    if (!elements.categoryRow) return;
-
     const categories = ["ALL", ...new Set(allProducts.map(p => p.categoryName).filter(Boolean))];
+
+    if (elements.categorySelect) {
+      elements.categorySelect.innerHTML = categories.map(cat => {
+        const label = cat === "ALL" ? "Tất cả danh mục" : cat;
+        const selected = cat === activeCategory ? " selected" : "";
+        return `<option value="${AdminApi.escapeHtml(cat)}"${selected}>${AdminApi.escapeHtml(label)}</option>`;
+      }).join("");
+      elements.categorySelect.onchange = () => {
+        activeCategory = elements.categorySelect.value || "ALL";
+        currentPage = 1;
+        applyFilters();
+      };
+    }
+
+    if (!elements.categoryRow) return;
     elements.categoryRow.innerHTML = categories.map(cat => {
       const label = cat === "ALL" ? "Tất cả danh mục" : cat;
       const isActive = cat === activeCategory;
@@ -147,14 +167,14 @@
       const img = AdminApi.safeUrl(p.imageUrl, fallbackImg);
       const stock = Number(p.stock) || 0;
 
-      let stockBadgeCls = "av2-badge-success";
-      let stockLabel = `${stock} đôi`;
+      let stockBadgeCls = "av2-badge-neutral";
+      let stockLabel = `${stock.toLocaleString("vi-VN")} đôi`;
       if (stock === 0) {
         stockBadgeCls = "av2-badge-danger";
         stockLabel = "Hết hàng";
       } else if (stock <= 10) {
         stockBadgeCls = "av2-badge-warn";
-        stockLabel = `${stock} đôi (Cạn)`;
+        stockLabel = `${stock.toLocaleString("vi-VN")} đôi`;
       }
 
       const colorsCount = p.colorNames ? p.colorNames.length : 0;
@@ -162,31 +182,31 @@
 
       return `
         <tr data-product-id="${p.id}" data-id="${p.id}">
-          <td style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-400);">${start + idx + 1}</td>
+          <td style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-500);">${start + idx + 1}</td>
           <td>
             <div style="display:flex; align-items:center; gap:12px;">
               <img class="av2-thumb-sq" src="${img}" alt="${AdminApi.escapeHtml(p.name)}" onerror="this.src='${fallbackImg}'" />
               <div>
-                <a href="${AdminApi.ctx()}/admin/product/edit/${p.id}" style="font-weight:600; font-size:0.88rem; color:var(--av2-ink-950); text-decoration:none;">
+                <a href="${AdminApi.ctx()}/admin/product/edit/${p.id}" style="font-weight:500; font-size:0.875rem; color:var(--av2-ink-950); text-decoration:none;">
                   ${AdminApi.escapeHtml(p.name)}
                 </a>
-                <div style="font-size:0.75rem; color:var(--av2-ink-500); font-family:var(--av2-font-mono);">ID: #${p.id}</div>
+                <div style="font-size:0.75rem; color:var(--av2-ink-500); font-family:var(--av2-font-mono);">NK-${String(p.id).padStart(4, "0")}</div>
               </div>
             </div>
           </td>
+          <td style="color:var(--av2-ink-700); font-size:0.8125rem;">
+            ${AdminApi.escapeHtml(p.categoryName || "Chưa phân loại")}
+          </td>
+          <td style="text-align:right; white-space:nowrap;">
+            <div style="font-family:var(--av2-font-mono); font-weight:500;">${AdminApi.currency(p.salePrice || p.price)}</div>
+            ${p.salePrice && p.salePrice < p.price ? `<div style="font-size:0.75rem; color:var(--av2-ink-500); text-decoration:line-through; font-family:var(--av2-font-mono);">${AdminApi.currency(p.price)}</div>` : ""}
+          </td>
+          <td style="text-align:right; font-family:var(--av2-font-mono); white-space:nowrap;">
+            ${stock > 10 ? `<span style="color:var(--av2-ink-950); font-weight:500;">${stockLabel}</span>` : `<span class="av2-badge ${stockBadgeCls}">${stockLabel}</span>`}
+          </td>
           <td>
-            <span class="av2-badge av2-badge-neutral">${AdminApi.escapeHtml(p.categoryName || "Chưa phân loại")}</span>
-          </td>
-          <td style="text-align:right;">
-            <div style="font-family:var(--av2-font-mono); font-weight:700;">${AdminApi.currency(p.salePrice || p.price)}</div>
-            ${p.salePrice && p.salePrice < p.price ? `<div style="font-size:0.72rem; color:var(--av2-ink-400); text-decoration:line-through;">${AdminApi.currency(p.price)}</div>` : ""}
-          </td>
-          <td style="text-align:center;">
-            <span class="av2-badge ${stockBadgeCls}">${stockLabel}</span>
-          </td>
-          <td>
-            <div style="font-size:0.78rem; color:var(--av2-ink-700);">
-              <strong>${colorsCount}</strong> màu &bull; <strong>${sizesCount}</strong> size
+            <div style="font-size:0.8125rem; color:var(--av2-ink-700); font-variant-numeric:tabular-nums;">
+              ${colorsCount} màu · ${sizesCount} size
             </div>
           </td>
           <td>
@@ -197,11 +217,11 @@
               <button class="av2-btn av2-btn-outline av2-btn-sm" type="button" data-action="matrix" data-id="${p.id}">
                 Điều chỉnh kho
               </button>
-              <a class="av2-btn av2-btn-outline av2-btn-sm" style="padding:0 8px;" href="${AdminApi.ctx()}/admin/product/edit/${p.id}" title="Sửa sản phẩm" aria-label="Sửa sản phẩm">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              <a class="av2-btn av2-btn-ghost av2-btn-sm" style="padding:0 8px;" href="${AdminApi.ctx()}/admin/product/edit/${p.id}" title="Sửa sản phẩm" aria-label="Sửa sản phẩm">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
               </a>
-              <button class="av2-btn av2-btn-outline av2-btn-sm" style="padding:0 8px; color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${p.id}" title="Xóa sản phẩm" aria-label="Xóa sản phẩm">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <button class="av2-btn av2-btn-ghost av2-btn-sm" style="padding:0 8px; color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${p.id}" title="Xóa sản phẩm" aria-label="Xóa sản phẩm">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
               </button>
             </div>
           </td>
@@ -219,6 +239,7 @@
     });
 
     if (tableTools) tableTools.wireRowCheckboxes();
+    if (window.AdminApi && typeof AdminApi.reveal === "function") AdminApi.reveal(elements.tableBody);
   }
 
   function renderPagination() {

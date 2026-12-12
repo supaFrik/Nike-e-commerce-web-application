@@ -11,7 +11,19 @@
         storefrontEnabled: document.getElementById('cfgStorefrontEnabled'),
         adminCopilotEnabled: document.getElementById('cfgAdminCopilotEnabled'),
         enableFeedback: document.getElementById('cfgEnableFeedback'),
+        mascotIdleAnimation: document.getElementById('cfgMascotIdleAnimation'),
+        accentColor: document.getElementById('cfgAccentColor'),
+        accentColorPicker: document.getElementById('cfgAccentColorPicker'),
         assistantName: document.getElementById('cfgAssistantName'),
+        storefrontSubtitle: document.getElementById('cfgStorefrontSubtitle'),
+        storefrontTooltip: document.getElementById('cfgStorefrontTooltip'),
+        storefrontPlaceholder: document.getElementById('cfgStorefrontPlaceholder'),
+        idleNudgeEnabled: document.getElementById('cfgIdleNudgeEnabled'),
+        idleNudgeDelaySec: document.getElementById('cfgIdleNudgeDelaySec'),
+        idleNudgeMessages: document.getElementById('cfgIdleNudgeMessages'),
+        adminAssistantName: document.getElementById('cfgAdminAssistantName'),
+        adminSubtitle: document.getElementById('cfgAdminSubtitle'),
+        adminPlaceholder: document.getElementById('cfgAdminPlaceholder'),
         modelTier: document.getElementById('cfgModelTier'),
         temperature: document.getElementById('cfgTemperature'),
         tempDisplay: document.getElementById('cfgTempDisplay'),
@@ -85,7 +97,25 @@
         els.storefrontEnabled.checked = Boolean(data.storefrontEnabled);
         els.adminCopilotEnabled.checked = Boolean(data.adminCopilotEnabled);
         els.enableFeedback.checked = Boolean(data.enableFeedback);
+        if (els.mascotIdleAnimation) els.mascotIdleAnimation.checked = data.mascotIdleAnimation !== false;
+        const accent = /^#[0-9a-fA-F]{6}$/.test(data.accentColor || '') ? data.accentColor : '#111111';
+        if (els.accentColor) els.accentColor.value = accent;
+        if (els.accentColorPicker) els.accentColorPicker.value = accent;
+        applyMascotPreviewAccent(accent);
         els.assistantName.value = data.assistantName || 'VietWear AI';
+        if (els.storefrontSubtitle) els.storefrontSubtitle.value = data.storefrontSubtitle || '';
+        if (els.storefrontTooltip) els.storefrontTooltip.value = data.storefrontTooltip || '';
+        if (els.storefrontPlaceholder) els.storefrontPlaceholder.value = data.storefrontPlaceholder || '';
+        if (els.idleNudgeEnabled) els.idleNudgeEnabled.checked = data.idleNudgeEnabled !== false;
+        if (els.idleNudgeDelaySec) els.idleNudgeDelaySec.value = Number(data.idleNudgeDelaySec ?? 20);
+        if (els.idleNudgeMessages) {
+            els.idleNudgeMessages.value = Array.isArray(data.idleNudgeMessages)
+                ? data.idleNudgeMessages.join('\n')
+                : '';
+        }
+        if (els.adminAssistantName) els.adminAssistantName.value = data.adminAssistantName || 'Nike Direct AI Copilot';
+        if (els.adminSubtitle) els.adminSubtitle.value = data.adminSubtitle || '';
+        if (els.adminPlaceholder) els.adminPlaceholder.value = data.adminPlaceholder || '';
         els.modelTier.value = data.modelTier || 'balanced';
         const temp = Number(data.temperature ?? 0.3);
         els.temperature.value = temp.toFixed(2);
@@ -163,7 +193,18 @@
                 llmModel: els.llmModel ? els.llmModel.value.trim() : '',
                 llmApiBase: els.llmApiBase ? els.llmApiBase.value.trim() : '',
                 llmApiKey: els.llmApiKey ? els.llmApiKey.value.trim() : '',
-                clearApiKey: els.clearApiKey ? els.clearApiKey.checked : false
+                clearApiKey: els.clearApiKey ? els.clearApiKey.checked : false,
+                storefrontSubtitle: els.storefrontSubtitle ? els.storefrontSubtitle.value.trim() : '',
+                storefrontPlaceholder: els.storefrontPlaceholder ? els.storefrontPlaceholder.value.trim() : '',
+                storefrontTooltip: els.storefrontTooltip ? els.storefrontTooltip.value.trim() : '',
+                adminAssistantName: els.adminAssistantName ? els.adminAssistantName.value.trim() : '',
+                adminSubtitle: els.adminSubtitle ? els.adminSubtitle.value.trim() : '',
+                adminPlaceholder: els.adminPlaceholder ? els.adminPlaceholder.value.trim() : '',
+                idleNudgeEnabled: els.idleNudgeEnabled ? els.idleNudgeEnabled.checked : true,
+                idleNudgeDelaySec: els.idleNudgeDelaySec ? (Number(els.idleNudgeDelaySec.value) || 20) : 20,
+                idleNudgeMessages: els.idleNudgeMessages ? parseLines(els.idleNudgeMessages.value) : [],
+                mascotIdleAnimation: els.mascotIdleAnimation ? els.mascotIdleAnimation.checked : true,
+                accentColor: els.accentColor ? els.accentColor.value.trim() : '#111111'
             };
             const resp = await fetch(`${appCtx}/admin/api/ai/settings`, {
                 method: 'PUT',
@@ -266,6 +307,28 @@
 
     // Mount live interactive VietWear Bloub mascot preview
     const mascotStage = document.getElementById('aiMascotPreviewStage');
+    function applyMascotPreviewAccent(hex) {
+        if (!mascotStage) return;
+        const clean = /^#[0-9a-fA-F]{6}$/.test(hex || '') ? hex.toLowerCase() : '#111111';
+        if (clean === '#111111') {
+            mascotStage.style.removeProperty('--vw-bloub-body');
+        } else {
+            mascotStage.style.setProperty('--vw-bloub-body', clean);
+        }
+    }
+    if (els.accentColorPicker && els.accentColor) {
+        els.accentColorPicker.addEventListener('input', () => {
+            els.accentColor.value = els.accentColorPicker.value;
+            applyMascotPreviewAccent(els.accentColorPicker.value);
+        });
+        els.accentColor.addEventListener('input', () => {
+            const v = els.accentColor.value.trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+                els.accentColorPicker.value = v;
+                applyMascotPreviewAccent(v);
+            }
+        });
+    }
     if (mascotStage && window.VwAiKit && typeof window.VwAiKit.avatarSvg === 'function') {
         mascotStage.innerHTML = window.VwAiKit.avatarSvg('vw-mascot-preview-svg', 'wide');
         const previewSvg = mascotStage.querySelector('.vw-bloub-svg');

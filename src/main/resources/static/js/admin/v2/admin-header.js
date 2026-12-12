@@ -315,8 +315,8 @@
       paletteEl.innerHTML = `
         <div class="av2-cmd-palette-dialog" role="dialog" aria-modal="true" aria-label="Tìm kiếm điều hướng nhanh">
           <div class="av2-cmd-input-wrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" style="color:var(--av2-ink-500);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input class="av2-cmd-input" id="av2CmdInput" type="text" placeholder="Nhập mã đơn (#1024), tên giày, hoặc chọn trang..." autocomplete="off">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--av2-ink-500);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input class="av2-cmd-input" id="av2CmdInput" type="text" placeholder="Tìm mã đơn, sản phẩm hoặc trang" autocomplete="off">
             <kbd class="av2-kbd-shortcut" style="cursor:pointer;" id="av2CmdClose">ESC</kbd>
           </div>
           <div class="av2-cmd-list" id="av2CmdList">

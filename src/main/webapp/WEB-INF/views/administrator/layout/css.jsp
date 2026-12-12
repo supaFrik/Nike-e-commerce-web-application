@@ -14,9 +14,18 @@
     } catch (e) {}
 })();
 </script>
-<!-- Nike Official Typography & Shadcn v4 Nova Design System -->
-<link rel="stylesheet" href="${env}/css/common/nike-fonts.css?v=vi20261207">
-<link rel="stylesheet" href="${env}/css/admin/v2/tokens.css?v=vi20261207">
-<link rel="stylesheet" href="${env}/css/admin/v2/components.css?v=vi20261208b">
-<link rel="stylesheet" href="${env}/css/admin/v2/shadcn-blocks.css?v=vi20261207">
-<link rel="stylesheet" href="${env}/css/admin/v2/print.css?v=vi20261207">
+<!-- Critical Font Preloads (Eliminates FOUT / reload font jump) -->
+<link rel="preload" href="${env}/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${env}/fonts/space-grotesk-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${env}/fonts/be-vietnam-pro-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${env}/fonts/be-vietnam-pro-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${env}/fonts/be-vietnam-pro-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${env}/fonts/be-vietnam-pro-vietnamese-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${env}/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${env}/fonts/jetbrains-mono-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Nike Direct Admin Typography & Design System -->
+<link rel="stylesheet" href="${env}/css/common/nike-fonts.css?v=20261212c">
+<link rel="stylesheet" href="${env}/css/admin/v2/tokens.css?v=20261212c">
+<link rel="stylesheet" href="${env}/css/admin/v2/components.css?v=20261212c">
+<link rel="stylesheet" href="${env}/css/admin/v2/shadcn-blocks.css?v=20261212c">
+<link rel="stylesheet" href="${env}/css/admin/v2/print.css?v=20261212c">

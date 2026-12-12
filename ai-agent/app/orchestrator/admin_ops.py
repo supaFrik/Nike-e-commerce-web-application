@@ -1,8 +1,9 @@
-"""Deterministic live operational query router for Admin Copilot (VI + EN).
+"""Deterministic live operational query router for Admin Copilot (VI + EN, diacritic-insensitive).
 
-Ensures Admin operational prompts (COD orders, pending orders, revenue KPIs,
-low-stock products, order lookup by ID) always query live Spring Boot MCP tools
-accurately even when no external LLM API key is configured.
+Ensures Admin operational prompts (COD/VNPay orders, pending/processing/cancelled orders,
+revenue KPIs, best-selling products, customer summary, low-stock inventory, order lookup)
+always query live Spring Boot MCP tools accurately even when no external LLM API key is configured.
+Supports multi-intent prompts (e.g. "doanh thu va don huy").
 """
 
 from __future__ import annotations
@@ -11,8 +12,10 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from app.orchestrator.locale import fold_vi
+
 ORDER_ID_RE = re.compile(
-    r"(?:đơn(?:\s+hàng)?|order|mã\s*đơn)\s*#?(?:nk-)?0*(\d{1,9})\b|#(?:nk-)?0*(\d{1,9})\b",
+    r"(?:don(?:\s+hang)?|order|ma\s*don)\s*#?(?:nk-)?0*(\d{1,9})\b|#(?:nk-)?0*(\d{1,9})\b",
     re.IGNORECASE,
 )
 
@@ -30,7 +33,7 @@ STATUS_LABELS_VI = {
 
 @dataclass(frozen=True)
 class AdminOpsIntent:
-    kind: str  # "ORDER_LOOKUP" | "ORDER_STATS" | "REVENUE_KPI" | "LOW_STOCK"
+    kind: str  # "ORDER_LOOKUP" | "ORDER_STATS" | "REVENUE_KPI" | "LOW_STOCK" | "BEST_SELLERS" | "CUSTOMER_STATS"
     tool_name: str
     tool_args: dict[str, Any]
     summary_label_vi: str
@@ -45,50 +48,113 @@ def _format_vnd(amount: Any) -> str:
     return f"{val:,}".replace(",", ".") + "₫"
 
 
-def detect_admin_ops_intent(message: str) -> AdminOpsIntent | None:
+def _format_dt(raw: Any) -> str:
+    if not raw:
+        return ""
+    s = str(raw).replace("T", " ")
+    return s[:16]
+
+
+def detect_admin_ops_intents(message: str) -> list[AdminOpsIntent]:
     text = (message or "").strip()
     if not text:
-        return None
-    low = text.lower()
+        return []
+    folded = fold_vi(text)
+    intents: list[AdminOpsIntent] = []
 
-    # 1. Explicit order lookup by ID (e.g. "Kiểm tra đơn #11", "order 2")
-    id_match = ORDER_ID_RE.search(text)
+    # 1. Explicit order lookup by ID (e.g. "Kiểm tra đơn #11", "tra cuu don #1")
+    id_match = ORDER_ID_RE.search(folded)
     if id_match:
         order_id = int(id_match.group(1) or id_match.group(2))
-        return AdminOpsIntent(
-            kind="ORDER_LOOKUP",
-            tool_name="get_order_status",
-            tool_args={"orderId": order_id},
-            summary_label_vi=f"Đơn hàng #{order_id}",
-            summary_label_en=f"Order #{order_id}",
+        intents.append(
+            AdminOpsIntent(
+                kind="ORDER_LOOKUP",
+                tool_name="get_order_status",
+                tool_args={"orderId": order_id},
+                summary_label_vi=f"Đơn hàng #{order_id}",
+                summary_label_en=f"Order #{order_id}",
+            )
+        )
+        return intents
+
+    # 2. Best-selling products
+    if any(
+        kw in folded
+        for kw in (
+            "ban chay",
+            "top san pham",
+            "san pham ban chay",
+            "best seller",
+            "bestseller",
+            "top selling",
+            "top product",
+        )
+    ):
+        intents.append(
+            AdminOpsIntent(
+                kind="BEST_SELLERS",
+                tool_name="get_best_selling_products",
+                tool_args={"limit": 8},
+                summary_label_vi="Top sản phẩm bán chạy nhất",
+                summary_label_en="Top Best-Selling Products",
+            )
         )
 
-    # 2. Low-stock / out-of-stock / inventory depletion alerts
+    # 3. Customer stats / summary
     if any(
-        kw in low
+        kw in folded
         for kw in (
-            "sắp hết hàng",
-            "hết hàng",
-            "tồn kho thấp",
-            "cảnh báo tồn kho",
+            "khach hang",
+            "bao nhieu khach",
+            "so khach",
+            "top khach",
+            "nguoi dung",
+            "customer count",
+            "how many customer",
+            "top buyer",
+            "new customer",
+            "total customer",
+            "total user",
+        )
+    ) and not any(kw in folded for kw in ("chinh sach", "policy")):
+        intents.append(
+            AdminOpsIntent(
+                kind="CUSTOMER_STATS",
+                tool_name="get_customer_summary",
+                tool_args={"limit": 5},
+                summary_label_vi="Tổng quan Khách hàng",
+                summary_label_en="Customer Summary",
+            )
+        )
+
+    # 4. Low-stock / out-of-stock / inventory depletion alerts
+    if any(
+        kw in folded
+        for kw in (
+            "sap het hang",
+            "het hang",
+            "ton kho thap",
+            "canh bao ton kho",
             "low stock",
             "out of stock",
             "depletion",
-            "sku sắp hết",
-            "sản phẩm nào sắp hết",
+            "sku sap het",
+            "san pham nao sap het",
         )
     ):
-        return AdminOpsIntent(
-            kind="LOW_STOCK",
-            tool_name="get_low_stock_products",
-            tool_args={"threshold": 10, "limit": 10},
-            summary_label_vi="Cảnh báo tồn kho (<= 10 đôi)",
-            summary_label_en="Low-stock inventory (<= 10 units)",
+        intents.append(
+            AdminOpsIntent(
+                kind="LOW_STOCK",
+                tool_name="get_low_stock_products",
+                tool_args={"threshold": 10, "limit": 10},
+                summary_label_vi="Cảnh báo tồn kho (<= 10 đôi)",
+                summary_label_en="Low-stock inventory (<= 10 units)",
+            )
         )
 
-    # 3. Revenue & Executive KPIs
-    if any(
-        kw in low
+    # 5. Revenue & Executive KPIs
+    has_revenue = any(
+        kw in folded
         for kw in (
             "doanh thu",
             "revenue",
@@ -96,87 +162,112 @@ def detect_admin_ops_intent(message: str) -> AdminOpsIntent | None:
             "aov",
             "kpi",
             "ai csat",
-            "tổng quan kinh doanh",
-            "tình hình kinh doanh",
+            "tong quan kinh doanh",
+            "tinh hinh kinh doanh",
             "hitl",
         )
-    ):
-        return AdminOpsIntent(
-            kind="REVENUE_KPI",
-            tool_name="get_sales_analytics",
-            tool_args={},
-            summary_label_vi="Tổng quan doanh thu & KPIs",
-            summary_label_en="Revenue & Executive KPIs",
+    )
+    if has_revenue:
+        intents.append(
+            AdminOpsIntent(
+                kind="REVENUE_KPI",
+                tool_name="get_sales_analytics",
+                tool_args={},
+                summary_label_vi="Tổng quan doanh thu & KPIs",
+                summary_label_en="Revenue & Executive KPIs",
+            )
         )
 
-    # 4. Order statistics filtered by payment method (COD / VNPay) or status
+    # 6. Order statistics filtered by payment method (COD / VNPay) or status
     has_order_kw = any(
-        kw in low
+        kw in folded
         for kw in (
-            "đơn",
+            "don ",
+            "don?",
             "order",
             "cod",
             "vnpay",
-            "chờ xử lý",
-            "chờ thanh toán",
-            "đang xử lý",
-            "đang giao",
-            "đã giao",
-            "đã hủy",
+            "cho xu ly",
+            "cho thanh toan",
+            "dang xu ly",
+            "dang giao",
+            "da giao",
+            "da huy",
+            "don huy",
+            "bi huy",
         )
-    )
+    ) or folded.endswith("don")
     is_policy_question = any(
-        kw in low
-        for kw in ("chính sách", "policy", "hoàn tiền trong bao lâu", "đổi trả", "return window")
+        kw in folded
+        for kw in ("chinh sach", "policy", "hoan tien trong bao lau", "doi tra", "return window")
     )
     if has_order_kw and not is_policy_question:
         args: dict[str, Any] = {"limit": 8}
         label_vi = "Tổng hợp đơn hàng"
         label_en = "Orders summary"
+        has_specific_filter = False
 
-        if "cod" in low:
+        if "cod" in folded:
             args["paymentMethod"] = "COD"
             label_vi = "Đơn hàng COD"
             label_en = "COD orders"
-        elif "vnpay" in low:
+            has_specific_filter = True
+        elif "vnpay" in folded:
             args["paymentMethod"] = "VNPAY"
             label_vi = "Đơn hàng VNPay"
             label_en = "VNPay orders"
+            has_specific_filter = True
 
-        if any(kw in low for kw in ("chờ thanh toán", "pending payment", "chưa thanh toán")):
+        if any(kw in folded for kw in ("cho thanh toan", "pending payment", "chua thanh toan")):
             args["status"] = "PENDING_PAYMENT"
             label_vi += " chờ thanh toán"
             label_en += " pending payment"
-        elif any(kw in low for kw in ("chờ xử lý", "đang xử lý", "pending", "processing")):
-            args["status"] = "PENDING_OR_PROCESSING"
-            label_vi += " đang chờ / xử lý"
-            label_en += " pending/processing"
-        elif any(kw in low for kw in ("đang giao", "shipping")):
-            args["status"] = "SHIPPING"
-            label_vi += " đang giao"
-            label_en += " shipping"
-        elif any(kw in low for kw in ("đã giao", "delivered")):
-            args["status"] = "DELIVERED"
-            label_vi += " đã giao"
-            label_en += " delivered"
-        elif any(kw in low for kw in ("đã hủy", "cancelled", "canceled")):
+            has_specific_filter = True
+        elif any(kw in folded for kw in ("don huy", "bi huy", "da huy", "cancelled", "canceled")):
             args["status"] = "CANCELLED"
             label_vi += " đã hủy"
             label_en += " cancelled"
-        elif any(kw in low for kw in ("còn bao nhiêu", "còn lại", "chưa hoàn tất", "remaining", "open", "active")):
+            has_specific_filter = True
+        elif any(kw in folded for kw in ("cho xu ly", "dang xu ly", "pending", "processing")):
+            args["status"] = "PENDING_OR_PROCESSING"
+            label_vi += " đang chờ / xử lý"
+            label_en += " pending/processing"
+            has_specific_filter = True
+        elif any(kw in folded for kw in ("dang giao", "shipping")):
+            args["status"] = "SHIPPING"
+            label_vi += " đang giao"
+            label_en += " shipping"
+            has_specific_filter = True
+        elif any(kw in folded for kw in ("da giao", "delivered")):
+            args["status"] = "DELIVERED"
+            label_vi += " đã giao"
+            label_en += " delivered"
+            has_specific_filter = True
+        elif any(kw in folded for kw in ("con bao nhieu", "con lai", "chua hoan tat", "remaining", "open", "active")):
             args["activeOnly"] = True
             label_vi += " đang mở (chưa hoàn tất)"
             label_en += " active (open)"
+            has_specific_filter = True
 
-        return AdminOpsIntent(
-            kind="ORDER_STATS",
-            tool_name="query_admin_orders",
-            tool_args=args,
-            summary_label_vi=label_vi,
-            summary_label_en=label_en,
-        )
+        # Avoid adding generic ORDER_STATS when REVENUE_KPI already answered "doanh thu" without a specific order filter
+        if not has_revenue or has_specific_filter:
+            intents.append(
+                AdminOpsIntent(
+                    kind="ORDER_STATS",
+                    tool_name="query_admin_orders",
+                    tool_args=args,
+                    summary_label_vi=label_vi,
+                    summary_label_en=label_en,
+                )
+            )
 
-    return None
+    return intents
+
+
+def detect_admin_ops_intent(message: str) -> AdminOpsIntent | None:
+    """Backward-compatible single-intent accessor."""
+    intents = detect_admin_ops_intents(message)
+    return intents[0] if intents else None
 
 
 def format_admin_ops_reply(
@@ -193,7 +284,29 @@ def format_admin_ops_reply(
         return _format_low_stock(data or {}, locale)
     if intent.kind == "ORDER_LOOKUP":
         return _format_order_lookup(intent, data, locale)
+    if intent.kind == "BEST_SELLERS":
+        return _format_best_sellers(data or {}, locale)
+    if intent.kind == "CUSTOMER_STATS":
+        return _format_customer_stats(data or {}, locale)
     return ("Không có dữ liệu vận hành phù hợp.", [])
+
+
+def format_multi_admin_ops_reply(
+    pairs: list[tuple[AdminOpsIntent, Any]],
+    *,
+    locale: str = "vi",
+) -> tuple[str, list[str]]:
+    if len(pairs) == 1:
+        return format_admin_ops_reply(pairs[0][0], pairs[0][1], locale=locale)
+    sections: list[str] = []
+    suggestions: list[str] = []
+    for intent, data in pairs:
+        part, sugg = format_admin_ops_reply(intent, data, locale=locale)
+        sections.append(part)
+        for s in sugg:
+            if s not in suggestions:
+                suggestions.append(s)
+    return "\n\n---\n\n".join(sections), suggestions[:4]
 
 
 def _format_order_stats(
@@ -214,7 +327,7 @@ def _format_order_stats(
         ]
         if breakdown:
             parts = [
-                f"{STATUS_LABELS_VI.get(st, st)}: **{cnt}**"
+                f"{STATUS_LABELS_VI.get(st, st)} (`{st}`): **{cnt}**"
                 for st, cnt in breakdown.items()
             ]
             lines.append("- **Phân bổ trạng thái:** " + " · ".join(parts))
@@ -225,7 +338,8 @@ def _format_order_stats(
                 oid = o.get("orderId")
                 code = o.get("orderCode") or f"#NK-{int(oid):06d}"
                 recip = o.get("recipientName") or "Khách hàng"
-                st = STATUS_LABELS_VI.get(str(o.get("status") or ""), str(o.get("status") or ""))
+                st_raw = str(o.get("status") or "")
+                st = STATUS_LABELS_VI.get(st_raw, st_raw)
                 pm = o.get("paymentMethod") or ""
                 tot = _format_vnd(o.get("total"))
                 lines.append(f"- [{code}](/admin/order/{oid}) — {recip} · {st} · {pm} · **{tot}**")
@@ -233,18 +347,20 @@ def _format_order_stats(
             lines.append("\nHiện không có đơn hàng nào khớp bộ lọc này.")
 
         lines.append("\nXem toàn bộ danh sách tại [Quản lý đơn hàng](/admin/order/list).")
-        suggestions = [
-            "Doanh thu hiện tại là bao nhiêu",
-            "Sản phẩm nào sắp hết hàng",
-            "Có bao nhiêu đơn đang chờ xử lý",
+        return "\n".join(lines), [
+            "Doanh thu và đơn hủy",
+            "Top sản phẩm bán chạy nhất",
+            "Có bao nhiêu khách hàng?",
         ]
-        return "\n".join(lines), suggestions
 
     lines = [
         f"**{intent.summary_label_en}** (live database snapshot):",
         f"- **Count:** **{total} orders**",
         f"- **Total value:** **{amount}**",
     ]
+    if breakdown:
+        parts = [f"{st}: **{cnt}**" for st, cnt in breakdown.items()]
+        lines.append("- **Status breakdown:** " + " · ".join(parts))
     if orders:
         lines.append("\n**Recent matching orders:**")
         for o in orders[:5]:
@@ -253,7 +369,10 @@ def _format_order_stats(
             lines.append(
                 f"- [{code}](/admin/order/{oid}) — {o.get('recipientName')} · {o.get('status')} · {o.get('paymentMethod')} · **{_format_vnd(o.get('total'))}**"
             )
-    return "\n".join(lines), ["Current revenue KPIs", "Low stock products", "Pending orders"]
+    else:
+        lines.append("\nNo orders currently match this filter.")
+    lines.append("\nOpen all orders at [Order Management](/admin/order/list).")
+    return "\n".join(lines), ["Current revenue KPIs", "Top selling products", "How many customers?"]
 
 
 def _format_revenue_kpi(data: dict[str, Any], locale: str) -> tuple[str, list[str]]:
@@ -275,9 +394,9 @@ def _format_revenue_kpi(data: dict[str, Any], locale: str) -> tuple[str, list[st
             "\nMở chi tiết biểu đồ tại [Tổng quan E-Commerce](/admin) hoặc [AI KPIs & Eval](/admin/ai/kpis).",
         ]
         return "\n".join(lines), [
-            "Còn bao nhiêu đơn cod",
-            "Có bao nhiêu đơn đang chờ xử lý",
-            "Sản phẩm nào sắp hết hàng",
+            "Đơn COD nào đang chờ xử lý?",
+            "Top sản phẩm bán chạy nhất",
+            "Có bao nhiêu khách hàng?",
         ]
 
     lines = [
@@ -289,7 +408,7 @@ def _format_revenue_kpi(data: dict[str, Any], locale: str) -> tuple[str, list[st
         f"- **AI CSAT:** **{csat_str}**",
         "\nOpen full charts at [E-Commerce Dashboard](/admin).",
     ]
-    return "\n".join(lines), ["How many COD orders remain?", "Low stock products"]
+    return "\n".join(lines), ["How many COD orders remain?", "Top selling products", "How many customers?"]
 
 
 def _format_low_stock(data: dict[str, Any], locale: str) -> tuple[str, list[str]]:
@@ -317,9 +436,9 @@ def _format_low_stock(data: dict[str, Any], locale: str) -> tuple[str, list[str]
 
         lines.append("\nKiểm tra chi tiết tại [Kho Hàng & Sản Phẩm](/admin/product/list).")
         return "\n".join(lines), [
-            "Còn bao nhiêu đơn cod",
-            "Doanh thu hiện tại là bao nhiêu",
-            "List available football shoes",
+            "Top sản phẩm bán chạy nhất",
+            "Đơn COD nào đang chờ xử lý?",
+            "Doanh thu và đơn hủy",
         ]
 
     lines = [
@@ -334,7 +453,83 @@ def _format_low_stock(data: dict[str, Any], locale: str) -> tuple[str, list[str]
             )
     else:
         lines.append("\nAll products currently have healthy stock (> 10 units).")
-    return "\n".join(lines), ["How many COD orders remain?", "Current revenue KPIs"]
+    return "\n".join(lines), ["Top selling products", "Current revenue KPIs"]
+
+
+def _format_best_sellers(data: dict[str, Any], locale: str) -> tuple[str, list[str]]:
+    counted = int(data.get("totalOrdersCounted") or 0)
+    items = data.get("items") or []
+
+    if locale == "vi":
+        lines = [
+            f"**Top sản phẩm bán chạy nhất** (tổng hợp từ **{counted} đơn** hợp lệ):",
+        ]
+        if items:
+            for idx, it in enumerate(items[:8], 1):
+                pid = it.get("productId")
+                name = it.get("name") or f"Sản phẩm #{pid}"
+                cat = it.get("category") or ""
+                units = int(it.get("unitsSold") or 0)
+                rev = _format_vnd(it.get("revenueVnd"))
+                stock = int(it.get("currentStock") or 0)
+                lines.append(
+                    f"{idx}. [{name}](/admin/product/edit/{pid}) ({cat}) — **{units} đôi** · Doanh thu **{rev}** · Tồn kho: {stock}"
+                )
+        else:
+            lines.append("- Chưa có dữ liệu đơn hàng hoàn tất để xếp hạng.")
+        lines.append("\nQuản lý sản phẩm tại [Kho Hàng & Sản Phẩm](/admin/product/list).")
+        return "\n".join(lines), ["Sản phẩm nào sắp hết hàng?", "Doanh thu và đơn hủy", "Có bao nhiêu khách hàng?"]
+
+    lines = [f"**Top Best-Selling Products** (across **{counted}** valid orders):"]
+    if items:
+        for idx, it in enumerate(items[:8], 1):
+            pid = it.get("productId")
+            lines.append(
+                f"{idx}. [{it.get('name')}](/admin/product/edit/{pid}) ({it.get('category')}) — **{it.get('unitsSold')} units** · **{_format_vnd(it.get('revenueVnd'))}** · Stock: {it.get('currentStock')}"
+            )
+    else:
+        lines.append("- No completed order items yet.")
+    lines.append("\nManage catalog at [Products](/admin/product/list).")
+    return "\n".join(lines), ["Low stock products", "Current revenue KPIs", "How many customers?"]
+
+
+def _format_customer_stats(data: dict[str, Any], locale: str) -> tuple[str, list[str]]:
+    total = int(data.get("totalCustomers") or 0)
+    new30 = int(data.get("newCustomersLast30Days") or 0)
+    locked = int(data.get("lockedCustomers") or 0)
+    staff = int(data.get("totalStaff") or 0)
+    top_buyers = data.get("topBuyers") or []
+
+    if locale == "vi":
+        lines = [
+            "**Tổng quan Khách hàng Nike Direct (dữ liệu trực tiếp):**",
+            f"- **Tổng số khách hàng:** **{total} tài khoản**",
+            f"- **Khách mới (30 ngày qua):** **{new30}**",
+            f"- **Tài khoản bị khóa:** **{locked}** · **Nhân sự/Admin:** **{staff}**",
+        ]
+        if top_buyers:
+            lines.append("\n**Top khách hàng chi tiêu cao nhất:**")
+            for b in top_buyers[:5]:
+                lines.append(
+                    f"- **{b.get('fullName')}** (`{b.get('email')}`) — **{b.get('orderCount')} đơn** · **{_format_vnd(b.get('totalSpentVnd'))}**"
+                )
+        lines.append("\nXem chi tiết tại [Quản lý người dùng](/admin/users).")
+        return "\n".join(lines), ["Top sản phẩm bán chạy nhất", "Doanh thu và đơn hủy", "Đơn COD nào đang chờ xử lý?"]
+
+    lines = [
+        "**Nike Direct Live Customer Summary:**",
+        f"- **Total Customers:** **{total}**",
+        f"- **New (Last 30 Days):** **{new30}**",
+        f"- **Locked Accounts:** **{locked}** · **Staff/Admin:** **{staff}**",
+    ]
+    if top_buyers:
+        lines.append("\n**Top Buyers:**")
+        for b in top_buyers[:5]:
+            lines.append(
+                f"- **{b.get('fullName')}** (`{b.get('email')}`) — **{b.get('orderCount')} orders** · **{_format_vnd(b.get('totalSpentVnd'))}**"
+            )
+    lines.append("\nManage users at [User Management](/admin/users).")
+    return "\n".join(lines), ["Top selling products", "Current revenue KPIs"]
 
 
 def _format_order_lookup(
@@ -349,31 +544,52 @@ def _format_order_lookup(
             if locale == "vi"
             else f"Order #{oid} was not found. View all orders at [Order Management](/admin/order/list)."
         )
-        return msg, ["Có bao nhiêu đơn đang chờ xử lý", "Còn bao nhiêu đơn cod"]
+        return msg, ["Đơn COD nào đang chờ xử lý?", "Doanh thu và đơn hủy"]
 
-    oid = data.get("orderId")
+    oid = int(data["orderId"])
     st_raw = str(data.get("status") or "")
     st_vi = STATUS_LABELS_VI.get(st_raw, st_raw)
     pm = data.get("paymentMethod") or ""
+    sm = data.get("shippingMethod") or ""
     total = _format_vnd(data.get("total"))
-    items = int(data.get("itemCount") or 0)
+    recip = data.get("recipientName") or ""
+    created = _format_dt(data.get("createdAt"))
+    items = data.get("items") or []
+    item_count = int(data.get("itemCount") or len(items))
 
     if locale == "vi":
         lines = [
-            f"**Chi tiết đơn hàng [#NK-{int(oid):06d}](/admin/order/{oid}):**",
-            f"- **Trạng thái:** **{st_vi}** (`{st_raw}`)",
-            f"- **Thanh toán:** **{pm}**",
-            f"- **Số lượng dòng sản phẩm:** **{items}**",
-            f"- **Tổng thanh toán:** **{total}**",
-            f"\nMở trang xử lý chi tiết tại [Đơn hàng #{oid}](/admin/order/{oid}).",
+            f"**Chi tiết đơn hàng [#NK-{oid:06d}](/admin/order/{oid}):**",
         ]
-        return "\n".join(lines), ["Còn bao nhiêu đơn cod", "Doanh thu hiện tại là bao nhiêu"]
+        if recip:
+            lines.append(f"- **Người nhận:** **{recip}**")
+        lines.append(f"- **Trạng thái:** **{st_vi}** (`{st_raw}`)")
+        lines.append(f"- **Thanh toán / Vận chuyển:** **{pm}** · {sm}")
+        lines.append(f"- **Tổng thanh toán:** **{total}** ({item_count} dòng sản phẩm)")
+        if created:
+            lines.append(f"- **Ngày tạo:** `{created}`")
+        if items:
+            lines.append("\n**Sản phẩm trong đơn:**")
+            for it in items[:5]:
+                meta = " / ".join(p for p in (it.get("color"), it.get("size")) if p)
+                meta_str = f" ({meta})" if meta else ""
+                lines.append(
+                    f"- {it.get('productName')}{meta_str} × **{it.get('quantity')}** — {_format_vnd(it.get('lineTotal'))}"
+                )
+        lines.append(f"\nMở trang xử lý chi tiết tại [Đơn hàng #{oid}](/admin/order/{oid}).")
+        return "\n".join(lines), ["Đơn COD nào đang chờ xử lý?", "Doanh thu và đơn hủy", "Top sản phẩm bán chạy nhất"]
 
-    lines = [
-        f"**Order [#NK-{int(oid):06d}](/admin/order/{oid}):**",
-        f"- **Status:** **{st_raw}**",
-        f"- **Payment:** **{pm}**",
-        f"- **Items:** **{items}**",
-        f"- **Total:** **{total}**",
-    ]
+    lines = [f"**Order [#NK-{oid:06d}](/admin/order/{oid}):**"]
+    if recip:
+        lines.append(f"- **Recipient:** **{recip}**")
+    lines.append(f"- **Status:** **{st_raw}**")
+    lines.append(f"- **Payment / Shipping:** **{pm}** · {sm}")
+    lines.append(f"- **Total:** **{total}** ({item_count} line items)")
+    if created:
+        lines.append(f"- **Created:** `{created}`")
+    if items:
+        lines.append("\n**Items:**")
+        for it in items[:5]:
+            lines.append(f"- {it.get('productName')} × **{it.get('quantity')}** — {_format_vnd(it.get('lineTotal'))}")
+    lines.append(f"\nOpen detail page at [Order #{oid}](/admin/order/{oid}).")
     return "\n".join(lines), ["How many COD orders remain?", "Current revenue KPIs"]

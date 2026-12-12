@@ -18,7 +18,7 @@
                         </button>
                     </h4>
                     <ul class="nike-footer__list" id="footer-col-resources">
-                        <li><a href="${env}/" class="nike-footer__link">Tìm cửa hàng</a></li>
+                        <li><a href="${env}/contact#stores" class="nike-footer__link">Tìm cửa hàng</a></li>
                         <li><a href="${env}/login" class="nike-footer__link">Trở thành hội viên</a></li>
                         <li><a href="${env}/products/list" class="nike-footer__link">Công cụ tìm giày chạy bộ</a></li>
                         <li><a href="${env}/products/list" class="nike-footer__link">Huấn luyện Nike</a></li>

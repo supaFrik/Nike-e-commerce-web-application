@@ -68,6 +68,9 @@
         const status = filterEl ? filterEl.value : '';
         const baseUrl = `${appCtx}/admin/api/ai/hitl-tickets`;
         const url = baseUrl + (status ? `?status=${encodeURIComponent(status)}` : '');
+        if (window.AdminApi && typeof window.AdminApi.skeletonRows === 'function') {
+            tbody.innerHTML = window.AdminApi.skeletonRows(['id', 'text', 'badge', 'text-sm', 'num', 'text', 'action'], 4);
+        }
 
         try {
             const [resp, allResp] = await Promise.all([
@@ -112,7 +115,7 @@
                         <td style="font-weight:600;color:var(--av2-ink-950);">${esc(t.actionType)}</td>
                         <td><span class="${statusBadgeClass(t.status)}">${esc(t.status)}</span></td>
                         <td style="font-family:var(--av2-font-mono);font-size:0.78rem;color:var(--av2-ink-700);">${targetRef}</td>
-                        <td style="text-align:right;font-family:var(--av2-font-mono);font-weight:600;color:var(--av2-ink-950);">${amountDisplay}</td>
+                        <td style="text-align:right;font-family:var(--av2-font-mono);font-weight:500;color:var(--av2-ink-950);white-space:nowrap;">${amountDisplay}</td>
                         <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--av2-ink-700);" title="${esc(t.conversationSummary)}">${esc(t.conversationSummary)}</td>
                         <td style="text-align:right;">
                             <button type="button" class="av2-btn av2-btn-outline av2-btn-sm" data-inspect="${esc(t.id)}">Chi tiết</button>
@@ -120,6 +123,7 @@
                     </tr>
                 `;
             }).join('');
+            if (window.AdminApi && typeof window.AdminApi.reveal === 'function') window.AdminApi.reveal(tbody);
         } catch (err) {
             tbody.innerHTML = '<tr><td colspan="7" style="padding:28px 12px;text-align:center;color:var(--av2-status-danger);">Lỗi kết nối khi tải hàng đợi HITL.</td></tr>';
             notifyError('Lỗi kết nối khi tải hàng đợi HITL.');

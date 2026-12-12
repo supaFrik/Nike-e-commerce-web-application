@@ -11,16 +11,16 @@
   height: var(--av2-header-h);
   min-height: var(--av2-header-h);
   background: var(--av2-surface-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--av2-hairline);
   border-top-left-radius: var(--av2-radius-inset);
   border-top-right-radius: var(--av2-radius-inset);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px;
-  gap: 8px;
+  padding: 0 20px;
+  gap: 12px;
 }
 
 .av2-header-left {
@@ -28,6 +28,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .av2-header-sep {
@@ -62,10 +63,10 @@
 }
 
 .av2-store-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #10b981, #0ea5e9);
+  background: var(--av2-status-success-dot);
   flex-shrink: 0;
 }
 
@@ -73,17 +74,18 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 30px;
-  padding: 0 10px;
-  width: 220px;
-  background: var(--av2-surface-subtle);
-  border: 1px solid var(--av2-hairline);
+  height: 36px;
+  padding: 0 12px;
+  width: 224px;
+  background: var(--av2-surface-core);
+  border: 1px solid var(--av2-hairline-strong);
   border-radius: var(--av2-radius-control);
   font-family: var(--av2-font-ui);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--av2-ink-500);
   cursor: pointer;
-  transition: border-color var(--av2-dur-fast) ease, color var(--av2-dur-fast) ease;
+  transition: border-color var(--av2-dur-fast) var(--av2-ease-fluid),
+              color var(--av2-dur-fast) var(--av2-ease-fluid);
 }
 
 .av2-cmd-search-btn:hover {
@@ -152,14 +154,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
-  padding: 2px 8px 2px 3px;
+  height: 36px;
+  padding: 4px 8px 4px 4px;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--av2-radius-pill);
+  border-radius: var(--av2-radius-control);
   cursor: pointer;
   color: var(--av2-ink-950);
-  transition: background var(--av2-dur-fast) ease;
+  transition: background-color var(--av2-dur-fast) var(--av2-ease-fluid);
 }
 
 .av2-user-menu-btn:hover {
@@ -300,118 +302,99 @@
   padding-bottom: 6px;
 }
 
-/* === Row 3.1: Sales by Location (Shadcn h-9 proportional fill bars) === */
+/* === Ranked Location List (Thin bar BELOW text, never behind labels) === */
 .av2-loc-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
 }
 
 .av2-loc-bar-row {
-  position: relative;
-  height: 36px;
-  border-radius: var(--av2-radius-md);
-  background: var(--av2-surface-subtle);
-  overflow: hidden;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 
+.av2-loc-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.av2-loc-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--av2-surface-subtle);
+  overflow: hidden;
+}
+
 .av2-loc-bar-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
+  height: 100%;
   background: var(--av2-location-fill);
-  border-radius: var(--av2-radius-md);
-  pointer-events: none;
-  transition: width 0.45s var(--av2-ease-fluid);
+  border-radius: 2px;
+  transform-origin: left center;
 }
 
 .av2-loc-name {
-  position: relative;
-  z-index: 1;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--av2-ink-950);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .av2-loc-metrics {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
+  flex-shrink: 0;
+  font-family: var(--av2-font-mono);
+  font-size: 0.75rem;
+  color: var(--av2-ink-600);
 }
 
-/* === Row 3.2: Donut Chart + Interactive Shadcn Popover + Breakdown Legend === */
-.av2-donut-wrap {
-  position: relative;
-  width: 176px;
-  height: 176px;
-  margin: 4px auto 12px;
+/* === Order Mix Stacked Share Bar (Replaces loud purple donut) === */
+.av2-share-stack {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--av2-surface-subtle);
+  gap: 2px;
+  margin-bottom: 16px;
 }
 
-.av2-donut-slice {
+.av2-share-seg {
+  height: 100%;
+  min-width: 4px;
   cursor: pointer;
-  transition: stroke-width 160ms ease, opacity 160ms ease;
+  transition: opacity var(--av2-dur-fast) var(--av2-ease-fluid);
 }
 
-.av2-donut-slice.is-active {
-  stroke-width: 22;
-}
-
-.av2-donut-slice.is-dimmed {
-  opacity: 0.35;
-}
-
-.av2-donut-popover {
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 6px);
-  transform: translateX(-50%) translateY(-4px);
-  min-width: 210px;
-  padding: 10px 12px;
-  border-radius: var(--av2-radius-control);
-  background: var(--av2-popover);
-  color: var(--av2-popover-fg);
-  border: 1px solid var(--av2-hairline-strong);
-  box-shadow: var(--av2-shadow-ambient-lg);
-  z-index: 40;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 140ms ease, transform 140ms ease;
-  font-size: 0.8rem;
-}
-
-.av2-donut-popover.is-open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
-}
-
-.av2-donut-center {
-  position: absolute;
-  text-align: center;
-  pointer-events: none;
+.av2-share-seg.is-dimmed {
+  opacity: 0.30;
 }
 
 .av2-donut-total {
   font-family: var(--av2-font-display);
-  font-size: 1.85rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   color: var(--av2-ink-950);
-  line-height: 1.05;
+  line-height: 1.08;
   font-variant-numeric: tabular-nums;
 }
 
 .av2-donut-caption {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--av2-ink-500);
 }
 
@@ -425,12 +408,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 8px;
+  padding: 6px 8px;
   border-radius: var(--av2-radius-sm);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background var(--av2-dur-fast) ease;
+  transition: background-color var(--av2-dur-fast) var(--av2-ease-fluid);
 }
 
 .av2-donut-legend-row:hover,
@@ -908,11 +891,12 @@
   inset: -8px -12px;
 }
 
-/* Shadcn Breadcrumb (<nav aria-label="breadcrumb">) */
+/* Breadcrumb (<nav aria-label="breadcrumb">) — flex-safe, never clips prematurely on font load */
 .av2-breadcrumb {
   display: flex;
   align-items: center;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .av2-breadcrumb-list {
@@ -926,13 +910,19 @@
   font-size: 0.8125rem;
   color: var(--av2-ink-500);
   min-width: 0;
+  width: 100%;
 }
 
 .av2-breadcrumb-item {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
+}
+
+.av2-breadcrumb-item:last-child {
   min-width: 0;
+  flex: 0 1 auto;
 }
 
 .av2-breadcrumb-link {
@@ -1013,7 +1003,7 @@
   color: var(--av2-popover-fg);
   font-family: var(--av2-font-ui);
   font-size: 0.8125rem;
-  font-weight: 450;
+  font-weight: 400;
   text-decoration: none;
   text-align: left;
   cursor: pointer;

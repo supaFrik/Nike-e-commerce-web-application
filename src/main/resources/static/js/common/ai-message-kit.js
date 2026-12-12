@@ -226,7 +226,10 @@
             feedbackUrl: '/api/ai/feedback',
             csrfToken: '',
             csrfHeader: 'X-CSRF-TOKEN',
-            tooltip: 'Chat với AI'
+            tooltip: 'Chat với AI',
+            idleNudge: null,
+            mascotIdleAnimation: true,
+            accentColor: '#111111'
         }, options || {});
 
         let conversationId = (global.crypto && global.crypto.randomUUID)
@@ -292,9 +295,137 @@
         document.body.appendChild(launcher);
         document.body.appendChild(panel);
 
+        // Optional Storefront-only proactive idle nudge bubble
+        let nudgeEl = null;
+        let nudgeTimer = null;
+        let nudgeRotateTimer = null;
+        let nudgeIndex = 0;
+        let nudgeInteracted = false;
+        let nudgeCfg = (cfg.idleNudge && cfg.idleNudge.enabled && Array.isArray(cfg.idleNudge.messages) && cfg.idleNudge.messages.length)
+            ? cfg.idleNudge
+            : null;
+        const nudgeStorageKey = `${cfg.idPrefix}_nudge_dismissed`;
+
+        function isNudgeDismissed() {
+            try {
+                return sessionStorage.getItem(nudgeStorageKey) === '1';
+            } catch (_e) {
+                return false;
+            }
+        }
+
+        function hideNudge(persistDismiss) {
+            if (nudgeTimer) {
+                clearTimeout(nudgeTimer);
+                nudgeTimer = null;
+            }
+            if (nudgeRotateTimer) {
+                clearInterval(nudgeRotateTimer);
+                nudgeRotateTimer = null;
+            }
+            if (nudgeEl) {
+                nudgeEl.hidden = true;
+            }
+            if (persistDismiss) {
+                try {
+                    sessionStorage.setItem(nudgeStorageKey, '1');
+                } catch (_e) {
+                    // Ignore storage errors
+                }
+            }
+        }
+
+        if (nudgeCfg && !isNudgeDismissed()) {
+            nudgeEl = document.createElement('div');
+            nudgeEl.id = `${cfg.idPrefix}IdleNudge`;
+            nudgeEl.className = 'vw-ai-nudge';
+            nudgeEl.setAttribute('role', 'status');
+            nudgeEl.setAttribute('aria-live', 'polite');
+            nudgeEl.hidden = true;
+            nudgeEl.innerHTML = `
+                <button type="button" class="vw-ai-nudge__body">
+                    <span class="vw-ai-nudge__dot" aria-hidden="true"></span>
+                    <span class="vw-ai-nudge__text"></span>
+                </button>
+                <button type="button" class="vw-ai-nudge__close" aria-label="Ẩn thông báo" title="Ẩn">${ICONS.close}</button>
+            `;
+            document.body.appendChild(nudgeEl);
+
+            const nudgeTextEl = nudgeEl.querySelector('.vw-ai-nudge__text');
+            const nudgeBodyBtn = nudgeEl.querySelector('.vw-ai-nudge__body');
+            const nudgeCloseBtn = nudgeEl.querySelector('.vw-ai-nudge__close');
+
+            const setNudgeCopy = (idx) => {
+                nudgeTextEl.textContent = nudgeCfg.messages[idx % nudgeCfg.messages.length];
+            };
+            setNudgeCopy(0);
+
+            nudgeBodyBtn.addEventListener('click', () => {
+                nudgeInteracted = true;
+                hideNudge(false);
+                setOpen(true);
+            });
+            nudgeCloseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                nudgeInteracted = true;
+                hideNudge(true);
+            });
+
+            launcher.addEventListener('mouseenter', () => {
+                nudgeInteracted = true;
+                hideNudge(false);
+            });
+
+            const delayMs = typeof nudgeCfg.delayMs === 'number' ? nudgeCfg.delayMs : 20000;
+            const rotateMs = typeof nudgeCfg.rotateMs === 'number' ? nudgeCfg.rotateMs : 12000;
+            nudgeTimer = setTimeout(() => {
+                if (!nudgeCfg || !nudgeCfg.enabled || nudgeInteracted || !panel.hidden || launcher.hidden || isNudgeDismissed()) return;
+                nudgeEl.hidden = false;
+                if (nudgeCfg.messages.length > 1) {
+                    nudgeRotateTimer = setInterval(() => {
+                        if (!nudgeCfg || nudgeEl.hidden) return;
+                        nudgeIndex = (nudgeIndex + 1) % nudgeCfg.messages.length;
+                        setNudgeCopy(nudgeIndex);
+                    }, rotateMs);
+                }
+            }, delayMs);
+        }
+
         const launcherSvg = launcher.querySelector('.vw-bloub-svg');
         const headerSvg = panel.querySelector('.vw-ai-header__avatar .vw-bloub-svg');
         attachEyeTracking(launcherSvg, 12);
+
+        // Idle Bloub expression loop on floating launcher (matches bloub.vercel.app states)
+        const reduceMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (launcherSvg && !reduceMotion) {
+            const idleMoods = ['wink', 'peek', 'happy', 'alert', 'sleep'];
+            let moodIdx = 0;
+            setInterval(() => {
+                if (!cfg.mascotIdleAnimation || launcher.hidden || !panel.hidden || isStreaming) return;
+                const mood = idleMoods[moodIdx++ % idleMoods.length];
+                launcherSvg.setAttribute('data-bloub-state', mood);
+                setTimeout(() => {
+                    if (launcherSvg.getAttribute('data-bloub-state') === mood) {
+                        launcherSvg.setAttribute('data-bloub-state', 'wide');
+                    }
+                }, mood === 'sleep' ? 2200 : 1700);
+            }, 5200);
+        }
+
+        function applyAccentColor(hex) {
+            const clean = /^#[0-9a-fA-F]{6}$/.test(hex || '') ? hex.toLowerCase() : '#111111';
+            cfg.accentColor = clean;
+            if (clean === '#111111') {
+                panel.style.removeProperty('--vw-ai-primary');
+                panel.style.removeProperty('--vw-bloub-body');
+                launcher.style.removeProperty('--vw-bloub-body');
+            } else {
+                panel.style.setProperty('--vw-ai-primary', clean);
+                panel.style.setProperty('--vw-bloub-body', clean);
+                launcher.style.setProperty('--vw-bloub-body', clean);
+            }
+        }
+        applyAccentColor(cfg.accentColor);
 
         function setMascotState(state, targetSvg) {
             if (headerSvg) headerSvg.setAttribute('data-bloub-state', state);
@@ -302,6 +433,8 @@
         }
 
         const titleEl = panel.querySelector('.vw-ai-title');
+        const subtitleTextEl = panel.querySelector('.vw-ai-subtitle span:last-child');
+        const tipEl = launcher.querySelector('.vw-ai-bubble-launcher__tip');
         const viewportEl = panel.querySelector('[data-slot="message-scroller-viewport"]');
         const contentEl = panel.querySelector('[data-slot="message-scroller-content"]');
         const scrollBtn = panel.querySelector('[data-slot="message-scroller-button"]');
@@ -524,6 +657,44 @@
                 setCacheHit(hit) {
                     item.setAttribute('data-cache-hit', hit ? 'true' : 'false');
                 },
+                setCards(cards) {
+                    if (!Array.isArray(cards) || !cards.length) return;
+                    const existing = msgContent.querySelector('.vw-ai-cards');
+                    if (existing) existing.remove();
+                    const fmtVnd = (n) => {
+                        const num = Number(n);
+                        if (!Number.isFinite(num) || num <= 0) return '';
+                        return Math.round(num).toLocaleString('vi-VN') + '₫';
+                    };
+                    const wrap = document.createElement('div');
+                    wrap.className = 'vw-ai-cards';
+                    for (const c of cards.slice(0, 5)) {
+                        const a = document.createElement('a');
+                        a.className = 'vw-ai-card';
+                        a.href = c.url || `/products/${c.id}`;
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                        const hasSale = c.salePrice && Number(c.salePrice) > 0 && c.price && Number(c.salePrice) < Number(c.price);
+                        const priceHtml = hasSale
+                            ? `<span class="vw-ai-card__price">${escapeHtml(fmtVnd(c.salePrice))}</span><span class="vw-ai-card__old-price">${escapeHtml(fmtVnd(c.price))}</span>`
+                            : `<span class="vw-ai-card__price">${escapeHtml(fmtVnd(c.price))}</span>`;
+                        const badgeHtml = hasSale ? '<span class="vw-ai-card__badge">SALE</span>' : '';
+                        const thumbHtml = c.imageUrl
+                            ? `<img class="vw-ai-card__img" src="${escapeHtml(c.imageUrl)}" alt="${escapeHtml(c.name || 'Nike')}" loading="lazy" />`
+                            : `<span class="vw-ai-card__placeholder" aria-hidden="true">NIKE</span>`;
+                        a.innerHTML = `
+                            <div class="vw-ai-card__thumb">${thumbHtml}${badgeHtml}</div>
+                            <div class="vw-ai-card__body">
+                                <span class="vw-ai-card__cat">${escapeHtml(c.category || '')}</span>
+                                <span class="vw-ai-card__title">${escapeHtml(c.name || '')}</span>
+                                <div class="vw-ai-card__prices">${priceHtml}</div>
+                            </div>
+                        `;
+                        wrap.appendChild(a);
+                    }
+                    msgContent.appendChild(wrap);
+                    scrollToBottom(false);
+                },
                 setSuggestions(list) {
                     if (!Array.isArray(list) || !list.length) return;
                     const existing = msgContent.querySelector('.vw-ai-suggestions');
@@ -597,6 +768,7 @@
 
             let fullText = '';
             let pendingSuggestions = [];
+            let pendingCards = [];
             try {
                 const resp = await fetch(cfg.streamUrl, {
                     method: 'POST',
@@ -647,6 +819,9 @@
                             if (Array.isArray(data.suggestions) && data.suggestions.length) {
                                 pendingSuggestions = data.suggestions;
                             }
+                            if (Array.isArray(data.cards) && data.cards.length) {
+                                pendingCards = data.cards;
+                            }
                         } else if (eventName === 'token') {
                             fullText += data.text || '';
                             assistant.setMarkdown(fullText);
@@ -667,6 +842,9 @@
                     assistant.setMarkdown(fullText);
                 }
                 assistant.finalize();
+                if (pendingCards.length) {
+                    assistant.setCards(pendingCards);
+                }
                 if (pendingSuggestions.length) {
                     assistant.setSuggestions(pendingSuggestions);
                 }
@@ -688,6 +866,8 @@
             panel.hidden = !open;
             launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
             if (open) {
+                nudgeInteracted = true;
+                hideNudge(false);
                 inputEl.focus();
                 scrollToBottom(true);
             }
@@ -735,6 +915,52 @@
                     cfg.assistantName = next.assistantName;
                     titleEl.textContent = cfg.assistantName;
                     panel.setAttribute('aria-label', cfg.assistantName);
+                }
+                if (typeof next.subtitle === 'string' && next.subtitle.trim() && subtitleTextEl) {
+                    cfg.subtitle = next.subtitle.trim();
+                    subtitleTextEl.textContent = cfg.subtitle;
+                }
+                if (typeof next.placeholder === 'string' && next.placeholder.trim()) {
+                    cfg.placeholder = next.placeholder.trim();
+                    inputEl.placeholder = cfg.placeholder;
+                }
+                if (typeof next.tooltip === 'string' && next.tooltip.trim()) {
+                    cfg.tooltip = next.tooltip.trim();
+                    launcher.setAttribute('aria-label', cfg.tooltip);
+                    if (tipEl) tipEl.textContent = cfg.tooltip;
+                }
+                if (typeof next.mascotIdleAnimation === 'boolean') {
+                    cfg.mascotIdleAnimation = next.mascotIdleAnimation;
+                    if (!cfg.mascotIdleAnimation && launcherSvg) {
+                        launcherSvg.setAttribute('data-bloub-state', 'wide');
+                    }
+                }
+                if (typeof next.accentColor === 'string') {
+                    applyAccentColor(next.accentColor);
+                }
+                if (next.idleNudge && typeof next.idleNudge === 'object') {
+                    if (!next.idleNudge.enabled || !Array.isArray(next.idleNudge.messages) || !next.idleNudge.messages.length) {
+                        nudgeCfg = null;
+                        hideNudge(false);
+                    } else if (nudgeEl && !isNudgeDismissed()) {
+                        nudgeCfg = next.idleNudge;
+                        const textNode = nudgeEl.querySelector('.vw-ai-nudge__text');
+                        if (textNode) textNode.textContent = nudgeCfg.messages[0];
+                        hideNudge(false);
+                        const dMs = typeof nudgeCfg.delayMs === 'number' ? nudgeCfg.delayMs : 20000;
+                        const rMs = typeof nudgeCfg.rotateMs === 'number' ? nudgeCfg.rotateMs : 12000;
+                        nudgeTimer = setTimeout(() => {
+                            if (!nudgeCfg || !nudgeCfg.enabled || nudgeInteracted || !panel.hidden || launcher.hidden || isNudgeDismissed()) return;
+                            nudgeEl.hidden = false;
+                            if (nudgeCfg.messages.length > 1) {
+                                nudgeRotateTimer = setInterval(() => {
+                                    if (!nudgeCfg || nudgeEl.hidden) return;
+                                    nudgeIndex = (nudgeIndex + 1) % nudgeCfg.messages.length;
+                                    if (textNode) textNode.textContent = nudgeCfg.messages[nudgeIndex];
+                                }, rMs);
+                            }
+                        }, dMs);
+                    }
                 }
                 if (typeof next.enableFeedback === 'boolean') {
                     cfg.enableFeedback = next.enableFeedback;

@@ -53,9 +53,12 @@ WHO_ARE_YOU_RE = re.compile(
 )
 
 CAPABILITIES_RE = re.compile(
-    r"^(?:help|what\s+can\s+you\s+do|how\s+can\s+you\s+help(?:\s+me)?|what\s+do\s+you\s+do|"
-    r"bạn\s+(?:có\s+thể\s+)?(?:làm|giúp|hỗ\s+trợ)\s+(?:được\s+)?gì|"
-    r"giúp\s+(?:mình|tôi)\s+với|hỗ\s+trợ\s+gì\s+được|ban\s+giup\s+gi\s+duoc)[!.,?~\s]*$",
+    r"^(?:(?:hi+|he+y+|he+l+o+|xin\s*ch[aà]o|ch[aà]o(?:\s+(?:b[aạ]n|shop|ad|admin|bloub|vietwear|em|anh|ch[ịi]))?)[,\s!]*)*"
+    r"(?:help|what\s+can\s+you\s+do|how\s+can\s+you\s+help(?:\s+me)?|what\s+do\s+you\s+do|"
+    r"b[aạ]n\s+(?:c[oó]\s+th[eể]\s+)?(?:l[aà]m|gi[uú]p|h[oỗ]\s+tr[oợ])\s+(?:[đd][uư][oợ]c\s+)?g[iì]|"
+    r"gi[uú]p\s+(?:m[iì]nh|t[oô]i)\s+v[oớ]i|h[oỗ]\s+tr[oợ]\s+g[iì]\s+[đd][uư][oợ]c|"
+    r"ban\s+(?:co\s+the\s+)?(?:lam|giup|ho\s+tro)\s+(?:duoc\s+)?gi|"
+    r"ban\s+giup\s+gi\s+duoc)[!.,?~\s]*$",
     re.IGNORECASE,
 )
 
@@ -288,17 +291,18 @@ def match_conversational(
                     intent="capabilities",
                     locale="vi",
                     answer=(
-                        "Rất sẵn lòng! Mình có thể hỗ trợ bạn:\n"
-                        "- Tra cứu trạng thái đơn hàng & giao dịch thanh toán\n"
-                        "- Kiểm tra ma trận tồn kho SKU sắp hết hàng\n"
-                        "- Xem nhanh hồ sơ Customer 360 & lịch sử mua\n"
-                        "- Giải đáp quy trình SOP hoàn tiền, hủy đơn & HITL\n\n"
-                        "Bạn muốn bắt đầu với mục nào?"
+                        "Rất sẵn lòng! Mình là **Bloub — Nike Direct AI Copilot**, hỗ trợ tra cứu dữ liệu trực tiếp:\n"
+                        "- **Đơn hàng:** Đơn COD/VNPay, chờ xử lý, đơn hủy, tra cứu chi tiết đơn `#1`\n"
+                        "- **Doanh thu & KPIs:** Doanh thu thuần, tổng đơn, AI HITL, CSAT\n"
+                        "- **Sản phẩm & Kho:** Top sản phẩm bán chạy, cảnh báo SKU sắp hết hàng\n"
+                        "- **Khách hàng:** Tổng số khách hàng, khách mới 30 ngày, top khách mua nhiều\n\n"
+                        "Bạn muốn kiểm tra mục nào trước?"
                     ),
                     suggestions=[
-                        "Tổng hợp đơn hàng chờ xử lý",
-                        "Kiểm tra SKU sắp hết hàng",
-                        "Tra cứu quy trình hoàn tiền SOP",
+                        "Đơn COD nào đang chờ xử lý?",
+                        "Top sản phẩm bán chạy nhất",
+                        "Có bao nhiêu khách hàng?",
+                        "Doanh thu và đơn hủy",
                     ],
                 )
             return ConversationalReply(

@@ -160,23 +160,23 @@
 
     <main class="av2-main">
         <jsp:include page="/WEB-INF/views/administrator/layout/header.jsp">
-            <jsp:param name="pageTitle" value="AI Copilot Settings" />
+            <jsp:param name="pageTitle" value="Cấu hình AI" />
         </jsp:include>
 
         <div class="av2-content-wrap">
             <div class="av2-page-header">
                 <div class="av2-page-header-left">
-                    <h1 class="av2-page-title">AI Copilot</h1>
+                    <h1 class="av2-page-title">Cấu hình trợ lý AI</h1>
                 </div>
                 <div class="av2-page-header-actions">
                     <button type="button" class="av2-btn av2-btn-outline" id="aiSettingsResetBtn">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
                         </svg>
                         <span>Mặc định</span>
                     </button>
                     <button type="submit" form="aiSettingsForm" class="av2-btn av2-btn-primary" id="aiSettingsSaveBtn">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
                         </svg>
                         <span>Lưu cấu hình</span>
@@ -192,11 +192,8 @@
                             <div class="av2-mascot-stage">
                                 <div class="av2-mascot-canvas" id="aiMascotPreviewStage" aria-label="Linh vật VietWear Bloub"></div>
                                 <div>
-                                    <div style="display:flex; align-items:center; gap:8px;">
-                                        <h2 class="av2-card-title" style="margin:0;">Linh vật VietWear</h2>
-                                        <span class="av2-badge av2-badge-neutral">Bloub SVG</span>
-                                    </div>
-                                    <div class="av2-setting-hint" style="margin-top:4px;">Ink Monochrome · Theo dõi con trỏ &amp; phản hồi theo trạng thái AI</div>
+                                    <h2 class="av2-card-title" style="margin:0;">Linh vật VietWear</h2>
+                                    <div class="av2-setting-hint" style="margin-top:4px;">Biểu cảm SVG phản hồi theo trạng thái hội thoại</div>
                                 </div>
                             </div>
                             <div class="av2-mascot-controls" role="group" aria-label="Xem thử biểu cảm linh vật">
@@ -309,9 +306,29 @@
                             </label>
                         </div>
 
-                        <div class="av2-field-group" style="margin-top:4px;">
-                            <label for="cfgAssistantName">Tên hiển thị trợ lý Storefront</label>
-                            <input type="text" class="av2-input" id="cfgAssistantName" name="assistantName" maxlength="80" placeholder="VietWear AI" required />
+                        <div class="av2-setting-row">
+                            <div>
+                                <div class="av2-setting-label">Biểu cảm tự động Bloub (Idle)</div>
+                                <div class="av2-setting-hint">Chớp mắt, ngó quanh, ngủ gật khi bong bóng chat ở trạng thái chờ</div>
+                            </div>
+                            <label class="av2-switch">
+                                <input type="checkbox" id="cfgMascotIdleAnimation" name="mascotIdleAnimation" checked />
+                                <span class="av2-switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="av2-field-row-2" style="margin-top:4px;">
+                            <div class="av2-field-group">
+                                <label for="cfgAssistantName">Tên hiển thị Storefront</label>
+                                <input type="text" class="av2-input" id="cfgAssistantName" name="assistantName" maxlength="80" placeholder="VietWear AI" required />
+                            </div>
+                            <div class="av2-field-group">
+                                <label for="cfgAccentColor">Màu chủ đạo (Accent)</label>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <input type="color" id="cfgAccentColorPicker" value="#111111" style="width:40px; height:36px; border:1px solid var(--av2-hairline-strong); border-radius:8px; padding:2px; background:transparent; cursor:pointer;" aria-label="Chọn màu chủ đạo" />
+                                    <input type="text" class="av2-input" id="cfgAccentColor" name="accentColor" maxlength="20" placeholder="#111111" style="flex:1;" />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -367,6 +384,22 @@
                             <a class="av2-btn av2-btn-ghost av2-btn-sm" href="${env}/" target="_blank" rel="noopener">Mở Storefront ↗</a>
                         </div>
 
+                        <div class="av2-field-row-2">
+                            <div class="av2-field-group">
+                                <label for="cfgStorefrontSubtitle">Phụ đề trạng thái</label>
+                                <input type="text" class="av2-input" id="cfgStorefrontSubtitle" name="storefrontSubtitle" maxlength="100" placeholder="Trợ lý mua sắm 24/7" />
+                            </div>
+                            <div class="av2-field-group">
+                                <label for="cfgStorefrontTooltip">Tooltip khi rê chuột</label>
+                                <input type="text" class="av2-input" id="cfgStorefrontTooltip" name="storefrontTooltip" maxlength="80" placeholder="Chat với VietWear AI" />
+                            </div>
+                        </div>
+
+                        <div class="av2-field-group">
+                            <label for="cfgStorefrontPlaceholder">Placeholder ô nhập</label>
+                            <input type="text" class="av2-input" id="cfgStorefrontPlaceholder" name="storefrontPlaceholder" maxlength="160" placeholder="Hỏi về sản phẩm, chọn size, đơn hàng..." />
+                        </div>
+
                         <div class="av2-field-group">
                             <label for="cfgStorefrontGreeting">Lời chào mở đầu</label>
                             <textarea class="av2-textarea" id="cfgStorefrontGreeting" name="storefrontGreeting" maxlength="600" rows="3"></textarea>
@@ -375,6 +408,27 @@
                         <div class="av2-field-group">
                             <label for="cfgStorefrontPrompts">Gợi ý nhanh (mỗi dòng 1 câu, tối đa 6)</label>
                             <textarea class="av2-textarea" id="cfgStorefrontPrompts" name="storefrontQuickPrompts" maxlength="1000" rows="4"></textarea>
+                        </div>
+
+                        <div class="av2-setting-row" style="border-top:1px solid var(--av2-hairline); padding-top:12px;">
+                            <div>
+                                <div class="av2-setting-label">Bong bóng gợi ý chủ động (Idle Nudge)</div>
+                                <div class="av2-setting-hint">Hiện lời nhắn cạnh Bloub khi khách dừng xem trang</div>
+                            </div>
+                            <label class="av2-switch">
+                                <input type="checkbox" id="cfgIdleNudgeEnabled" name="idleNudgeEnabled" checked />
+                                <span class="av2-switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="av2-field-group">
+                            <label for="cfgIdleNudgeDelaySec">Thời gian chờ hiện Nudge (giây, 5–120)</label>
+                            <input type="number" class="av2-input" id="cfgIdleNudgeDelaySec" name="idleNudgeDelaySec" min="5" max="120" step="1" value="20" />
+                        </div>
+
+                        <div class="av2-field-group">
+                            <label for="cfgIdleNudgeMessages">Danh sách lời nhắn Nudge (mỗi dòng 1 câu, tối đa 6)</label>
+                            <textarea class="av2-textarea" id="cfgIdleNudgeMessages" name="idleNudgeMessages" maxlength="1000" rows="3"></textarea>
                         </div>
                     </div>
                 </section>
@@ -385,6 +439,22 @@
                         <div class="av2-card-header" style="margin-bottom:0;">
                             <h2 class="av2-card-title">Admin AI Copilot</h2>
                             <button type="button" class="av2-btn av2-btn-ghost av2-btn-sm" id="aiSettingsOpenCopilotBtn">Mở thử Copilot</button>
+                        </div>
+
+                        <div class="av2-field-row-2">
+                            <div class="av2-field-group">
+                                <label for="cfgAdminAssistantName">Tên hiển thị Copilot</label>
+                                <input type="text" class="av2-input" id="cfgAdminAssistantName" name="adminAssistantName" maxlength="80" placeholder="Nike Direct AI Copilot" />
+                            </div>
+                            <div class="av2-field-group">
+                                <label for="cfgAdminSubtitle">Phụ đề trạng thái</label>
+                                <input type="text" class="av2-input" id="cfgAdminSubtitle" name="adminSubtitle" maxlength="100" placeholder="Internal Ops Assistant" />
+                            </div>
+                        </div>
+
+                        <div class="av2-field-group">
+                            <label for="cfgAdminPlaceholder">Placeholder ô nhập nội bộ</label>
+                            <input type="text" class="av2-input" id="cfgAdminPlaceholder" name="adminPlaceholder" maxlength="160" placeholder="Truy vấn đơn hàng, tồn kho SKU, Customer 360, SOP..." />
                         </div>
 
                         <div class="av2-field-group">

@@ -71,4 +71,47 @@ public class AiSettings extends BaseEntity {
 
     @Column(name = "llm_api_key_encrypted", columnDefinition = "TEXT")
     private String llmApiKeyEncrypted;
+
+    @Builder.Default
+    @Column(name = "storefront_subtitle", length = 100, nullable = false)
+    private String storefrontSubtitle = "Trợ lý mua sắm 24/7";
+
+    @Builder.Default
+    @Column(name = "storefront_placeholder", length = 160, nullable = false)
+    private String storefrontPlaceholder = "Hỏi về sản phẩm, chọn size, đơn hàng...";
+
+    @Builder.Default
+    @Column(name = "storefront_tooltip", length = 80, nullable = false)
+    private String storefrontTooltip = "Chat với VietWear AI";
+
+    @Builder.Default
+    @Column(name = "admin_assistant_name", length = 80, nullable = false)
+    private String adminAssistantName = "Nike Direct AI Copilot";
+
+    @Builder.Default
+    @Column(name = "admin_subtitle", length = 100, nullable = false)
+    private String adminSubtitle = "Internal Ops Assistant";
+
+    @Builder.Default
+    @Column(name = "admin_placeholder", length = 160, nullable = false)
+    private String adminPlaceholder = "Truy vấn đơn hàng, tồn kho SKU, Customer 360, SOP...";
+
+    @Builder.Default
+    @Column(name = "idle_nudge_enabled", nullable = false)
+    private boolean idleNudgeEnabled = true;
+
+    @Builder.Default
+    @Column(name = "idle_nudge_delay_sec", nullable = false)
+    private int idleNudgeDelaySec = 20;
+
+    @Column(name = "idle_nudge_messages", length = 1000)
+    private String idleNudgeMessages;
+
+    @Builder.Default
+    @Column(name = "mascot_idle_animation", nullable = false)
+    private boolean mascotIdleAnimation = true;
+
+    @Builder.Default
+    @Column(name = "accent_color", length = 20, nullable = false)
+    private String accentColor = "#111111";
 }

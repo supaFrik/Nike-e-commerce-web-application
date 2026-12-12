@@ -53,10 +53,9 @@ public class AiMcpToolService {
                 .filter(p -> q.isEmpty()
                         || (p.getName() != null && p.getName().toLowerCase(Locale.ROOT).contains(q))
                         || (p.getType() != null && p.getType().toLowerCase(Locale.ROOT).contains(q)))
-                .filter(p -> cat.isEmpty()
-                        || (p.getCategory() != null && p.getCategory().getName() != null
-                        && p.getCategory().getName().toLowerCase(Locale.ROOT).contains(cat)))
+                .filter(p -> matchesCategoryFilter(p, cat))
                 .filter(p -> req.maxPrice() == null || effectivePrice(p).compareTo(req.maxPrice()) <= 0)
+                .sorted(java.util.Comparator.comparingInt(p -> categoryMatchRank(p, cat)))
                 .limit(limit)
                 .map(p -> new ProductSummaryDto(
                         p.getId(),
@@ -66,9 +65,56 @@ public class AiMcpToolService {
                         p.getPrice(),
                         p.getSalePrice(),
                         p.getProductStatus().name(),
-                        p.getColors() != null ? p.getColors().size() : 0
+                        p.getColors() != null ? p.getColors().size() : 0,
+                        resolvePrimaryImageUrl(p)
                 ))
                 .toList();
+    }
+
+    private boolean matchesCategoryFilter(Product p, String cat) {
+        if (cat.isEmpty()) return true;
+        String pCat = (p.getCategory() != null && p.getCategory().getName() != null)
+                ? p.getCategory().getName().trim().toLowerCase(Locale.ROOT)
+                : "";
+        if (cat.equals("nam") || cat.equals("men") || cat.equals("male")) {
+            return pCat.contains("nam") || pCat.contains("men") || pCat.contains("unisex");
+        }
+        if (cat.equals("nữ") || cat.equals("nu") || cat.equals("women") || cat.equals("female")) {
+            return pCat.contains("nữ") || pCat.contains("women") || pCat.contains("unisex");
+        }
+        if (cat.equals("trẻ em") || cat.equals("tre em") || cat.contains("kid")) {
+            return pCat.contains("trẻ em") || pCat.contains("kid");
+        }
+        return pCat.contains(cat);
+    }
+
+    private int categoryMatchRank(Product p, String cat) {
+        if (cat.isEmpty()) return 0;
+        String pCat = (p.getCategory() != null && p.getCategory().getName() != null)
+                ? p.getCategory().getName().trim().toLowerCase(Locale.ROOT)
+                : "";
+        if ((cat.equals("nam") || cat.equals("men")) && (pCat.contains("nam") || pCat.contains("men"))) return 0;
+        if ((cat.equals("nữ") || cat.equals("nu") || cat.equals("women")) && (pCat.contains("nữ") || pCat.contains("women"))) return 0;
+        if (pCat.contains(cat)) return 0;
+        return 1; // Unisex fallback ranked after exact gender match
+    }
+
+    private String resolvePrimaryImageUrl(Product p) {
+        if (p.getColors() == null || p.getColors().isEmpty()) return null;
+        for (ProductColor color : p.getColors()) {
+            if (color.getImages() == null || color.getImages().isEmpty()) continue;
+            for (var img : color.getImages()) {
+                if (Boolean.TRUE.equals(img.getIsMainForColor()) && img.getUrl() != null && !img.getUrl().isBlank()) {
+                    return img.getUrl();
+                }
+            }
+            for (var img : color.getImages()) {
+                if (img.getUrl() != null && !img.getUrl().isBlank()) {
+                    return img.getUrl();
+                }
+            }
+        }
+        return null;
     }
 
     @Transactional(readOnly = true)
@@ -350,7 +396,140 @@ public class AiMcpToolService {
         return new LowStockQueryResult(lowCount, outCount, allProducts.size(), lowItems.stream().limit(limit).toList());
     }
 
+    @Transactional(readOnly = true)
+    public BestSellersQueryResult getBestSellingProducts(BestSellersQueryRequest req) {
+        int limit = (req != null && req.limit() != null) ? Math.min(Math.max(req.limit(), 1), 25) : 8;
+        java.util.Set<String> excludedStatuses = java.util.Set.of("CANCELLED", "PAYMENT_FAILED", "REFUNDED");
+
+        List<Order> orders = orderRepository.findAll();
+        java.util.Map<Long, Product> productMap = new java.util.HashMap<>();
+        for (Product p : productRepository.findAll()) {
+            productMap.put(p.getId(), p);
+        }
+
+        record Agg(String name, long units, BigDecimal revenue) {}
+        java.util.Map<Long, Agg> stats = new java.util.HashMap<>();
+        long countedOrders = 0;
+
+        for (Order o : orders) {
+            String st = o.getOrderStatus() != null ? o.getOrderStatus().name() : "";
+            if (excludedStatuses.contains(st)) continue;
+            countedOrders++;
+            if (o.getItems() == null) continue;
+            for (var item : o.getItems()) {
+                if (item.getProductId() == null) continue;
+                long qty = item.getQuantity() != null ? item.getQuantity() : 0;
+                BigDecimal line = item.getLineTotal() != null ? item.getLineTotal() : BigDecimal.ZERO;
+                Agg prev = stats.get(item.getProductId());
+                if (prev == null) {
+                    stats.put(item.getProductId(), new Agg(item.getProductName(), qty, line));
+                } else {
+                    stats.put(item.getProductId(), new Agg(prev.name(), prev.units() + qty, prev.revenue().add(line)));
+                }
+            }
+        }
+
+        List<BestSellerItemDto> ranked = stats.entrySet().stream()
+                .map(e -> {
+                    Long pid = e.getKey();
+                    Agg agg = e.getValue();
+                    Product p = productMap.get(pid);
+                    String cat = (p != null && p.getCategory() != null) ? p.getCategory().getName() : "Uncategorized";
+                    int stock = 0;
+                    if (p != null && p.getColors() != null) {
+                        for (ProductColor c : p.getColors()) {
+                            if (c.getVariants() != null) {
+                                for (ProductVariant v : c.getVariants()) {
+                                    if (v.getStock() != null) stock += v.getStock();
+                                }
+                            }
+                        }
+                    }
+                    return new BestSellerItemDto(
+                            pid,
+                            p != null ? p.getName() : agg.name(),
+                            cat,
+                            agg.units(),
+                            agg.revenue(),
+                            stock
+                    );
+                })
+                .sorted(java.util.Comparator.comparingLong(BestSellerItemDto::unitsSold).reversed()
+                        .thenComparing(BestSellerItemDto::revenueVnd, java.util.Comparator.reverseOrder()))
+                .limit(limit)
+                .toList();
+
+        return new BestSellersQueryResult(countedOrders, ranked);
+    }
+
+    @Transactional(readOnly = true)
+    public CustomerSummaryResult getCustomerSummary(CustomerSummaryRequest req) {
+        int limit = (req != null && req.limit() != null) ? Math.min(Math.max(req.limit(), 1), 20) : 5;
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(30);
+        java.util.Set<String> excludedStatuses = java.util.Set.of("CANCELLED", "PAYMENT_FAILED", "REFUNDED");
+
+        List<User> allUsers = userRepository.findAll();
+        long totalCustomers = 0;
+        long newLast30Days = 0;
+        long lockedCustomers = 0;
+        long totalStaff = 0;
+
+        for (User u : allUsers) {
+            boolean isCustomer = u.getRole() == null || "USER".equals(u.getRole().name());
+            if (isCustomer) {
+                totalCustomers++;
+                if (u.getCreateDate() != null && !u.getCreateDate().isBefore(cutoff)) {
+                    newLast30Days++;
+                }
+                if (Boolean.TRUE.equals(u.getLocked())) {
+                    lockedCustomers++;
+                }
+            } else {
+                totalStaff++;
+            }
+        }
+
+        record BuyerAgg(User user, long count, BigDecimal spent) {}
+        java.util.Map<Long, BuyerAgg> buyerMap = new java.util.HashMap<>();
+        for (Order o : orderRepository.findAll()) {
+            String st = o.getOrderStatus() != null ? o.getOrderStatus().name() : "";
+            if (excludedStatuses.contains(st) || o.getUser() == null) continue;
+            Long uid = o.getUser().getId();
+            BigDecimal total = o.getTotal() != null ? o.getTotal() : BigDecimal.ZERO;
+            BuyerAgg prev = buyerMap.get(uid);
+            if (prev == null) {
+                buyerMap.put(uid, new BuyerAgg(o.getUser(), 1L, total));
+            } else {
+                buyerMap.put(uid, new BuyerAgg(prev.user(), prev.count() + 1L, prev.spent().add(total)));
+            }
+        }
+
+        List<TopBuyerDto> topBuyers = buyerMap.values().stream()
+                .sorted(java.util.Comparator.comparing(BuyerAgg::spent, java.util.Comparator.reverseOrder()))
+                .limit(limit)
+                .map(b -> new TopBuyerDto(
+                        b.user().getId(),
+                        b.user().getDisplayName(),
+                        b.user().getEmail(),
+                        b.count(),
+                        b.spent()
+                ))
+                .toList();
+
+        return new CustomerSummaryResult(totalCustomers, newLast30Days, lockedCustomers, totalStaff, topBuyers);
+    }
+
     private OrderSummaryDto toOrderSummary(Order o) {
+        List<OrderItemBriefDto> itemDtos = o.getItems() == null ? List.of() : o.getItems().stream()
+                .map(it -> new OrderItemBriefDto(
+                        it.getProductId(),
+                        it.getProductName(),
+                        it.getColor(),
+                        it.getSize(),
+                        it.getQuantity() != null ? it.getQuantity() : 0,
+                        it.getLineTotal() != null ? it.getLineTotal() : BigDecimal.ZERO
+                ))
+                .toList();
         return new OrderSummaryDto(
                 o.getId(),
                 o.getOrderStatus().name(),
@@ -361,8 +540,10 @@ public class AiMcpToolService {
                 o.getPaymentMethod().name(),
                 o.getShippingMethod().name(),
                 o.getCouponCode(),
-                o.getItems() != null ? o.getItems().size() : 0,
-                o.getCreateDate()
+                itemDtos.size(),
+                o.getCreateDate(),
+                o.getShippingRecipientName(),
+                itemDtos
         );
     }
 }

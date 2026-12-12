@@ -92,3 +92,6 @@ Thumbs.db
 scratch/
 .agent/
 
+# Private keys & certificates
+*.pem
+

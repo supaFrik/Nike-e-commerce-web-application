@@ -40,32 +40,18 @@
     return AdminApi.ctx();
   }
 
-  const SAMPLE_ORDERS = [
-    { id: 84231, createdAtLabel: "24 Th11, 2026", customerName: "Liam Johnson", recipientName: "Liam Johnson", phone: "liam.johnson@example.com", statusLabel: "Đã giao hàng", total: 64.90, shippingMethodLabel: "Tiêu chuẩn", itemCount: 1, destinationLabel: "New York, USA" },
-    { id: 84230, createdAtLabel: "22 Th11, 2026", customerName: "Emma Brown", recipientName: "Emma Brown", phone: "emma.brown@example.com", statusLabel: "Chờ thanh toán", total: 1249.00, shippingMethodLabel: "Hỏa tốc", itemCount: 1, destinationLabel: "California, USA" },
-    { id: 84229, createdAtLabel: "21 Th11, 2026", customerName: "Noah Fischer", recipientName: "Noah Fischer", phone: "noah.fischer@example.com", statusLabel: "Đang giao", total: 24.50, shippingMethodLabel: "Tiêu chuẩn", itemCount: 2, destinationLabel: "Berlin, Đức" },
-    { id: 84228, createdAtLabel: "19 Th11, 2026", customerName: "Olivia Martin", recipientName: "Olivia Martin", phone: "olivia.martin@example.com", statusLabel: "Đã giao hàng", total: 89.00, shippingMethodLabel: "Tiêu chuẩn", itemCount: 1, destinationLabel: "London, UK" },
-    { id: 84227, createdAtLabel: "17 Th11, 2026", customerName: "Ava Wilson", recipientName: "Ava Wilson", phone: "ava.wilson@example.com", statusLabel: "Đã hủy", total: 19.99, shippingMethodLabel: "Tiêu chuẩn", itemCount: 1, destinationLabel: "Toronto, Canada" },
-    { id: 84226, createdAtLabel: "15 Th11, 2026", customerName: "James Miller", recipientName: "James Miller", phone: "james.miller@example.com", statusLabel: "Đã giao hàng", total: 49.90, shippingMethodLabel: "Tiêu chuẩn", itemCount: 2, destinationLabel: "Sydney, Úc" },
-    { id: 84225, createdAtLabel: "13 Th11, 2026", customerName: "Sophia Davis", recipientName: "Sophia Davis", phone: "sophia.davis@example.com", statusLabel: "Đang xử lý", total: 44.50, shippingMethodLabel: "Tiêu chuẩn", itemCount: 1, destinationLabel: "Paris, Pháp" },
-    { id: 84224, createdAtLabel: "11 Th11, 2026", customerName: "Mia Garcia", recipientName: "Mia Garcia", phone: "mia.garcia@example.com", statusLabel: "Chờ thanh toán", total: 59.90, shippingMethodLabel: "Tiêu chuẩn", itemCount: 1, destinationLabel: "Madrid, TBN" },
-    { id: 84223, createdAtLabel: "08 Th11, 2026", customerName: "Lucas Rodriguez", recipientName: "Lucas Rodriguez", phone: "lucas.rodriguez@example.com", statusLabel: "Đã giao hàng", total: 29.99, shippingMethodLabel: "Tiêu chuẩn", itemCount: 1, destinationLabel: "Tokyo, Nhật" },
-    { id: 84222, createdAtLabel: "05 Th11, 2026", customerName: "Isabella Martinez", recipientName: "Isabella Martinez", phone: "isabella.martinez@example.com", statusLabel: "Đã hủy", total: 39.99, shippingMethodLabel: "Tiêu chuẩn", itemCount: 1, destinationLabel: "Rome, Ý" }
-  ];
-
   async function loadOrders() {
     try {
-      orders = await AdminApi.fetchJson(`${ctx()}/admin/api/page-data/orders`);
-      if (!orders || orders.length === 0) {
-        orders = SAMPLE_ORDERS;
-      }
+      const data = await AdminApi.fetchJson(`${ctx()}/admin/api/page-data/orders`);
+      orders = Array.isArray(data) ? data : [];
       updateKpis();
       renderRows();
     } catch (err) {
-      console.warn("Lỗi tải đơn hàng backend, nạp danh sách mẫu:", err);
-      orders = SAMPLE_ORDERS;
+      console.error("Lỗi tải đơn hàng:", err);
+      orders = [];
       updateKpis();
       renderRows();
+      if (window.AdminToast) AdminToast.error("Không thể tải danh sách đơn hàng.");
     }
   }
 
@@ -83,10 +69,19 @@
       else if (s.includes("GIAO THÀNH CÔNG") || s.includes("DELIVERED") || s.includes("ĐÃ GIAO")) delivered++;
     });
 
-    if (kpiTotal) kpiTotal.textContent = total;
-    if (kpiPending) kpiPending.textContent = pending;
-    if (kpiProcessing) kpiProcessing.textContent = processing;
-    if (kpiDelivered) kpiDelivered.textContent = delivered;
+    if (kpiTotal) kpiTotal.textContent = total.toLocaleString("vi-VN");
+    if (kpiPending) {
+      kpiPending.textContent = pending.toLocaleString("vi-VN");
+      kpiPending.style.color = pending > 0 ? "var(--av2-status-warn)" : "var(--av2-ink-500)";
+    }
+    if (kpiProcessing) {
+      kpiProcessing.textContent = processing.toLocaleString("vi-VN");
+      kpiProcessing.style.color = processing > 0 ? "var(--av2-accent)" : "var(--av2-ink-500)";
+    }
+    if (kpiDelivered) {
+      kpiDelivered.textContent = delivered.toLocaleString("vi-VN");
+      kpiDelivered.style.color = delivered > 0 ? "var(--av2-status-success)" : "var(--av2-ink-500)";
+    }
   }
 
   function filteredOrders() {
@@ -140,20 +135,20 @@
       const badgeCls = AdminApi.badgeClass(order.statusLabel);
       return `
         <tr data-order-id="${order.id}" data-id="${order.id}" style="cursor:pointer;">
-          <td style="font-family:var(--av2-font-mono); font-weight:700; color:var(--av2-ink-950);">#${order.id}</td>
-          <td style="color:var(--av2-ink-500); font-size:0.8rem;">${AdminApi.escapeHtml(order.createdAtLabel)}</td>
+          <td style="font-family:var(--av2-font-mono); font-weight:500; color:var(--av2-ink-950); white-space:nowrap;">#${order.id}</td>
+          <td style="font-family:var(--av2-font-mono); color:var(--av2-ink-500); font-size:0.75rem; white-space:nowrap;">${AdminApi.escapeHtml(order.createdAtLabel)}</td>
           <td>
-            <div style="font-weight:600; color:var(--av2-ink-950);">${AdminApi.escapeHtml(order.recipientName || order.customerName)}</div>
-            <div style="font-size:0.75rem; color:var(--av2-ink-500);">${AdminApi.escapeHtml(order.phone || "Chưa có SĐT")}</div>
+            <div style="font-weight:500; color:var(--av2-ink-950);">${AdminApi.escapeHtml(order.recipientName || order.customerName)}</div>
+            <div style="font-size:0.75rem; color:var(--av2-ink-500); font-family:var(--av2-font-mono);">${AdminApi.escapeHtml(order.phone || "—")}</div>
           </td>
           <td><span class="av2-badge ${badgeCls}">${AdminApi.escapeHtml(order.statusLabel)}</span></td>
-          <td style="font-weight:700; color:var(--av2-ink-950); font-variant-numeric:tabular-nums;">${AdminApi.currency(order.total)}</td>
-          <td style="font-size:0.8rem;">${AdminApi.escapeHtml(order.shippingMethodLabel || "Tiêu chuẩn")}</td>
-          <td style="text-align:center;"><span class="av2-badge av2-badge-neutral">${order.itemCount || 1} món</span></td>
-          <td style="font-size:0.8rem; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${AdminApi.escapeHtml(order.destinationLabel || "Chưa có")}</td>
+          <td style="font-family:var(--av2-font-mono); font-weight:500; color:var(--av2-ink-950); font-variant-numeric:tabular-nums; white-space:nowrap;">${AdminApi.currency(order.total)}</td>
+          <td style="font-size:0.8125rem; white-space:nowrap;">${AdminApi.escapeHtml(order.shippingMethodLabel || "Tiêu chuẩn")}</td>
+          <td style="text-align:right; font-family:var(--av2-font-mono); font-size:0.8125rem; color:var(--av2-ink-700);">${Number(order.itemCount || 1).toLocaleString("vi-VN")}</td>
+          <td style="font-size:0.8125rem; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${AdminApi.escapeHtml(order.destinationLabel || "—")}</td>
           <td style="text-align:right;">
-            <a class="av2-btn av2-btn-secondary" href="${ctx()}/admin/order/${order.id}" style="padding:4px 12px; font-size:0.78rem;" data-action="inspect" data-id="${order.id}">
-              Chi tiết ↗
+            <a class="av2-btn av2-btn-ghost av2-btn-sm" href="${ctx()}/admin/order/${order.id}" data-action="inspect" data-id="${order.id}">
+              Chi tiết
             </a>
           </td>
         </tr>
@@ -161,6 +156,7 @@
     }).join("");
 
     if (tableTools) tableTools.wireRowCheckboxes();
+    if (window.AdminApi && typeof AdminApi.reveal === "function") AdminApi.reveal(tableBody);
 
     tableBody.querySelectorAll("[data-order-id]").forEach((row) => {
       row.addEventListener("click", (e) => {

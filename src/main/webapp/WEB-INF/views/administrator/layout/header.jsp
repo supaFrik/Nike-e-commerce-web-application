@@ -6,7 +6,7 @@
     <div class="av2-header-left">
         <!-- Sidebar Collapse / Mobile Sheet Trigger (Shadcn PanelLeft) -->
         <button class="av2-icon-btn" id="av2SidebarToggleBtn" type="button" aria-label="Đóng mở thanh điều hướng" title="Thu gọn / Mở rộng Sidebar (Ctrl+B)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>
             </svg>
         </button>
@@ -16,8 +16,8 @@
         <!-- Workspace / Store Switcher -->
         <button class="av2-store-switcher" id="av2StoreSwitcher" type="button" title="Chi nhánh vận hành hiện tại">
             <span class="av2-store-dot"></span>
-            <span class="av2-store-label">Nike Direct Outlet</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <span class="av2-store-label">Nike Direct VN</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>
             </svg>
         </button>
@@ -44,29 +44,29 @@
     <div class="av2-header-right">
         <!-- Command ⌘K Trigger -->
         <button class="av2-cmd-search-btn" id="av2GlobalSearchBtn" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
-            <span>Tìm đơn, SKU, khách...</span>
+            <span>Tìm kiếm</span>
             <kbd class="av2-kbd-shortcut">⌘K</kbd>
         </button>
 
         <!-- Light / Dark Theme Toggle -->
         <button class="av2-icon-btn" id="av2ThemeToggleBtn" type="button" aria-label="Chuyển giao diện Sáng / Tối" title="Chuyển chế độ Sáng / Tối">
-            <svg class="av2-theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="av2-theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
             </svg>
-            <svg class="av2-theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="av2-theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
             </svg>
         </button>
 
-        <!-- Notifications Center (Shadcn Popover — Live DB + Read State) -->
+        <!-- Notifications Center -->
         <div class="av2-notif-wrap" id="av2NotifWrap">
             <button class="av2-icon-btn" id="av2NotificationBtn" type="button"
                     aria-label="Thông báo vận hành" title="Thông báo hệ thống"
                     aria-haspopup="dialog" aria-expanded="false" aria-controls="av2NotifPopover">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
                 </svg>
                 <span class="av2-notif-badge" id="av2NotifBadge" hidden>0</span>

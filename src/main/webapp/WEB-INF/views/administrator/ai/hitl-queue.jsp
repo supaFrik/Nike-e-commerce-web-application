@@ -16,25 +16,24 @@
 
     <main class="av2-main">
         <jsp:include page="/WEB-INF/views/administrator/layout/header.jsp">
-            <jsp:param name="pageTitle" value="AI HITL Queue" />
+            <jsp:param name="pageTitle" value="Hàng đợi duyệt AI" />
         </jsp:include>
 
         <div class="av2-content-wrap">
-            <!-- Single Clean Page Action Header -->
             <div class="av2-page-header">
                 <div class="av2-page-header-left">
-                    <h1 class="av2-page-title">AI HITL Queue</h1>
+                    <h1 class="av2-page-title">Hàng đợi duyệt AI</h1>
                 </div>
                 <div class="av2-page-header-actions">
                     <select id="hitlStatusFilter" class="av2-select" style="width:auto; max-width:100%;" aria-label="Lọc trạng thái HITL">
-                        <option value="PENDING_APPROVAL">Chờ phê duyệt (Pending)</option>
-                        <option value="">Tất cả yêu cầu (All)</option>
-                        <option value="EXECUTED">Đã thực thi (Executed)</option>
-                        <option value="APPROVED">Đã duyệt (Approved)</option>
-                        <option value="REJECTED">Từ chối (Rejected)</option>
+                        <option value="PENDING_APPROVAL">Chờ phê duyệt</option>
+                        <option value="">Tất cả yêu cầu</option>
+                        <option value="EXECUTED">Đã thực thi</option>
+                        <option value="APPROVED">Đã duyệt</option>
+                        <option value="REJECTED">Từ chối</option>
                     </select>
                     <button type="button" class="av2-btn av2-btn-outline" id="hitlRefreshBtn">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
                         </svg>
                         <span>Làm mới</span>
@@ -42,63 +41,40 @@
                 </div>
             </div>
 
-            <!-- 4 Compact Summary KPI Cards -->
+            <!-- 4 Compact Summary KPI Cards (Frame-0 Skeletons) -->
             <section class="av2-kpi-grid" aria-label="Tổng quan hàng đợi HITL">
-                <div class="av2-card">
+                <article class="av2-card">
                     <div class="av2-card-body av2-kpi-card">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Chờ phê duyệt</span>
-                            <svg class="av2-kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/>
-                            </svg>
-                        </div>
-                        <div class="av2-kpi-value" id="hitlKpiPending" style="color:var(--av2-status-warn);">0</div>
+                        <span class="av2-kpi-label">Chờ phê duyệt</span>
+                        <div class="av2-kpi-value" id="hitlKpiPending"><span class="av2-skeleton av2-sk-kpi-sm" aria-hidden="true"></span></div>
                     </div>
-                </div>
-
-                <div class="av2-card">
+                </article>
+                <article class="av2-card">
                     <div class="av2-card-body av2-kpi-card">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Đã thực thi</span>
-                            <svg class="av2-kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
-                            </svg>
-                        </div>
-                        <div class="av2-kpi-value" id="hitlKpiExecuted" style="color:var(--av2-status-success);">0</div>
+                        <span class="av2-kpi-label">Đã thực thi</span>
+                        <div class="av2-kpi-value" id="hitlKpiExecuted"><span class="av2-skeleton av2-sk-kpi-sm" aria-hidden="true"></span></div>
                     </div>
-                </div>
-
-                <div class="av2-card">
+                </article>
+                <article class="av2-card">
                     <div class="av2-card-body av2-kpi-card">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Đã duyệt</span>
-                            <svg class="av2-kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
-                            </svg>
-                        </div>
-                        <div class="av2-kpi-value" id="hitlKpiApproved">0</div>
+                        <span class="av2-kpi-label">Đã duyệt</span>
+                        <div class="av2-kpi-value" id="hitlKpiApproved"><span class="av2-skeleton av2-sk-kpi-sm" aria-hidden="true"></span></div>
                     </div>
-                </div>
-
-                <div class="av2-card">
+                </article>
+                <article class="av2-card">
                     <div class="av2-card-body av2-kpi-card">
-                        <div class="av2-kpi-header">
-                            <span class="av2-kpi-label">Từ chối</span>
-                            <svg class="av2-kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>
-                            </svg>
-                        </div>
-                        <div class="av2-kpi-value" id="hitlKpiRejected" style="color:var(--av2-status-danger);">0</div>
+                        <span class="av2-kpi-label">Từ chối</span>
+                        <div class="av2-kpi-value" id="hitlKpiRejected"><span class="av2-skeleton av2-sk-kpi-sm" aria-hidden="true"></span></div>
                     </div>
-                </div>
+                </article>
             </section>
 
             <!-- HITL Escalations Table Deck -->
             <section class="av2-card">
-                <div class="av2-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="av2-card-body" style="display:flex; flex-direction:column; gap:16px;">
                     <div class="av2-card-header" style="margin-bottom:0;">
-                        <h2 class="av2-card-title">Danh sách yêu cầu HITL</h2>
-                        <span class="av2-badge av2-badge-neutral" id="hitlCountBadge">Đang tải...</span>
+                        <h2 class="av2-card-title">Danh sách yêu cầu cần duyệt</h2>
+                        <span style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-500);" id="hitlCountBadge"><span class="av2-skeleton av2-sk-sub" style="width:76px;" aria-hidden="true"></span></span>
                     </div>
 
                     <div class="av2-table-wrap">
@@ -115,9 +91,9 @@
                             </tr>
                             </thead>
                             <tbody id="hitlTableBody">
-                            <tr>
-                                <td colspan="7" style="padding:32px 12px; text-align:center; color:var(--av2-ink-500);">Đang tải danh sách yêu cầu phê duyệt...</td>
-                            </tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line-sm" style="width:32px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:128px;"></span></td><td><span class="av2-skeleton av2-sk-badge"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:84px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-line" style="width:84px; margin-left:auto;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:180px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="margin-left:auto;"></span></td></tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line-sm" style="width:32px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:112px;"></span></td><td><span class="av2-skeleton av2-sk-badge"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:84px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-line" style="width:84px; margin-left:auto;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:156px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="margin-left:auto;"></span></td></tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line-sm" style="width:32px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:136px;"></span></td><td><span class="av2-skeleton av2-sk-badge"></span></td><td><span class="av2-skeleton av2-sk-line-sm" style="width:84px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-line" style="width:84px; margin-left:auto;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:172px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="margin-left:auto;"></span></td></tr>
                             </tbody>
                         </table>
                     </div>

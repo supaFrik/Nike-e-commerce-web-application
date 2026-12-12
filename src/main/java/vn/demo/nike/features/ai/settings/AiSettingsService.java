@@ -42,6 +42,19 @@ public class AiSettingsService {
     public static final String DEFAULT_LLM_PROVIDER = "openrouter";
     public static final String DEFAULT_LLM_MODEL = "meta-llama/llama-3.3-70b-instruct:free";
     public static final String DEFAULT_LLM_API_BASE = "https://openrouter.ai/api/v1";
+    public static final String DEFAULT_STOREFRONT_SUBTITLE = "Trợ lý mua sắm 24/7";
+    public static final String DEFAULT_STOREFRONT_PLACEHOLDER = "Hỏi về sản phẩm, chọn size, đơn hàng...";
+    public static final String DEFAULT_STOREFRONT_TOOLTIP = "Chat với VietWear AI";
+    public static final String DEFAULT_ADMIN_ASSISTANT_NAME = "Nike Direct AI Copilot";
+    public static final String DEFAULT_ADMIN_SUBTITLE = "Internal Ops Assistant";
+    public static final String DEFAULT_ADMIN_PLACEHOLDER = "Truy vấn đơn hàng, tồn kho SKU, Customer 360, SOP...";
+    public static final String DEFAULT_IDLE_NUDGE_MESSAGES = String.join("\n",
+            "Bạn đã ưng ý đôi giày nào chưa? Nhắn Bloub tư vấn nhanh nhé!",
+            "Nay VietWear có đơn sale đấy, kiểm tra ngay đi nhé!",
+            "Cần tìm giày chạy bộ nam dưới 3 triệu hay chọn size chuẩn? Hỏi mình ngay!",
+            "Miễn phí giao hàng cho đơn từ 1.500.000₫ — xem mẫu nổi bật hôm nay nhé!"
+    );
+    public static final String DEFAULT_ACCENT_COLOR = "#111111";
 
     private final AiSettingsRepository repository;
     private final AiProperties aiProperties;
@@ -68,22 +81,46 @@ public class AiSettingsService {
             String apiKeyMasked,
             String sidecarUrl,
             int proxyTimeoutMs,
-            LocalDateTime updatedAt
+            LocalDateTime updatedAt,
+            String storefrontSubtitle,
+            String storefrontPlaceholder,
+            String storefrontTooltip,
+            String adminAssistantName,
+            String adminSubtitle,
+            String adminPlaceholder,
+            boolean idleNudgeEnabled,
+            int idleNudgeDelaySec,
+            List<String> idleNudgeMessages,
+            boolean mascotIdleAnimation,
+            String accentColor
     ) {}
 
     public record PublicWidgetConfig(
             boolean storefrontEnabled,
             String assistantName,
+            String subtitle,
+            String placeholder,
+            String tooltip,
             String greeting,
             List<String> quickPrompts,
-            boolean enableFeedback
+            boolean enableFeedback,
+            boolean idleNudgeEnabled,
+            int idleNudgeDelaySec,
+            List<String> idleNudgeMessages,
+            boolean mascotIdleAnimation,
+            String accentColor
     ) {}
 
     public record AdminWidgetConfig(
             boolean adminCopilotEnabled,
+            String assistantName,
+            String subtitle,
+            String placeholder,
             String greeting,
             List<String> quickPrompts,
-            boolean enableFeedback
+            boolean enableFeedback,
+            boolean mascotIdleAnimation,
+            String accentColor
     ) {}
 
     public record RuntimeLlmConfig(
@@ -113,7 +150,18 @@ public class AiSettingsService {
             String llmModel,
             String llmApiBase,
             String llmApiKey,
-            Boolean clearApiKey
+            Boolean clearApiKey,
+            String storefrontSubtitle,
+            String storefrontPlaceholder,
+            String storefrontTooltip,
+            String adminAssistantName,
+            String adminSubtitle,
+            String adminPlaceholder,
+            Boolean idleNudgeEnabled,
+            Integer idleNudgeDelaySec,
+            List<String> idleNudgeMessages,
+            Boolean mascotIdleAnimation,
+            String accentColor
     ) {}
 
     public record TestLlmRequest(
@@ -140,12 +188,24 @@ public class AiSettingsService {
     @Transactional
     public PublicWidgetConfig getPublicWidgetConfig() {
         AiSettings entity = getOrCreateSingleton();
+        List<String> nudgeMsgs = splitPrompts(entity.getIdleNudgeMessages());
+        if (nudgeMsgs.isEmpty()) {
+            nudgeMsgs = splitPrompts(DEFAULT_IDLE_NUDGE_MESSAGES);
+        }
         return new PublicWidgetConfig(
                 entity.isStorefrontEnabled(),
-                entity.getAssistantName(),
+                sanitize(entity.getAssistantName(), DEFAULT_ASSISTANT_NAME, 80),
+                sanitize(entity.getStorefrontSubtitle(), DEFAULT_STOREFRONT_SUBTITLE, 100),
+                sanitize(entity.getStorefrontPlaceholder(), DEFAULT_STOREFRONT_PLACEHOLDER, 160),
+                sanitize(entity.getStorefrontTooltip(), DEFAULT_STOREFRONT_TOOLTIP, 80),
                 entity.getStorefrontGreeting(),
                 splitPrompts(entity.getStorefrontQuickPrompts()),
-                entity.isEnableFeedback()
+                entity.isEnableFeedback(),
+                entity.isIdleNudgeEnabled(),
+                Math.max(5, Math.min(120, entity.getIdleNudgeDelaySec())),
+                nudgeMsgs,
+                entity.isMascotIdleAnimation(),
+                normalizeHexColor(entity.getAccentColor())
         );
     }
 
@@ -154,9 +214,14 @@ public class AiSettingsService {
         AiSettings entity = getOrCreateSingleton();
         return new AdminWidgetConfig(
                 entity.isAdminCopilotEnabled(),
+                sanitize(entity.getAdminAssistantName(), DEFAULT_ADMIN_ASSISTANT_NAME, 80),
+                sanitize(entity.getAdminSubtitle(), DEFAULT_ADMIN_SUBTITLE, 100),
+                sanitize(entity.getAdminPlaceholder(), DEFAULT_ADMIN_PLACEHOLDER, 160),
                 entity.getAdminGreeting(),
                 splitPrompts(entity.getAdminQuickPrompts()),
-                entity.isEnableFeedback()
+                entity.isEnableFeedback(),
+                entity.isMascotIdleAnimation(),
+                normalizeHexColor(entity.getAccentColor())
         );
     }
 
@@ -205,6 +270,19 @@ public class AiSettingsService {
         } else if (req.llmApiKey() != null && !req.llmApiKey().isBlank()) {
             entity.setLlmApiKeyEncrypted(secretCipher.encrypt(req.llmApiKey()));
         }
+
+        entity.setStorefrontSubtitle(sanitize(req.storefrontSubtitle(), DEFAULT_STOREFRONT_SUBTITLE, 100));
+        entity.setStorefrontPlaceholder(sanitize(req.storefrontPlaceholder(), DEFAULT_STOREFRONT_PLACEHOLDER, 160));
+        entity.setStorefrontTooltip(sanitize(req.storefrontTooltip(), DEFAULT_STOREFRONT_TOOLTIP, 80));
+        entity.setAdminAssistantName(sanitize(req.adminAssistantName(), DEFAULT_ADMIN_ASSISTANT_NAME, 80));
+        entity.setAdminSubtitle(sanitize(req.adminSubtitle(), DEFAULT_ADMIN_SUBTITLE, 100));
+        entity.setAdminPlaceholder(sanitize(req.adminPlaceholder(), DEFAULT_ADMIN_PLACEHOLDER, 160));
+        entity.setIdleNudgeEnabled(req.idleNudgeEnabled() == null || req.idleNudgeEnabled());
+        int delaySec = req.idleNudgeDelaySec() != null ? req.idleNudgeDelaySec() : 20;
+        entity.setIdleNudgeDelaySec(Math.max(5, Math.min(120, delaySec)));
+        entity.setIdleNudgeMessages(joinPrompts(req.idleNudgeMessages(), DEFAULT_IDLE_NUDGE_MESSAGES));
+        entity.setMascotIdleAnimation(req.mascotIdleAnimation() == null || req.mascotIdleAnimation());
+        entity.setAccentColor(normalizeHexColor(req.accentColor()));
 
         return toView(repository.save(entity));
     }
@@ -290,11 +368,26 @@ public class AiSettingsService {
         entity.setLlmModel(DEFAULT_LLM_MODEL);
         entity.setLlmApiBase(DEFAULT_LLM_API_BASE);
         entity.setLlmApiKeyEncrypted(null);
+        entity.setStorefrontSubtitle(DEFAULT_STOREFRONT_SUBTITLE);
+        entity.setStorefrontPlaceholder(DEFAULT_STOREFRONT_PLACEHOLDER);
+        entity.setStorefrontTooltip(DEFAULT_STOREFRONT_TOOLTIP);
+        entity.setAdminAssistantName(DEFAULT_ADMIN_ASSISTANT_NAME);
+        entity.setAdminSubtitle(DEFAULT_ADMIN_SUBTITLE);
+        entity.setAdminPlaceholder(DEFAULT_ADMIN_PLACEHOLDER);
+        entity.setIdleNudgeEnabled(true);
+        entity.setIdleNudgeDelaySec(20);
+        entity.setIdleNudgeMessages(DEFAULT_IDLE_NUDGE_MESSAGES);
+        entity.setMascotIdleAnimation(true);
+        entity.setAccentColor(DEFAULT_ACCENT_COLOR);
     }
 
     private AiSettingsView toView(AiSettings e) {
         String plain = secretCipher.decrypt(e.getLlmApiKeyEncrypted());
         boolean hasKey = plain != null && !plain.isBlank();
+        List<String> nudgeMsgs = splitPrompts(e.getIdleNudgeMessages());
+        if (nudgeMsgs.isEmpty()) {
+            nudgeMsgs = splitPrompts(DEFAULT_IDLE_NUDGE_MESSAGES);
+        }
         return new AiSettingsView(
                 e.isStorefrontEnabled(),
                 e.isAdminCopilotEnabled(),
@@ -315,8 +408,25 @@ public class AiSettingsService {
                 hasKey ? secretCipher.mask(plain) : "",
                 aiProperties.sidecarUrl(),
                 aiProperties.proxyTimeoutMs(),
-                e.getUpdateDate() != null ? e.getUpdateDate() : e.getCreateDate()
+                e.getUpdateDate() != null ? e.getUpdateDate() : e.getCreateDate(),
+                sanitize(e.getStorefrontSubtitle(), DEFAULT_STOREFRONT_SUBTITLE, 100),
+                sanitize(e.getStorefrontPlaceholder(), DEFAULT_STOREFRONT_PLACEHOLDER, 160),
+                sanitize(e.getStorefrontTooltip(), DEFAULT_STOREFRONT_TOOLTIP, 80),
+                sanitize(e.getAdminAssistantName(), DEFAULT_ADMIN_ASSISTANT_NAME, 80),
+                sanitize(e.getAdminSubtitle(), DEFAULT_ADMIN_SUBTITLE, 100),
+                sanitize(e.getAdminPlaceholder(), DEFAULT_ADMIN_PLACEHOLDER, 160),
+                e.isIdleNudgeEnabled(),
+                Math.max(5, Math.min(120, e.getIdleNudgeDelaySec())),
+                nudgeMsgs,
+                e.isMascotIdleAnimation(),
+                normalizeHexColor(e.getAccentColor())
         );
+    }
+
+    private static String normalizeHexColor(String raw) {
+        if (raw == null) return DEFAULT_ACCENT_COLOR;
+        String clean = raw.trim();
+        return clean.matches("^#[0-9a-fA-F]{6}$") ? clean.toLowerCase() : DEFAULT_ACCENT_COLOR;
     }
 
     private static String normalizeProvider(String raw) {

@@ -33,9 +33,15 @@
             if (!cfg) return;
             chat.updateConfig({
                 enabled: Boolean(cfg.adminCopilotEnabled),
+                assistantName: cfg.assistantName || 'Nike Direct AI Copilot',
+                subtitle: cfg.subtitle,
+                placeholder: cfg.placeholder,
+                tooltip: cfg.assistantName || 'Nike Direct AI Copilot',
                 greeting: cfg.greeting,
                 quickPrompts: Array.isArray(cfg.quickPrompts) ? cfg.quickPrompts : [],
-                enableFeedback: Boolean(cfg.enableFeedback)
+                enableFeedback: Boolean(cfg.enableFeedback),
+                mascotIdleAnimation: cfg.mascotIdleAnimation !== false,
+                accentColor: cfg.accentColor
             });
         })
         .catch(() => {
@@ -47,9 +53,15 @@
         if (!d) return;
         chat.updateConfig({
             enabled: Boolean(d.adminCopilotEnabled),
+            assistantName: d.adminAssistantName || 'Nike Direct AI Copilot',
+            subtitle: d.adminSubtitle,
+            placeholder: d.adminPlaceholder,
+            tooltip: d.adminAssistantName || 'Nike Direct AI Copilot',
             greeting: d.adminGreeting,
             quickPrompts: Array.isArray(d.adminQuickPrompts) ? d.adminQuickPrompts : [],
-            enableFeedback: Boolean(d.enableFeedback)
+            enableFeedback: Boolean(d.enableFeedback),
+            mascotIdleAnimation: d.mascotIdleAnimation !== false,
+            accentColor: d.accentColor
         });
     });
 

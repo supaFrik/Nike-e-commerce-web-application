@@ -95,24 +95,24 @@
 
     elements.tableBody.innerHTML = filtered.map(c => `
       <tr>
-        <td style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-400);">#${c.id}</td>
+        <td style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-500);">#${c.id}</td>
         <td>
-          <div style="font-weight:700; font-size:0.92rem; color:var(--av2-ink-950);">${AdminApi.escapeHtml(c.name)}</div>
+          <div style="font-weight:500; font-size:0.875rem; color:var(--av2-ink-950);">${AdminApi.escapeHtml(c.name)}</div>
         </td>
-        <td style="text-align:center;">
-          <button type="button" class="av2-badge ${c.productCount > 0 ? "av2-badge-info" : "av2-badge-neutral"}"
-            style="cursor:pointer; border:1px solid transparent; font-weight:600; padding:4px 10px; transition:all 0.15s ease;"
+        <td style="text-align:right;">
+          <button type="button" class="av2-btn av2-btn-ghost av2-btn-sm"
+            style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-800);"
             data-action="manage-products" data-id="${c.id}" data-name="${AdminApi.escapeHtml(c.name)}" data-count="${c.productCount}"
-            title="Nhấp để xem và quản lý ${c.productCount} sản phẩm trong danh mục này">
-            ${c.productCount} sản phẩm &rarr;
+            title="Xem và quản lý ${c.productCount} sản phẩm trong danh mục này">
+            ${Number(c.productCount || 0).toLocaleString("vi-VN")} sản phẩm
           </button>
         </td>
         <td style="text-align:right;">
-          <div style="display:inline-flex; gap:6px;">
-            <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 10px;" type="button" data-action="edit" data-id="${c.id}" data-name="${AdminApi.escapeHtml(c.name)}">
+          <div style="display:inline-flex; gap:4px;">
+            <button class="av2-btn av2-btn-ghost av2-btn-sm" type="button" data-action="edit" data-id="${c.id}" data-name="${AdminApi.escapeHtml(c.name)}">
               Sửa
             </button>
-            <button class="av2-btn av2-btn-outline" style="font-size:0.75rem; padding:4px 10px; color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${c.id}" data-name="${AdminApi.escapeHtml(c.name)}">
+            <button class="av2-btn av2-btn-ghost av2-btn-sm" style="color:var(--av2-status-danger);" type="button" data-action="delete" data-id="${c.id}" data-name="${AdminApi.escapeHtml(c.name)}">
               Xóa
             </button>
           </div>
@@ -131,6 +131,7 @@
     elements.tableBody.querySelectorAll("[data-action='delete']").forEach(btn => {
       btn.addEventListener("click", () => deleteCategory(Number(btn.dataset.id), btn.dataset.name));
     });
+    if (window.AdminApi && typeof AdminApi.reveal === "function") AdminApi.reveal(elements.tableBody);
   }
 
   function openAddDrawer() {

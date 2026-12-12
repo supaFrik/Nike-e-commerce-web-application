@@ -33,7 +33,18 @@
         streamUrl: `${appCtx}/api/ai/chat/stream`,
         feedbackUrl: `${appCtx}/api/ai/feedback`,
         csrfToken,
-        csrfHeader
+        csrfHeader,
+        idleNudge: {
+            enabled: true,
+            delayMs: 20000,
+            rotateMs: 12000,
+            messages: [
+                'Bạn đã ưng ý đôi giày nào chưa? Nhắn Bloub tư vấn nhanh nhé!',
+                'Nay VietWear có đơn sale đấy, kiểm tra ngay đi nhé!',
+                'Cần tìm giày chạy bộ nam dưới 3 triệu hay chọn size chuẩn? Hỏi mình ngay!',
+                'Miễn phí giao hàng cho đơn từ 1.500.000₫ — xem mẫu nổi bật hôm nay nhé!'
+            ]
+        }
     });
 
     fetch(`${appCtx}/api/ai/widget-config`, { credentials: 'same-origin' })
@@ -43,9 +54,20 @@
             chat.updateConfig({
                 enabled: Boolean(cfg.storefrontEnabled),
                 assistantName: cfg.assistantName || 'VietWear AI',
+                subtitle: cfg.subtitle,
+                placeholder: cfg.placeholder,
+                tooltip: cfg.tooltip,
                 greeting: cfg.greeting,
                 quickPrompts: Array.isArray(cfg.quickPrompts) ? cfg.quickPrompts : [],
-                enableFeedback: Boolean(cfg.enableFeedback)
+                enableFeedback: Boolean(cfg.enableFeedback),
+                mascotIdleAnimation: cfg.mascotIdleAnimation !== false,
+                accentColor: cfg.accentColor,
+                idleNudge: {
+                    enabled: cfg.idleNudgeEnabled !== false,
+                    delayMs: Math.max(5, Number(cfg.idleNudgeDelaySec) || 20) * 1000,
+                    rotateMs: 12000,
+                    messages: Array.isArray(cfg.idleNudgeMessages) ? cfg.idleNudgeMessages : []
+                }
             });
         })
         .catch(() => {

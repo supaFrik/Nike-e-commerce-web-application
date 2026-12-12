@@ -149,6 +149,16 @@ public class AiMcpToolController {
                         Map.of("type", "object", "properties", Map.of(
                                 "threshold", Map.of("type", "integer"),
                                 "limit", Map.of("type", "integer")
+                        ))),
+                toolSpec("get_best_selling_products", "READ", staffRoles,
+                        "Staff-only: rank top-selling products by units sold and revenue (VND) across non-cancelled orders.",
+                        Map.of("type", "object", "properties", Map.of(
+                                "limit", Map.of("type", "integer")
+                        ))),
+                toolSpec("get_customer_summary", "READ", staffRoles,
+                        "Staff-only: retrieve total customer count, new signups (last 30 days), locked accounts, and top buyers.",
+                        Map.of("type", "object", "properties", Map.of(
+                                "limit", Map.of("type", "integer")
                         )))
         );
     }
@@ -268,6 +278,18 @@ public class AiMcpToolController {
     @PostMapping("/get_low_stock_products")
     public LowStockQueryResult getLowStockProducts(@Valid @RequestBody(required = false) LowStockQueryRequest request) {
         return toolService.getLowStockProducts(request);
+    }
+
+    @PreAuthorize("hasAnyRole('SUPPORT','MANAGER','ADMIN')")
+    @PostMapping("/get_best_selling_products")
+    public BestSellersQueryResult getBestSellingProducts(@Valid @RequestBody(required = false) BestSellersQueryRequest request) {
+        return toolService.getBestSellingProducts(request);
+    }
+
+    @PreAuthorize("hasAnyRole('SUPPORT','MANAGER','ADMIN')")
+    @PostMapping("/get_customer_summary")
+    public CustomerSummaryResult getCustomerSummary(@Valid @RequestBody(required = false) CustomerSummaryRequest request) {
+        return toolService.getCustomerSummary(request);
     }
 
     private Long requireUserId() {

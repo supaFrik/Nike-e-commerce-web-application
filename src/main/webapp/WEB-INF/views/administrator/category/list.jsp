@@ -16,24 +16,23 @@
 
     <main class="av2-main">
         <jsp:include page="/WEB-INF/views/administrator/layout/header.jsp">
-            <jsp:param name="pageTitle" value="Quản lý Danh mục" />
+            <jsp:param name="pageTitle" value="Danh mục" />
         </jsp:include>
 
         <div class="av2-content-wrap">
-            <!-- Standardized Shadcn Page Header -->
             <div class="av2-page-header">
                 <div>
                     <h1 class="av2-page-title">Danh mục</h1>
                 </div>
                 <div class="av2-page-header-actions">
                     <a class="av2-btn av2-btn-outline" href="${env}/admin/product/list">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
                         </svg>
                         <span>Kho sản phẩm</span>
                     </a>
                     <button class="av2-btn av2-btn-primary" id="openAddCategoryBtn" type="button">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M5 12h14"/><path d="M12 5v14"/>
                         </svg>
                         <span>Thêm danh mục</span>
@@ -43,30 +42,31 @@
 
             <!-- Categories Table Card -->
             <section class="av2-card">
-                <div class="av2-card-body" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="av2-card-body" style="display:flex; flex-direction:column; gap:16px;">
                     <div class="av2-card-header" style="margin-bottom:0;">
                         <h2 class="av2-card-title">Danh sách danh mục</h2>
-                        <span class="av2-badge av2-badge-neutral" id="categoryCountBadge">0 danh mục</span>
+                        <span style="font-family:var(--av2-font-mono); font-size:0.75rem; color:var(--av2-ink-500);" id="categoryCountBadge"><span class="av2-skeleton av2-sk-sub" style="width:84px;" aria-hidden="true"></span></span>
                     </div>
 
                     <div class="av2-toolbar">
-                        <input class="av2-input" id="categorySearch" type="search" placeholder="Tìm kiếm theo tên danh mục..." style="width:100%; max-width:280px;">
+                        <input class="av2-input" id="categorySearch" type="search" placeholder="Tìm theo tên danh mục" style="width:100%; max-width:280px;">
                     </div>
 
                     <div class="av2-table-wrap">
                         <table class="av2-table">
                             <thead>
                             <tr>
-                                <th style="width:64px;">ID</th>
+                                <th style="width:64px;">Mã</th>
                                 <th>Tên danh mục</th>
-                                <th style="text-align:center;">Số sản phẩm liên kết</th>
+                                <th style="text-align:right;">Sản phẩm</th>
                                 <th style="text-align:right;">Thao tác</th>
                             </tr>
                             </thead>
                             <tbody id="categoryRows">
-                            <tr>
-                                <td colspan="4" style="text-align:center; padding:32px 0; color:var(--av2-ink-500);">Đang tải dữ liệu danh mục...</td>
-                            </tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line-sm" style="width:32px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:128px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-line-sm" style="width:84px; margin-left:auto;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="width:88px; margin-left:auto;"></span></td></tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line-sm" style="width:32px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:96px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-line-sm" style="width:84px; margin-left:auto;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="width:88px; margin-left:auto;"></span></td></tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line-sm" style="width:32px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:112px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-line-sm" style="width:84px; margin-left:auto;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="width:88px; margin-left:auto;"></span></td></tr>
+                            <tr aria-hidden="true"><td><span class="av2-skeleton av2-sk-line-sm" style="width:32px;"></span></td><td><span class="av2-skeleton av2-sk-line" style="width:104px;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-line-sm" style="width:84px; margin-left:auto;"></span></td><td style="text-align:right;"><span class="av2-skeleton av2-sk-btn" style="width:88px; margin-left:auto;"></span></td></tr>
                             </tbody>
                         </table>
                     </div>

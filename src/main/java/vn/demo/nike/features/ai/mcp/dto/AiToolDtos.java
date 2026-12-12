@@ -30,8 +30,22 @@ public final class AiToolDtos {
             BigDecimal price,
             BigDecimal salePrice,
             String status,
-            int colorwayCount
-    ) {}
+            int colorwayCount,
+            String imageUrl
+    ) {
+        public ProductSummaryDto(
+                Long id,
+                String name,
+                String category,
+                String type,
+                BigDecimal price,
+                BigDecimal salePrice,
+                String status,
+                int colorwayCount
+        ) {
+            this(id, name, category, type, price, salePrice, status, colorwayCount, null);
+        }
+    }
 
     public record ProductIdRequest(@NotNull Long productId) {}
 
@@ -79,6 +93,15 @@ public final class AiToolDtos {
 
     public record OrderIdRequest(@NotNull Long orderId) {}
 
+    public record OrderItemBriefDto(
+            Long productId,
+            String productName,
+            String color,
+            String size,
+            int quantity,
+            BigDecimal lineTotal
+    ) {}
+
     public record OrderSummaryDto(
             Long orderId,
             String status,
@@ -90,8 +113,27 @@ public final class AiToolDtos {
             String shippingMethod,
             String couponCode,
             int itemCount,
-            LocalDateTime createdAt
-    ) {}
+            LocalDateTime createdAt,
+            String recipientName,
+            List<OrderItemBriefDto> items
+    ) {
+        public OrderSummaryDto(
+                Long orderId,
+                String status,
+                BigDecimal subtotal,
+                BigDecimal shippingCost,
+                BigDecimal discount,
+                BigDecimal total,
+                String paymentMethod,
+                String shippingMethod,
+                String couponCode,
+                int itemCount,
+                LocalDateTime createdAt
+        ) {
+            this(orderId, status, subtotal, shippingCost, discount, total, paymentMethod, shippingMethod,
+                    couponCode, itemCount, createdAt, null, List.of());
+        }
+    }
 
     public record PaymentStatusDto(
             Long orderId,
@@ -164,5 +206,43 @@ public final class AiToolDtos {
             long outOfStockCount,
             long totalProducts,
             List<LowStockItemDto> items
+    ) {}
+
+    public record BestSellersQueryRequest(
+            @Min(1) @Max(25) Integer limit
+    ) {}
+
+    public record BestSellerItemDto(
+            Long productId,
+            String name,
+            String category,
+            long unitsSold,
+            BigDecimal revenueVnd,
+            int currentStock
+    ) {}
+
+    public record BestSellersQueryResult(
+            long totalOrdersCounted,
+            List<BestSellerItemDto> items
+    ) {}
+
+    public record CustomerSummaryRequest(
+            @Min(1) @Max(20) Integer limit
+    ) {}
+
+    public record TopBuyerDto(
+            Long userId,
+            String fullName,
+            String email,
+            long orderCount,
+            BigDecimal totalSpentVnd
+    ) {}
+
+    public record CustomerSummaryResult(
+            long totalCustomers,
+            long newCustomersLast30Days,
+            long lockedCustomers,
+            long totalStaff,
+            List<TopBuyerDto> topBuyers
     ) {}
 }

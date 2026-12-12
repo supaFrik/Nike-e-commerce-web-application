@@ -15,14 +15,14 @@ services:
       retries: 10
       start_period: 20s
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mysql_data_local:/var/lib/mysql
     networks:
       - nike-network
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
 
   app:
-    image: ghcr.io/supafrik/nike-e-commerce-web-application:latest
+    image: ghcr.io/supafrik/nike-e-commerce-web-application:${IMAGE_TAG:-latest}
     restart: always
     depends_on:
       mysql-db:
@@ -34,14 +34,99 @@ services:
       MYSQL_USER: ${MYSQL_USER:-nike_app}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
 
-      # ... các environment còn lại giữ nguyên ...
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_PAY_URL: ${VNPAY_PAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-https://vietwear.pro.vn/api/payments/vnpay/return}
+      VNPAY_IPN_URL: ${VNPAY_IPN_URL:-https://vietwear.pro.vn/api/payments/vnpay/ipn}
+      VNPAY_API_URL: ${VNPAY_API_URL:-https://sandbox.vnpayment.vn/merchant_webapi/api/transaction}
+
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+
+      JWT_SECRET: ${JWT_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+
+      AI_AGENT_URL: ${AI_AGENT_URL:-http://ai-agent:8090}
+      AI_INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN}
+      AI_INTERNAL_JWT_SECRET: ${AI_INTERNAL_JWT_SECRET}
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
     networks:
       - nike-network
 
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "127.0.0.1:6379:6379"
+    networks:
+      - nike-network
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: always
+    volumes:
+      - qdrant_data_local:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "127.0.0.1:6333:6333"
+    networks:
+      - nike-network
+
+  ai-agent:
+    image: ghcr.io/supafrik/vietwear-ai-agent:${IMAGE_TAG:-latest}
+    restart: always
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    volumes:
+      - ./ai-agent/prompts:/app/prompts:ro
+      - ./ai-agent/config:/app/config:ro
+      - ./docs/knowledge-base:/app/knowledge-base:ro
+    environment:
+      SPRING_INTERNAL_URL: http://app:8080
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      AI_INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN}
+      AI_INTERNAL_JWT_SECRET: ${AI_INTERNAL_JWT_SECRET}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
+      KNOWLEDGE_BASE_DIR: /app/knowledge-base
+      QDRANT_USE_FASTEMBED: "true"
+    networks:
+      - nike-network
+
 volumes:
-  mysql_data:
+  mysql_data_local:
+    name: nike-ecommerce_mysql_data_local
+  qdrant_data_local:
+    name: nike-ecommerce_qdrant_data_local
 
 networks:
   nike-network:
