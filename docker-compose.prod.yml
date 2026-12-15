@@ -41,6 +41,13 @@ services:
       VNPAY_IPN_URL: ${VNPAY_IPN_URL:-https://vietwear.pro.vn/api/payments/vnpay/ipn}
       VNPAY_API_URL: ${VNPAY_API_URL:-https://sandbox.vnpayment.vn/merchant_webapi/api/transaction}
 
+      SEPAY_BANK_CODE: ${SEPAY_BANK_CODE:-}
+      SEPAY_ACCOUNT_NUMBER: ${SEPAY_ACCOUNT_NUMBER:-}
+      SEPAY_PAYMENT_PREFIX: ${SEPAY_PAYMENT_PREFIX:-DH}
+      SEPAY_WEBHOOK_SECRET: ${SEPAY_WEBHOOK_SECRET:-}
+      SEPAY_DEMO_MODE: ${SEPAY_DEMO_MODE:-false}
+      COD_ONLY_MAINTENANCE: ${COD_ONLY_MAINTENANCE:-false}
+
       CLOUDINARY_URL: ${CLOUDINARY_URL:-}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}

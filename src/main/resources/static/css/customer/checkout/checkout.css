@@ -1884,3 +1884,271 @@
         width: 100%;
     }
 }
+
+/* SePay Inline Slide-Down Accordion (Nike / Stripe Minimalist) */
+.sepay-accordion-card {
+    width: 100%;
+    border-radius: 12px;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.sepay-accordion-card.is-open {
+    border: 1.5px solid #111111;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(17, 17, 17, 0.06);
+    overflow: hidden;
+}
+
+.sepay-accordion-card.is-open .sepay-accordion-trigger {
+    border: none;
+    border-bottom: 1px solid #ececec;
+    border-radius: 0;
+    background: #fafafa;
+}
+
+.sepay-accordion-chevron {
+    margin-left: auto;
+    color: #555555;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    flex-shrink: 0;
+}
+
+.sepay-accordion-card.is-open .sepay-accordion-chevron {
+    transform: rotate(180deg);
+    color: #111111;
+}
+
+.sepay-qr-accordion {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.sepay-accordion-card.is-open .sepay-qr-accordion {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.sepay-qr-accordion__inner {
+    overflow: hidden;
+}
+
+.sepay-qr-panel {
+    padding: 20px;
+    background: #ffffff;
+}
+
+.sepay-qr-body {
+    display: flex;
+    gap: 22px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.sepay-qr-left {
+    flex: 0 0 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.sepay-qr-img-wrap {
+    width: 200px;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 8px;
+    background: #ffffff;
+}
+
+.sepay-qr-img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.sepay-qr-caption {
+    font-size: 12px;
+    color: #707072;
+    text-align: center;
+}
+
+.sepay-qr-info {
+    flex: 1 1 250px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sepay-qr-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13.5px;
+}
+
+.sepay-amount-highlight {
+    font-size: 15px;
+    color: #111111;
+}
+
+.sepay-code-highlight {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    color: #0f766e;
+}
+
+.sepay-qr-copy-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sepay-copy-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
+    background: #f5f5f5;
+    color: #111111;
+    cursor: pointer;
+    transition: background 150ms ease;
+}
+
+.sepay-copy-btn:hover {
+    background: #e5e5e5;
+}
+
+.sepay-qr-warning {
+    margin: 2px 0 0 0;
+    font-size: 12px;
+    color: #b45309;
+    line-height: 1.45;
+}
+
+.sepay-qr-status-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sepay-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+    animation: sepayPulseDot 1.6s ease-out infinite;
+    flex-shrink: 0;
+}
+
+@keyframes sepayPulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.sepay-qr-status {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #111111;
+}
+
+.sepay-order-link {
+    font-size: 13px;
+    color: #111111;
+    text-decoration: underline;
+}
+
+.sepay-qr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.sepay-demo-btn,
+.sepay-retry-btn {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 9999px;
+    background: #0f766e;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms ease;
+}
+
+.sepay-demo-btn:hover,
+.sepay-retry-btn:hover {
+    background: #115e59;
+}
+
+.sepay-demo-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.sepay-qr-need-info {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #444444;
+}
+
+.sepay-qr-need-info p {
+    margin: 0;
+}
+
+/* Skeleton Loader inside Slide-Down Drawer */
+.sepay-qr-skeleton {
+    padding: 20px;
+    display: flex;
+    gap: 22px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.sepay-skeleton-box {
+    width: 200px;
+    height: 200px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    animation: sepayShimmer 1.3s ease-in-out infinite;
+}
+
+.sepay-skeleton-lines {
+    flex: 1 1 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 6px;
+}
+
+.sepay-skeleton-line {
+    height: 16px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    animation: sepayShimmer 1.3s ease-in-out infinite;
+}
+
+.sepay-skeleton-line--lg { width: 85%; height: 20px; }
+.sepay-skeleton-line--sm { width: 55%; }
+
+@keyframes sepayShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}

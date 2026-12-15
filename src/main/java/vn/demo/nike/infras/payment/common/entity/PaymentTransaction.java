@@ -1,12 +1,12 @@
-package vn.demo.nike.infras.payment.vnpay.entity;
+package vn.demo.nike.infras.payment.common.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import vn.demo.nike.features.order.entity.Order;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentProvider;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus;
+import vn.demo.nike.infras.payment.common.enums.PaymentProvider;
+import vn.demo.nike.infras.payment.common.enums.PaymentStatus;
 import vn.demo.nike.shared.entity.BaseEntity;
 
 import java.math.BigDecimal;

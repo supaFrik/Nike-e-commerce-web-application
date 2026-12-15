@@ -18,7 +18,7 @@ import vn.demo.nike.features.order.exception.OrderIdAndUserIdNotFoundException;
 import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.features.order.service.OrderDisplayFormatter;
 import vn.demo.nike.features.user.entity.User;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

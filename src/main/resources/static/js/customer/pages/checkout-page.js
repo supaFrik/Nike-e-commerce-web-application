@@ -37,9 +37,30 @@
 
   const cardFields = document.getElementById("card-fields");
   const vnpayFields = document.getElementById("vnpay-fields");
+  const sepayAccordionCard = document.getElementById("sepayAccordionCard");
+  const sepayQrSkeleton = document.getElementById("sepayQrSkeleton");
+  const sepayQrNeedInfo = document.getElementById("sepayQrNeedInfo");
+  const sepayNeedInfoText = document.getElementById("sepayNeedInfoText");
+  const sepayRetryQrBtn = document.getElementById("sepayRetryQrBtn");
+  const sepayQrPanel = document.getElementById("sepay-qr-panel");
+  const sepayQrImage = document.getElementById("sepayQrImage");
+  const sepayBankCode = document.getElementById("sepayBankCode");
+  const sepayAccountNumber = document.getElementById("sepayAccountNumber");
+  const sepayAmount = document.getElementById("sepayAmount");
+  const sepayAmountRaw = document.getElementById("sepayAmountRaw");
+  const sepayPaymentCode = document.getElementById("sepayPaymentCode");
+  const sepayPollStatus = document.getElementById("sepayPollStatus");
+  const sepayOrderLink = document.getElementById("sepayOrderLink");
+  const sepayDemoConfirmBtn = document.getElementById("sepayDemoConfirmBtn");
   const cardBrands = document.getElementById("card-brands");
   const bankCodeInput = document.getElementById("bank-code");
   const paymentLanguageInput = document.getElementById("payment-language");
+
+  let sepayPollTimer = null;
+  let currentSepayOrderId = null;
+  let sepayPreparing = false;
+  const resumeOrderId = window.checkoutPageConfig?.resumeOrderId || null;
+  const resumePaymentMethod = (window.checkoutPageConfig?.resumePaymentMethod || "").toLowerCase();
 
   const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
   const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
@@ -104,6 +125,10 @@
     }
     if (mobileSummaryTotal) {
       mobileSummaryTotal.textContent = fmtAmt(total);
+    }
+
+    if (currentPaymentMethod() === "sepay" && currentSepayOrderId && selected?.value) {
+      refreshSepayOrderShipping(currentSepayOrderId, selected.value);
     }
   }
 
@@ -194,8 +219,22 @@
     if (codFields) codFields.classList.toggle("hidden", mode !== "cod");
     cardBrands?.classList.add("hidden");
 
+    const isSepay = mode === "sepay";
+    sepayAccordionCard?.classList.toggle("is-open", isSepay);
+
     if (primarySubmit) {
-      primarySubmit.textContent = mode === "vnpay" ? "Thanh toán bằng VNPay" : "Đặt hàng";
+      primarySubmit.classList.toggle("hidden", isSepay);
+      if (mode === "vnpay") {
+        primarySubmit.textContent = "Thanh toán bằng VNPay";
+      } else {
+        primarySubmit.textContent = "Đặt hàng";
+      }
+    }
+
+    if (isSepay) {
+      ensureSepayQrInline();
+    } else {
+      stopSepayPolling();
     }
   }
 
@@ -256,6 +295,7 @@
   }
 
   async function initiateVNPayPayment(orderId) {
+    window.WaitingOverlay?.show("Đang chuyển sang cổng thanh toán VNPay...");
     const headers = {};
     if (csrfToken && csrfHeader) {
       headers[csrfHeader] = csrfToken;
@@ -275,13 +315,233 @@
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
+      window.WaitingOverlay?.hide();
       throw new Error(data.message || "Không thể tạo VNPay payment URL.");
     }
     if (!data.paymentUrl) {
+      window.WaitingOverlay?.hide();
       throw new Error("VNPay payment URL không hợp lệ.");
     }
 
     window.location.replace(data.paymentUrl);
+  }
+
+  function stopSepayPolling() {
+    if (sepayPollTimer) {
+      clearInterval(sepayPollTimer);
+      sepayPollTimer = null;
+    }
+  }
+
+  function startSepayPolling(orderId) {
+    stopSepayPolling();
+    const poll = async () => {
+      if (document.hidden) {
+        return;
+      }
+      try {
+        const res = await fetch(`${ctx}/api/payments/sepay/orders/${orderId}/status`);
+        if (!res.ok) {
+          return;
+        }
+        const statusData = await res.json();
+        if (statusData.paid) {
+          stopSepayPolling();
+          if (sepayPollStatus) {
+            sepayPollStatus.textContent = "Thanh toán thành công! Đang chuyển sang trang đơn hàng...";
+          }
+          window.WaitingOverlay?.show("Thanh toán thành công! Đang chuyển sang trang đơn hàng...");
+          window.location.replace(`${ctx}/orders/${orderId}`);
+          return;
+        }
+        if (statusData.orderStatus === "CANCELLED" || statusData.orderStatus === "PAYMENT_FAILED") {
+          stopSepayPolling();
+          if (sepayPollStatus) {
+            sepayPollStatus.textContent = "Đơn hàng đã bị hủy hoặc hết hạn thanh toán.";
+          }
+        }
+      } catch (_) {
+        // Ignore transient network errors and retry on next tick
+      }
+    };
+    sepayPollTimer = setInterval(poll, 3000);
+  }
+
+  function showSepayDrawerState(state, infoMsg) {
+    sepayQrSkeleton?.classList.toggle("hidden", state !== "loading");
+    sepayQrNeedInfo?.classList.toggle("hidden", state !== "need-info");
+    sepayQrPanel?.classList.toggle("hidden", state !== "ready");
+    if (state === "need-info" && sepayNeedInfoText && infoMsg) {
+      sepayNeedInfoText.textContent = infoMsg;
+    }
+  }
+
+  function renderSepayQrData(orderId, qrData) {
+    currentSepayOrderId = orderId;
+    if (sepayQrImage) sepayQrImage.src = qrData.qrUrl || "";
+    if (sepayBankCode) sepayBankCode.textContent = qrData.bankCode || "-";
+    if (sepayAccountNumber) sepayAccountNumber.textContent = qrData.accountNumber || "-";
+    if (sepayAmount) sepayAmount.textContent = fmtAmt(qrData.amount);
+    if (sepayAmountRaw) sepayAmountRaw.textContent = String(Math.round(Number(qrData.amount) || 0));
+    if (sepayPaymentCode) sepayPaymentCode.textContent = qrData.paymentCode || "-";
+    if (sepayPollStatus) sepayPollStatus.textContent = "Đang chờ xác nhận thanh toán...";
+    if (sepayOrderLink) sepayOrderLink.href = `${ctx}/orders/${orderId}`;
+    if (sepayDemoConfirmBtn) {
+      sepayDemoConfirmBtn.classList.toggle("hidden", !qrData.demoMode);
+      sepayDemoConfirmBtn.disabled = false;
+    }
+    showSepayDrawerState("ready");
+    startSepayPolling(orderId);
+  }
+
+  async function initiateSepayPayment(orderId) {
+    showSepayDrawerState("loading");
+    const response = await fetch(`${ctx}/api/payments/sepay/orders/${orderId}/qr`);
+    const qrData = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(qrData.message || "Không thể tạo mã VietQR thanh toán.");
+    }
+    renderSepayQrData(orderId, qrData);
+  }
+
+  async function refreshSepayOrderShipping(orderId, shippingMethod) {
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (csrfToken && csrfHeader) {
+        headers[csrfHeader] = csrfToken;
+      }
+      const res = await fetch(`${ctx}/api/payments/sepay/orders/${orderId}/shipping`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ shippingMethod })
+      });
+      if (!res.ok) {
+        return;
+      }
+      const qrData = await res.json();
+      renderSepayQrData(orderId, qrData);
+    } catch (_) {
+      // Keep current QR if transient error
+    }
+  }
+
+  async function ensureSepayQrInline() {
+    clearError();
+    if (sepayPreparing) {
+      return;
+    }
+
+    const existingOrderId = currentSepayOrderId || (resumePaymentMethod === "sepay" ? resumeOrderId : null);
+    if (existingOrderId) {
+      sepayPreparing = true;
+      try {
+        const selectedShipping = currentShippingRadio()?.value;
+        if (selectedShipping && !resumeOrderId) {
+          await refreshSepayOrderShipping(existingOrderId, selectedShipping);
+        } else {
+          await initiateSepayPayment(existingOrderId);
+        }
+      } catch (err) {
+        showSepayDrawerState("need-info", err?.message || "Không thể tải mã VietQR. Vui lòng thử lại.");
+      } finally {
+        sepayPreparing = false;
+      }
+      return;
+    }
+
+    const shippingMethod = currentShippingRadio()?.value;
+    if (!shippingMethod) {
+      showSepayDrawerState("need-info", "Vui lòng chọn phương thức vận chuyển trước khi tạo mã VietQR.");
+      return;
+    }
+
+    const validationMessage = validateShippingForm();
+    if (validationMessage) {
+      showSepayDrawerState("need-info", validationMessage);
+      return;
+    }
+
+    sepayPreparing = true;
+    showSepayDrawerState("loading");
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (csrfToken && csrfHeader) {
+        headers[csrfHeader] = csrfToken;
+      }
+      const response = await fetch(`${ctx}/api/checkout`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          couponCode: sessionStorage.getItem("appliedCouponCode") || null,
+          paymentMethod: "sepay",
+          shippingMethod,
+          addressId: addressSelect?.value ? Number(addressSelect.value) : null,
+          recipientName: (recipientNameInput?.value || "").trim(),
+          phone: (phoneInput?.value || "").trim(),
+          line1: (line1Input?.value || "").trim(),
+          line2: (line2Input?.value || "").trim(),
+          city: (cityInput?.value || "").trim(),
+          province: (provinceInput?.value || "").trim(),
+          postalCode: (postalCodeInput?.value || "").trim(),
+          country: (countryInput?.value || "").trim(),
+          note: noteInput?.value?.trim() || null
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.orderId) {
+        showSepayDrawerState("need-info", data.message || "Không thể khởi tạo đơn SePay.");
+        return;
+      }
+
+      await initiateSepayPayment(data.orderId);
+    } catch (err) {
+      showSepayDrawerState("need-info", err?.message || "Không thể kết nối tới dịch vụ tạo mã VietQR.");
+    } finally {
+      sepayPreparing = false;
+    }
+  }
+
+  async function handleSepayDemoConfirm() {
+    if (!currentSepayOrderId) {
+      return;
+    }
+    clearError();
+    if (sepayDemoConfirmBtn) {
+      sepayDemoConfirmBtn.disabled = true;
+    }
+    window.WaitingOverlay?.show("Đang giả lập xác nhận thanh toán SePay...");
+    try {
+      const headers = {};
+      if (csrfToken && csrfHeader) {
+        headers[csrfHeader] = csrfToken;
+      }
+      const res = await fetch(`${ctx}/api/payments/sepay/orders/${currentSepayOrderId}/demo-confirm`, {
+        method: "POST",
+        headers
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.success) {
+        window.WaitingOverlay?.hide();
+        if (sepayDemoConfirmBtn) {
+          sepayDemoConfirmBtn.disabled = false;
+        }
+        showError(result.message || "Không thể giả lập xác nhận thanh toán.");
+        return;
+      }
+      stopSepayPolling();
+      if (sepayPollStatus) {
+        sepayPollStatus.textContent = "Thanh toán thành công! Đang chuyển sang trang đơn hàng...";
+      }
+      window.WaitingOverlay?.show("Thanh toán thành công! Đang chuyển sang trang đơn hàng...");
+      window.location.replace(`${ctx}/orders/${currentSepayOrderId}`);
+    } catch (_) {
+      window.WaitingOverlay?.hide();
+      if (sepayDemoConfirmBtn) {
+        sepayDemoConfirmBtn.disabled = false;
+      }
+      showError("Không thể kết nối tới dịch vụ giả lập thanh toán.");
+    }
   }
 
   async function placeOrder() {
@@ -289,6 +549,37 @@
 
     const shippingMethod = currentShippingRadio()?.value;
     const paymentMethod = currentPaymentMethod();
+
+    // Resuming an existing unpaid online order (from /orders/{id} -> /checkout?orderId=...)
+    if (resumeOrderId) {
+      if (primarySubmit) {
+        primarySubmit.disabled = true;
+      }
+      let keepWaiting = false;
+      try {
+        if (resumePaymentMethod === "sepay") {
+          await initiateSepayPayment(resumeOrderId);
+          return;
+        }
+        if (resumePaymentMethod === "vnpay") {
+          keepWaiting = true;
+          await initiateVNPayPayment(resumeOrderId);
+          return;
+        }
+      } catch (error) {
+        keepWaiting = false;
+        showError(error?.message || "Không thể tiếp tục thanh toán đơn hàng.");
+      } finally {
+        if (!keepWaiting) {
+          window.WaitingOverlay?.hide();
+        }
+        if (primarySubmit) {
+          primarySubmit.disabled = false;
+        }
+      }
+      return;
+    }
+
     if (!shippingMethod) {
       showError("Vui lòng chọn phương thức vận chuyển.");
       return;
@@ -303,6 +594,9 @@
     if (primarySubmit) {
       primarySubmit.disabled = true;
     }
+
+    let keepWaitingOverlay = false;
+    window.WaitingOverlay?.show("Đang tạo đơn hàng...");
 
     try {
       const headers = { "Content-Type": "application/json" };
@@ -341,8 +635,15 @@
           showError("Checkout thành công nhưng không nhận được mã đơn hàng.");
           return;
         }
+        keepWaitingOverlay = true;
+        window.WaitingOverlay?.show("Đặt hàng thành công! Đang chuyển sang trang đơn hàng...");
         const targetUrl = `${ctx}/orders/${data.orderId}`;
-        window.location.href = targetUrl;
+        window.location.replace(targetUrl);
+        return;
+      }
+
+      if (paymentMethod === "sepay") {
+        await initiateSepayPayment(data.orderId);
         return;
       }
 
@@ -352,14 +653,21 @@
       }
 
       if (data.paymentUrl) {
+        keepWaitingOverlay = true;
+        window.WaitingOverlay?.show("Đang chuyển sang cổng thanh toán VNPay...");
         window.location.replace(data.paymentUrl);
         return;
       }
 
+      keepWaitingOverlay = true;
       await initiateVNPayPayment(data.orderId);
     } catch (error) {
-      showError("Không thể kết nối tới dịch vụ checkout. Vui lòng thử lại.");
+      keepWaitingOverlay = false;
+      showError(error?.message || "Không thể kết nối tới dịch vụ checkout. Vui lòng thử lại.");
     } finally {
+      if (!keepWaitingOverlay) {
+        window.WaitingOverlay?.hide();
+      }
       if (primarySubmit) {
         primarySubmit.disabled = false;
       }
@@ -489,8 +797,38 @@
   });
 
   primarySubmit?.addEventListener("click", placeOrder);
+  sepayDemoConfirmBtn?.addEventListener("click", handleSepayDemoConfirm);
+  sepayRetryQrBtn?.addEventListener("click", ensureSepayQrInline);
+
+  document.querySelectorAll(".sepay-copy-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const targetEl = document.getElementById(btn.dataset.copyTarget);
+      const value = targetEl?.textContent?.trim();
+      if (!value) {
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(value);
+        const original = btn.textContent;
+        btn.textContent = "Đã chép";
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1500);
+      } catch (_) {
+        // Clipboard permission denied
+      }
+    });
+  });
+
+  window.addEventListener("beforeunload", stopSepayPolling);
 
   updateShippingSummary();
   updateSelectedAddressSummary();
+  if (resumeOrderId && resumePaymentMethod) {
+    const resumeRadio = document.querySelector(`input[name="pay-method"][value="${resumePaymentMethod}"]`);
+    if (resumeRadio && !resumeRadio.disabled) {
+      resumeRadio.checked = true;
+    }
+  }
   switchPaymentMode();
 })();

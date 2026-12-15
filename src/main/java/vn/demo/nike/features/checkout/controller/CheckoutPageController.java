@@ -33,11 +33,24 @@ public class CheckoutPageController {
         User currentUser = userRepository.findWithAddressesById(currentUserId)
                 .orElseThrow(() -> new IllegalStateException("Current user not found"));
         CheckoutPageResponse viewData = checkoutPageViewService.buildCheckoutPage(currentUserId, orderId);
+
+        if (orderId != null && viewData.getOrder() != null && !checkoutPageViewService.isUnpaidResumable(viewData.getOrder())) {
+            return "redirect:/orders/" + viewData.getOrder().getId();
+        }
+
+        if (!viewData.isHasItems() && !viewData.isOrderAccessible()) {
+            return "redirect:/cart";
+        }
+
         Address selectedAddress = currentUser.getAddress();
         List<Address> addresses = currentUser.getAddresses() == null ? List.of() : currentUser.getAddresses();
 
         model.addAttribute("cart", viewData.getCart());
-        model.addAttribute("checkoutOrder", viewData.getOrder());
+        model.addAttribute("checkoutOrder", viewData.isOrderAccessible() ? viewData.getOrder() : null);
+        model.addAttribute("resumeOrderId", viewData.isOrderAccessible() && viewData.getOrder() != null ? viewData.getOrder().getId() : null);
+        model.addAttribute("resumePaymentMethod", viewData.isOrderAccessible() && viewData.getOrder() != null && viewData.getOrder().getPaymentMethod() != null
+                ? viewData.getOrder().getPaymentMethod().name().toLowerCase()
+                : "");
         model.addAttribute("currentUser", currentUser);
         model.addAttribute("addresses", addresses);
         model.addAttribute("selectedAddress", selectedAddress);

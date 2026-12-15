@@ -15,3 +15,4 @@
 <script src="${env}/js/customer/components/wishlist.js?v=nike20261201a"></script>
 
 <script src="${env}/js/common/toast.js"></script>
+<script src="${env}/js/common/waiting-overlay.js"></script>

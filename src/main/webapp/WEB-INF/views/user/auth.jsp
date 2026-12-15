@@ -369,6 +369,7 @@
     </dialog>
 
     <script src="${env}/js/common/runtime.js"></script>
+    <script src="${env}/js/common/waiting-overlay.js"></script>
     <script src="${env}/js/customer/pages/auth.js?v=nike20261202c"></script>
 </body>
 </html>

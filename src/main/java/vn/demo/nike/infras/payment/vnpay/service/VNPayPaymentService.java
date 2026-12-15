@@ -14,15 +14,15 @@ import vn.demo.nike.features.order.exception.InvalidOrderStateException;
 import vn.demo.nike.features.order.exception.OrderIdAndUserIdNotFoundException;
 import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.infras.payment.vnpay.config.VNPayProperties;
-import vn.demo.nike.infras.payment.vnpay.entity.PaymentTransaction;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentProvider;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus;
+import vn.demo.nike.infras.payment.common.entity.PaymentTransaction;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.enums.PaymentProvider;
+import vn.demo.nike.infras.payment.common.enums.PaymentStatus;
 import vn.demo.nike.infras.payment.vnpay.dto.VNPayCreatePaymentResponse;
 import vn.demo.nike.infras.payment.vnpay.dto.VNPayIpnResponse;
 import vn.demo.nike.infras.payment.vnpay.dto.VNPayReturnResponse;
-import vn.demo.nike.infras.payment.vnpay.exception.InvalidPaymentMethodException;
-import vn.demo.nike.infras.payment.vnpay.repository.PaymentTransactionRepository;
+import vn.demo.nike.infras.payment.common.exception.InvalidPaymentMethodException;
+import vn.demo.nike.infras.payment.common.repository.PaymentTransactionRepository;
 import vn.demo.nike.shared.util.StringUtil;
 
 import java.math.BigDecimal;
@@ -33,7 +33,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-import static vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus.PENDING;
+import static vn.demo.nike.infras.payment.common.enums.PaymentStatus.PENDING;
 
 @Slf4j
 @Service

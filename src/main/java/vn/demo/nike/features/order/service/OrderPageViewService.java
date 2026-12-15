@@ -12,10 +12,10 @@ import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.dto.*;
 import vn.demo.nike.features.order.exception.OrderIdAndUserIdNotFoundException;
 import vn.demo.nike.features.order.repository.OrderRepository;
-import vn.demo.nike.infras.payment.vnpay.entity.PaymentTransaction;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus;
-import vn.demo.nike.infras.payment.vnpay.repository.PaymentTransactionRepository;
+import vn.demo.nike.infras.payment.common.entity.PaymentTransaction;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.enums.PaymentStatus;
+import vn.demo.nike.infras.payment.common.repository.PaymentTransactionRepository;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -75,34 +75,67 @@ public class OrderPageViewService {
     }
 
     private String buildSuccessHeadline(Order order) {
-        return order.getOrderStatus() == OrderStatus.PAYMENT_FAILED
-                ? "Đơn hàng đã được tạo nhưng chưa được thanh toán."
-                : "Đơn hàng đã được đặt thành công !";
-    }
-    private String buildSuccessDescription(Order order) {
-        if(order.getPaymentMethod() == PaymentMethod.COD) {
-            return "Đơn hàng đã được ghi nhận. Bạn sẽ thanh toán khi nhận hàng";
+        if (order.getOrderStatus() == OrderStatus.PENDING_PAYMENT) {
+            return "Đơn hàng đang chờ thanh toán.";
         }
-        return "Đơn hàng đã được ghi nhận và đang chờ kết qua thanh toán từ cổng thanh toán.";
+        if (order.getOrderStatus() == OrderStatus.PAYMENT_FAILED) {
+            return "Đơn hàng đã được tạo nhưng thanh toán chưa thành công.";
+        }
+        if (order.getOrderStatus() == OrderStatus.CANCELLED) {
+            return "Đơn hàng đã bị hủy.";
+        }
+        return "Đơn hàng đã được đặt thành công!";
+    }
+
+    private String buildSuccessDescription(Order order) {
+        if (order.getPaymentMethod() == PaymentMethod.COD) {
+            return "Đơn hàng đã được ghi nhận. Bạn sẽ thanh toán khi nhận hàng.";
+        }
+        String provider = resolveProviderLabel(order.getPaymentMethod());
+        if (isOrderPaid(order)) {
+            return "Đơn hàng đã được thanh toán thành công qua " + provider + " và đang được xử lý.";
+        }
+        return "Đơn hàng đã được ghi nhận và đang chờ thanh toán qua " + provider + ".";
     }
 
     private String buildPaymentSummary(Order order, PaymentTransaction paymentTransaction) {
-        if(order.getPaymentMethod() == PaymentMethod.COD) {
-            return "Thanh toán khi nhận hàng";
+        if (order.getPaymentMethod() == PaymentMethod.COD) {
+            return "Thanh toán khi nhận hàng (COD)";
         }
-        return paymentTransaction != null && paymentTransaction.getStatus() == PaymentStatus.SUCCESS
-                ? "Thanh toán qua VNPay"
-                : "Đang chờ xác nhận từ VNPay";
+        String provider = resolveProviderLabel(order.getPaymentMethod());
+        boolean paid = isOrderPaid(order)
+                || (paymentTransaction != null && paymentTransaction.getStatus() == PaymentStatus.SUCCESS);
+        return paid
+                ? "Đã thanh toán thành công qua " + provider
+                : "Đang chờ thanh toán qua " + provider;
+    }
+
+    private boolean isOrderPaid(Order order) {
+        OrderStatus status = order.getOrderStatus();
+        return status == OrderStatus.PAID
+                || status == OrderStatus.PROCESSING
+                || status == OrderStatus.SHIPPING
+                || status == OrderStatus.DELIVERED;
+    }
+
+    private String resolveProviderLabel(PaymentMethod method) {
+        if (method == PaymentMethod.SEPAY) {
+            return "SePay VietQR";
+        }
+        if (method == PaymentMethod.VNPAY) {
+            return "VNPay";
+        }
+        return OrderDisplayFormatter.formatCustomerPaymentMethod(method);
     }
 
     private List<OrderTimelineStepView> buildTimeline(Order order) {
         OrderStatus status = order.getOrderStatus();
         return List.of(
-                timeLineStep("Đang chờ thanh toán", "Đơn đã được ghi nhận và chờ xác nhân thanh toán,", true, status == OrderStatus.PENDING_PAYMENT),
-                timeLineStep("Đã thanh toán thành công", "Đơn đã được thanh toán hoặc đã ghi nhận COD", status != OrderStatus.PENDING_PAYMENT && status != OrderStatus.PAYMENT_FAILED, status == OrderStatus.PAID),
-                timeLineStep("Đang chờ xác nhận", "Đơn đang được chuẩn bị,", isAtLeast(status, OrderStatus.PROCESSING), status == OrderStatus.PROCESSING),
-                timeLineStep("Đang được vận chuyển", "Đơn đang được giao tới bạn", isAtLeast(status, OrderStatus.SHIPPING), status == OrderStatus.SHIPPING),
-                timeLineStep("Đã được giao thành công", "Đơn hàng đã được giao thành công", status == OrderStatus.DELIVERED, status == OrderStatus.DELIVERED)
+                timeLineStep("Đang chờ thanh toán", "Đơn đã được ghi nhận và chờ xác nhận thanh toán.", true, status == OrderStatus.PENDING_PAYMENT),
+                timeLineStep("Đã thanh toán thành công", "Đơn đã được thanh toán hoặc đã ghi nhận COD.", isOrderPaid(order), status == OrderStatus.PAID),
+                timeLineStep("Đang chuẩn bị hàng", "Đơn hàng đang được xác nhận và đóng gói.", isAtLeast(status, OrderStatus.PROCESSING), status == OrderStatus.PROCESSING),
+                timeLineStep("Đang được vận chuyển", "Đơn đang được giao tới bạn.", isAtLeast(status, OrderStatus.SHIPPING), status == OrderStatus.SHIPPING),
+                timeLineStep("Đã được giao thành công", "Đơn hàng đã được giao thành công.", status == OrderStatus.DELIVERED, status == OrderStatus.DELIVERED)
         );
     }
 
@@ -116,7 +149,7 @@ public class OrderPageViewService {
     }
 
     private boolean isAtLeast(OrderStatus actual, OrderStatus expected) {
-        if (actual == expected) {
+        if (actual == null || actual == OrderStatus.CANCELLED || actual == OrderStatus.PAYMENT_FAILED) {
             return false;
         }
         return actual.ordinal() >= expected.ordinal();
@@ -179,15 +212,15 @@ public class OrderPageViewService {
     }
 
     private OrderPaymentView buildPayment(Order order, PaymentTransaction paymentTransaction) {
-        // Map COD and VNPay differently. Do not expose raw entity directly to JSP.
-        Boolean online = order.getPaymentMethod() == PaymentMethod.VNPAY;
+        boolean online = order.getPaymentMethod() == PaymentMethod.VNPAY
+                || order.getPaymentMethod() == PaymentMethod.SEPAY;
         return OrderPaymentView.builder()
                 .online(online)
-                .providerLabel(online ? "VNPay" : null)
+                .providerLabel(online ? resolveProviderLabel(order.getPaymentMethod()) : null)
                 .transactionNo(paymentTransaction != null ? paymentTransaction.getTransactionNo() : null)
                 .paymentTimeLabel(formatDateTime(resolvePaymentTime(paymentTransaction)))
                 .txnRef(paymentTransaction != null ? paymentTransaction.getTxnRef() : null)
-                .description(online ? buildPaymentSummary(order, paymentTransaction) : "Thanh toán khi nhận hàng")
+                .description(buildPaymentSummary(order, paymentTransaction))
                 .build();
     }
 
@@ -210,19 +243,21 @@ public class OrderPageViewService {
     }
 
     private List<OrderActionView> buildActions(Order order) {
+        boolean unpaidOnline = (order.getPaymentMethod() == PaymentMethod.SEPAY || order.getPaymentMethod() == PaymentMethod.VNPAY)
+                && (order.getOrderStatus() == OrderStatus.PENDING_PAYMENT || order.getOrderStatus() == OrderStatus.PAYMENT_FAILED);
         return List.of(
                 OrderActionView.builder()
-                        .label(order.getOrderStatus() == OrderStatus.PAYMENT_FAILED ? "Thanh toán lại" : "Theo dõi đơn hàng")
-                        .href("#")
+                        .label(unpaidOnline ? "Tiếp tục thanh toán" : "Theo dõi đơn hàng")
+                        .href(unpaidOnline ? "/checkout?orderId=" + order.getId() : "#")
                         .kind("primary")
                         .available(true)
-                        .hint(order.getOrderStatus() == OrderStatus.PAYMENT_FAILED
+                        .hint(unpaidOnline
                                 ? "Hoàn tất thanh toán để đơn hàng được xử lý."
                                 : "Xem trạng thái giao hàng mới nhất.")
                         .build(),
                 OrderActionView.builder()
                         .label("Mua lại")
-                        .href("#")
+                        .href("/products/list")
                         .kind("secondary")
                         .available(true)
                         .hint("Thêm lại các sản phẩm này vào giỏ hàng.")

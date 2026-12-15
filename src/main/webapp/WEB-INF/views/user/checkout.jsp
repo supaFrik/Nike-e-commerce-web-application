@@ -298,20 +298,108 @@
 
                     <!-- Payment Method Tabs -->
                     <div class="payment-tabs-group" role="radiogroup" aria-label="Phương thức thanh toán">
-                        <!-- Credit or Debit Card -->
-                        <label class="payment-tab-pill<c:if test='${!codOnlyMaintenance}'> selected</c:if><c:if test='${codOnlyMaintenance}'> payment-tab-pill--disabled</c:if>" for="pm-card">
-                            <input type="radio" name="pay-method" id="pm-card" value="card" class="sr-only-radio"<c:if test="${!codOnlyMaintenance}"> checked</c:if><c:if test="${codOnlyMaintenance}"> disabled</c:if>>
+                        <!-- Thanh toán khi nhận hàng (COD) - Default -->
+                        <label class="payment-tab-pill selected" for="pm-cod">
+                            <input type="radio" name="pay-method" id="pm-cod" value="cod" class="sr-only-radio" checked>
                             <span class="payment-tab-inner">
                                 <svg width="20" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                                    <path d="M3 10h18M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m3 8h8"/>
                                 </svg>
-                                <span class="payment-tab-title">Thẻ tín dụng hoặc Thẻ ghi nợ</span>
-                                <c:if test="${codOnlyMaintenance}">
-                                    <span class="payment-maintenance-badge">Đang bảo trì</span>
-                                </c:if>
+                                <span class="payment-tab-title">Thanh toán khi nhận hàng (COD)</span>
                             </span>
                         </label>
+
+                        <!-- Chuyển khoản VietQR (SePay) — Inline Slide-Down Accordion -->
+                        <div id="sepayAccordionCard" class="sepay-accordion-card<c:if test='${codOnlyMaintenance}'> sepay-accordion-card--disabled</c:if>">
+                            <label class="payment-tab-pill sepay-accordion-trigger<c:if test='${codOnlyMaintenance}'> payment-tab-pill--disabled</c:if>" for="pm-sepay">
+                                <input type="radio" name="pay-method" id="pm-sepay" value="sepay" class="sr-only-radio"<c:if test="${codOnlyMaintenance}"> disabled</c:if>>
+                                <span class="payment-tab-inner">
+                                    <img src="${env}/images/logos/sepay.svg" alt="SePay VietQR" class="payment-tab-icon">
+                                    <span class="payment-tab-title">Chuyển khoản VietQR (SePay)</span>
+                                    <c:choose>
+                                        <c:when test="${codOnlyMaintenance}">
+                                            <span class="payment-maintenance-badge">Đang bảo trì</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <svg class="sepay-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <polyline points="6 9 12 15 18 9"></polyline>
+                                            </svg>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </span>
+                            </label>
+
+                            <!-- Smooth Slide-Down Inline QR Drawer -->
+                            <div id="sepayQrAccordion" class="sepay-qr-accordion" aria-live="polite">
+                                <div class="sepay-qr-accordion__inner">
+                                    <!-- Skeleton Loading State -->
+                                    <div id="sepayQrSkeleton" class="sepay-qr-skeleton hidden">
+                                        <div class="sepay-skeleton-box"></div>
+                                        <div class="sepay-skeleton-lines">
+                                            <div class="sepay-skeleton-line sepay-skeleton-line--lg"></div>
+                                            <div class="sepay-skeleton-line"></div>
+                                            <div class="sepay-skeleton-line"></div>
+                                            <div class="sepay-skeleton-line sepay-skeleton-line--sm"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Missing Shipping Info Fallback -->
+                                    <div id="sepayQrNeedInfo" class="sepay-qr-need-info hidden">
+                                        <p id="sepayNeedInfoText">Vui lòng điền đầy đủ thông tin nhận hàng và đồng ý điều khoản để hiển thị mã VietQR.</p>
+                                        <button type="button" id="sepayRetryQrBtn" class="sepay-retry-btn">Tạo mã VietQR</button>
+                                    </div>
+
+                                    <!-- Active 2-Column VietQR Panel -->
+                                    <div id="sepay-qr-panel" class="sepay-qr-panel hidden">
+                                        <div class="sepay-qr-body">
+                                            <div class="sepay-qr-left">
+                                                <div class="sepay-qr-img-wrap">
+                                                    <img id="sepayQrImage" src="" alt="Mã VietQR thanh toán" class="sepay-qr-img">
+                                                </div>
+                                                <span class="sepay-qr-caption">Quét bằng ứng dụng ngân hàng</span>
+                                            </div>
+                                            <div class="sepay-qr-info">
+                                                <div class="sepay-qr-row">
+                                                    <span>Ngân hàng</span>
+                                                    <strong id="sepayBankCode">-</strong>
+                                                </div>
+                                                <div class="sepay-qr-row">
+                                                    <span>Số tài khoản</span>
+                                                    <div class="sepay-qr-copy-wrap">
+                                                        <strong id="sepayAccountNumber">-</strong>
+                                                        <button type="button" class="sepay-copy-btn" data-copy-target="sepayAccountNumber">Sao chép</button>
+                                                    </div>
+                                                </div>
+                                                <div class="sepay-qr-row">
+                                                    <span>Số tiền</span>
+                                                    <div class="sepay-qr-copy-wrap">
+                                                        <strong id="sepayAmount" class="sepay-amount-highlight">-</strong>
+                                                        <button type="button" class="sepay-copy-btn" data-copy-target="sepayAmountRaw">Sao chép</button>
+                                                        <span id="sepayAmountRaw" class="hidden"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="sepay-qr-row">
+                                                    <span>Nội dung CK</span>
+                                                    <div class="sepay-qr-copy-wrap">
+                                                        <strong id="sepayPaymentCode" class="sepay-code-highlight">-</strong>
+                                                        <button type="button" class="sepay-copy-btn" data-copy-target="sepayPaymentCode">Sao chép</button>
+                                                    </div>
+                                                </div>
+                                                <p class="sepay-qr-warning">Giữ nguyên số tiền và nội dung chuyển khoản để hệ thống tự động xác nhận.</p>
+                                                <div class="sepay-qr-status-row">
+                                                    <span class="sepay-status-dot" aria-hidden="true"></span>
+                                                    <p id="sepayPollStatus" class="sepay-qr-status">Đang chờ xác nhận thanh toán...</p>
+                                                </div>
+                                                <div class="sepay-qr-actions">
+                                                    <button type="button" id="sepayDemoConfirmBtn" class="sepay-demo-btn hidden">Giả lập thanh toán thành công (Dev)</button>
+                                                    <a id="sepayOrderLink" href="#" class="sepay-order-link">Xem chi tiết đơn hàng</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- VNPay QR / Thẻ ngân hàng -->
                         <label class="payment-tab-pill<c:if test='${codOnlyMaintenance}'> payment-tab-pill--disabled</c:if>" for="pm-vnpay">
@@ -325,38 +413,36 @@
                             </span>
                         </label>
 
-                        <!-- Thanh toán khi nhận hàng (COD) -->
-                        <label class="payment-tab-pill<c:if test='${codOnlyMaintenance}'> selected</c:if>" for="pm-cod">
-                            <input type="radio" name="pay-method" id="pm-cod" value="cod" class="sr-only-radio"<c:if test="${codOnlyMaintenance}"> checked</c:if>>
+                        <!-- Credit or Debit Card (Under Maintenance) -->
+                        <label class="payment-tab-pill payment-tab-pill--disabled" for="pm-card">
+                            <input type="radio" name="pay-method" id="pm-card" value="card" class="sr-only-radio" disabled>
                             <span class="payment-tab-inner">
                                 <svg width="20" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <path d="M3 10h18M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m3 8h8"/>
+                                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                    <line x1="2" y1="10" x2="22" y2="10"></line>
                                 </svg>
-                                <span class="payment-tab-title">Thanh toán khi nhận hàng (COD)</span>
+                                <span class="payment-tab-title">Thẻ tín dụng hoặc Thẻ ghi nợ</span>
+                                <span class="payment-maintenance-badge">Đang bảo trì</span>
                             </span>
                         </label>
 
-                        <!-- PayPal -->
-                        <label class="payment-tab-pill<c:if test='${codOnlyMaintenance}'> payment-tab-pill--disabled</c:if>" for="pm-paypal">
-                            <input type="radio" name="pay-method" id="pm-paypal" value="paypal" class="sr-only-radio"<c:if test="${codOnlyMaintenance}"> disabled</c:if>>
+                        <!-- PayPal (Under Maintenance) -->
+                        <label class="payment-tab-pill payment-tab-pill--disabled" for="pm-paypal">
+                            <input type="radio" name="pay-method" id="pm-paypal" value="paypal" class="sr-only-radio" disabled>
                             <span class="payment-tab-inner">
-                                <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/paypal.svg" alt="PayPal" class="payment-tab-icon">
+                                <img src="${env}/images/logos/paypal.svg" alt="PayPal" class="payment-tab-icon">
                                 <span class="payment-tab-title">PayPal</span>
-                                <c:if test="${codOnlyMaintenance}">
-                                    <span class="payment-maintenance-badge">Đang bảo trì</span>
-                                </c:if>
+                                <span class="payment-maintenance-badge">Đang bảo trì</span>
                             </span>
                         </label>
 
-                        <!-- Google Pay -->
-                        <label class="payment-tab-pill<c:if test='${codOnlyMaintenance}'> payment-tab-pill--disabled</c:if>" for="pm-gpay">
-                            <input type="radio" name="pay-method" id="pm-gpay" value="gpay" class="sr-only-radio"<c:if test="${codOnlyMaintenance}"> disabled</c:if>>
+                        <!-- Google Pay (Under Maintenance) -->
+                        <label class="payment-tab-pill payment-tab-pill--disabled" for="pm-gpay">
+                            <input type="radio" name="pay-method" id="pm-gpay" value="gpay" class="sr-only-radio" disabled>
                             <span class="payment-tab-inner">
-                                <span class="gpay-text-badge">GPay</span>
+                                <img src="${env}/images/logos/gpay.svg" alt="Google Pay" class="payment-tab-icon">
                                 <span class="payment-tab-title">Google Pay</span>
-                                <c:if test="${codOnlyMaintenance}">
-                                    <span class="payment-maintenance-badge">Đang bảo trì</span>
-                                </c:if>
+                                <span class="payment-maintenance-badge">Đang bảo trì</span>
                             </span>
                         </label>
                     </div>
@@ -590,10 +676,11 @@
         </div>
         <div class="checkout-footer-right">
             <div class="payment-badges-row">
-                <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/visa.svg" alt="Visa" class="badge-icon">
-                <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/mastercard.svg" alt="Mastercard" class="badge-icon">
-                <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/paypal.svg" alt="PayPal" class="badge-icon">
+                <img src="${env}/images/logos/visa.svg" alt="Visa" class="badge-icon">
+                <img src="${env}/images/logos/mastercard.svg" alt="Mastercard" class="badge-icon">
+                <img src="${env}/images/logos/paypal.svg" alt="PayPal" class="badge-icon">
                 <img src="${env}/images/Bank/VNPay.png" alt="VNPay" class="badge-icon">
+                <img src="${env}/images/logos/sepay.svg" alt="SePay VietQR" class="badge-icon">
             </div>
         </div>
     </div>
@@ -601,9 +688,12 @@
 
 <script>
     window.checkoutPageConfig = {
-        env: '${env}'
+        env: '${env}',
+        resumeOrderId: ${resumeOrderId != null ? resumeOrderId : 'null'},
+        resumePaymentMethod: '${resumePaymentMethod}'
     };
 </script>
+<script src="${env}/js/common/waiting-overlay.js"></script>
 <script src="${env}/js/customer/pages/checkout-page.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.demo.nike.features.user.request.CurrentUserProvider;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus;
+import vn.demo.nike.infras.payment.common.enums.PaymentStatus;
 import vn.demo.nike.infras.payment.vnpay.dto.VNPayCreatePaymentResponse;
 import vn.demo.nike.infras.payment.vnpay.dto.VNPayIpnResponse;
 import vn.demo.nike.infras.payment.vnpay.dto.VNPayReturnResponse;

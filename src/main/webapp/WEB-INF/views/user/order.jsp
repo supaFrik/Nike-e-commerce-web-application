@@ -77,12 +77,15 @@
                             </button>
                         </div>
 
-                        <!-- Status Headline (Green) + Receipt Export Actions -->
+                        <!-- Status Headline + Receipt Export Actions -->
                         <div class="order-status-headline-row" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
                             <span class="order-status-green">
                                 <c:choose>
                                     <c:when test="${orderPage.orderStatusLabel eq 'Đã hủy'}">
                                         <span class="status-cancelled">Đã hủy đơn hàng</span>
+                                    </c:when>
+                                    <c:when test="${orderPage.orderStatusLabel eq 'Đang chờ thanh toán'}">
+                                        <span style="color:#b45309;">Đang chờ thanh toán</span>
                                     </c:when>
                                     <c:when test="${orderPage.orderStatusLabel eq 'Đã được giao'}">
                                         Đã giao hàng thành công
@@ -90,12 +93,23 @@
                                     <c:when test="${orderPage.orderStatusLabel eq 'Đang giao'}">
                                         Đang vận chuyển
                                     </c:when>
+                                    <c:when test="${orderPage.payment.online}">
+                                        Đã thanh toán &amp; xác nhận đơn hàng
+                                    </c:when>
                                     <c:otherwise>
                                         Đã xác nhận đơn hàng
                                     </c:otherwise>
                                 </c:choose>
                             </span>
                             <div class="order-receipt-actions no-print" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <c:if test="${orderPage.orderStatusLabel eq 'Đang chờ thanh toán' and orderPage.payment.online}">
+                                    <a href="${env}/checkout?orderId=${orderPage.orderId}"
+                                       class="order-pill-btn"
+                                       data-waiting-message="Đang mở lại trang thanh toán..."
+                                       style="display:inline-flex; align-items:center; gap:6px; text-decoration:none; background:#0f766e; color:#ffffff; border-color:#0f766e;">
+                                        <span>Tiếp tục thanh toán</span>
+                                    </a>
+                                </c:if>
                                 <a href="${env}/api/orders/${orderPage.orderId}/receipt.pdf"
                                    download="nike-direct-order-${orderPage.orderId}.pdf"
                                    id="downloadOrderReceiptPdfBtn"
@@ -208,21 +222,38 @@
                         <!-- Payment Section -->
                         <section class="order-right-section payment-section" aria-labelledby="headingPayment">
                             <h2 class="right-section-title" id="headingPayment">Thanh toán</h2>
-                            <div class="right-section-content payment-content-row">
-                                <c:choose>
-                                    <c:when test="${fn:containsIgnoreCase(orderPage.paymentMethodLabel, 'VNPAY')}">
-                                        <img src="${env}/images/Bank/VNPay.png" alt="VNPay" class="payment-brand-badge">
-                                        <span class="payment-method-text">Cổng thanh toán VNPay</span>
-                                    </c:when>
-                                    <c:when test="${fn:containsIgnoreCase(orderPage.paymentMethodLabel, 'CARD')}">
-                                        <img src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/brand-logos/visa.svg" alt="Visa" class="payment-brand-badge">
-                                        <span class="payment-method-text">Thẻ tín dụng / Ghi nợ</span>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <span class="cod-payment-badge">COD</span>
-                                        <span class="payment-method-text">Thanh toán khi nhận hàng</span>
-                                    </c:otherwise>
-                                </c:choose>
+                            <div class="right-section-content payment-content-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <c:choose>
+                                        <c:when test="${fn:containsIgnoreCase(orderPage.paymentMethodLabel, 'SEPAY')}">
+                                            <img src="${env}/images/logos/sepay.svg" alt="SePay VietQR" class="payment-brand-badge">
+                                            <span class="payment-method-text">Chuyển khoản VietQR (SePay)</span>
+                                        </c:when>
+                                        <c:when test="${fn:containsIgnoreCase(orderPage.paymentMethodLabel, 'VNPAY')}">
+                                            <img src="${env}/images/Bank/VNPay.png" alt="VNPay" class="payment-brand-badge">
+                                            <span class="payment-method-text">Cổng thanh toán VNPay</span>
+                                        </c:when>
+                                        <c:when test="${fn:containsIgnoreCase(orderPage.paymentMethodLabel, 'CARD')}">
+                                            <img src="${env}/images/logos/visa.svg" alt="Visa" class="payment-brand-badge">
+                                            <span class="payment-method-text">Thẻ tín dụng / Ghi nợ</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="cod-payment-badge">COD</span>
+                                            <span class="payment-method-text">Thanh toán khi nhận hàng</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
+                                <p style="margin:0; font-size:13px; color:#555555;">
+                                    <c:out value="${orderPage.payment.description}" />
+                                </p>
+                                <c:if test="${not empty orderPage.payment.txnRef}">
+                                    <p style="margin:0; font-size:12px; color:#707072;">
+                                        Mã GD: <strong><c:out value="${orderPage.payment.txnRef}" /></strong>
+                                        <c:if test="${not empty orderPage.payment.paymentTimeLabel}">
+                                            · <c:out value="${orderPage.payment.paymentTimeLabel}" />
+                                        </c:if>
+                                    </p>
+                                </c:if>
                             </div>
                         </section>
 

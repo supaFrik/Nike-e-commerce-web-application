@@ -3,8 +3,8 @@ package vn.demo.nike.features.order.service;
 import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.enums.ShippingMethod;
-import vn.demo.nike.infras.payment.vnpay.entity.PaymentTransaction;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.entity.PaymentTransaction;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
 
 /**
  * Shared display-label formatter for order, payment, shipping, and product statuses.
@@ -50,6 +50,7 @@ public final class OrderDisplayFormatter {
         return switch (paymentMethod) {
             case COD -> "COD";
             case VNPAY -> "VNPay";
+            case SEPAY -> "SePay";
             case CARD -> "Thẻ tín dụng / Ghi nợ";
             case PAYPAL -> "PayPal";
         };
@@ -62,6 +63,7 @@ public final class OrderDisplayFormatter {
         return switch (method) {
             case COD -> "Thanh toán khi nhận hàng (COD)";
             case VNPAY -> "Cổng thanh toán VNPay";
+            case SEPAY -> "Cổng thanh toán SePay";
             case CARD -> "Thẻ tín dụng / Ghi nợ";
             case PAYPAL -> "PayPal";
         };

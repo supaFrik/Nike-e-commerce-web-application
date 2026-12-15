@@ -9,7 +9,7 @@ import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.entity.OrderItem;
 import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.repository.OrderRepository;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
 
 import java.math.BigDecimal;
 import java.util.List;

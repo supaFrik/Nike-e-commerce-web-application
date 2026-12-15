@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.enums.ShippingMethod;
-import vn.demo.nike.infras.payment.vnpay.entity.PaymentTransaction;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus;
+import vn.demo.nike.infras.payment.common.entity.PaymentTransaction;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.enums.PaymentStatus;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

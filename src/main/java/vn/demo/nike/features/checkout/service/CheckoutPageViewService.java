@@ -11,6 +11,7 @@ import vn.demo.nike.features.catalog.cart.dto.response.CartSummaryResponse;
 import vn.demo.nike.features.catalog.cart.service.CartService;
 import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.entity.OrderItem;
+import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.enums.ShippingMethod;
 import vn.demo.nike.features.checkout.dto.response.CheckoutPageResponse;
 import vn.demo.nike.features.order.repository.OrderRepository;
@@ -29,9 +30,10 @@ public class CheckoutPageViewService {
     @Transactional
     public CheckoutPageResponse buildCheckoutPage(Long userId, Long orderId) {
         CartSummaryResponse cart = cartService.getCurrentCart();
-        Optional<Order> order = resolveCheckoutOrder(userId, orderId, cart.getItemCount() > 0);
+        Optional<Order> order = resolveCheckoutOrder(userId, orderId);
 
-        if (cart.getItemCount() == 0 && order.isPresent()) {
+        boolean resumableOrder = order.isPresent() && isUnpaidResumable(order.get());
+        if (resumableOrder) {
             cart = buildSummaryFromOrder(order.get());
         }
 
@@ -39,20 +41,25 @@ public class CheckoutPageViewService {
         return new CheckoutPageResponse(
                 cart,
                 checkoutOrder,
-                checkoutOrder != null ? checkoutOrder.getShippingMethod() : ShippingMethod.STANDARD,
+                resumableOrder ? checkoutOrder.getShippingMethod() : ShippingMethod.STANDARD,
                 cart.getItemCount() > 0,
-                checkoutOrder != null
+                resumableOrder
         );
     }
 
-    private Optional<Order> resolveCheckoutOrder(Long userId, Long orderId, boolean hasCartItems) {
-        if (orderId != null) {
-            return orderRepository.findByIdAndUser_Id(orderId, userId);
+    public boolean isUnpaidResumable(Order order) {
+        if (order == null || order.getOrderStatus() == null) {
+            return false;
         }
-        if (hasCartItems) {
+        return order.getOrderStatus() == OrderStatus.PENDING_PAYMENT
+                || order.getOrderStatus() == OrderStatus.PAYMENT_FAILED;
+    }
+
+    private Optional<Order> resolveCheckoutOrder(Long userId, Long orderId) {
+        if (orderId == null) {
             return Optional.empty();
         }
-        return orderRepository.findTopByUser_IdOrderByCreateDateDesc(userId);
+        return orderRepository.findByIdAndUser_Id(orderId, userId);
     }
 
     private CartSummaryResponse buildSummaryFromOrder(Order order) {

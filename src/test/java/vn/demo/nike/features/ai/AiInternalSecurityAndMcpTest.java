@@ -20,8 +20,8 @@ import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.enums.ShippingMethod;
 import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.features.user.repository.UserRepository;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
-import vn.demo.nike.infras.payment.vnpay.repository.PaymentTransactionRepository;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.repository.PaymentTransactionRepository;
 
 import java.math.BigDecimal;
 import java.util.List;

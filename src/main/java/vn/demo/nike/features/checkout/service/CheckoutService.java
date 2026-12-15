@@ -25,7 +25,7 @@ import vn.demo.nike.features.checkout.exception.InvalidCheckoutRequestException;
 import vn.demo.nike.features.checkout.exception.UnauthenticatedCheckoutException;
 import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.features.order.enums.OrderStatus;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
 import vn.demo.nike.shared.util.StringUtil;
 
 import java.math.BigDecimal;
@@ -93,6 +93,11 @@ public class CheckoutService {
 
         try {
             PaymentMethod method = PaymentMethod.valueOf(request.getPaymentMethod().trim().toUpperCase());
+            if (method == PaymentMethod.CARD || method == PaymentMethod.PAYPAL) {
+                throw new InvalidCheckoutRequestException(
+                        "Phương thức thanh toán này hiện đang bảo trì. Vui lòng chọn Chuyển khoản VietQR (SePay), VNPay hoặc COD."
+                );
+            }
             if (codOnlyMaintenance && method != PaymentMethod.COD) {
                 throw new InvalidCheckoutRequestException(
                         "Các cổng thanh toán trực tuyến đang bảo trì nâng cấp. Vui lòng chọn Thanh toán khi nhận hàng (COD)."
@@ -110,7 +115,7 @@ public class CheckoutService {
                 .filter(quantity -> quantity != null)
                 .mapToInt(Integer::intValue)
                 .sum();
-        boolean paymentRequired = order.getPaymentMethod() == PaymentMethod.VNPAY;
+        boolean paymentRequired = order.getPaymentMethod() == PaymentMethod.VNPAY || order.getPaymentMethod() == PaymentMethod.SEPAY;
         return new CheckoutInitiationResponse(
                 order.getId(),
                 itemCount,

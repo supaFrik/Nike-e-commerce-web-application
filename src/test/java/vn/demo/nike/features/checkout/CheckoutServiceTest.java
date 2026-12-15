@@ -29,7 +29,7 @@ import vn.demo.nike.features.user.entity.User;
 import vn.demo.nike.features.user.repository.AddressRepository;
 import vn.demo.nike.features.user.repository.UserRepository;
 import vn.demo.nike.features.user.request.CurrentUserProvider;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;

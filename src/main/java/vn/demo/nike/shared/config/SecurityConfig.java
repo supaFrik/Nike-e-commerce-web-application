@@ -115,6 +115,7 @@ public class SecurityConfig {
     @Order(4)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/webhooks/sepay"))
                 .authorizeHttpRequests(auth -> auth.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.INCLUDE, DispatcherType.ERROR).permitAll()
 
                         .requestMatchers("/", "/contact", "/login", "/register", "/signup", "/search", "/favourites", "/wishlist", "/api/auth/lookup", "/api/auth/signup-verification-code", "/api/auth/forgot-password/code", "/api/auth/forgot-password/reset", "/api/auth/check-duplicate", "/api/v1/auth/verification-codes", "/api/v1/auth/availability", "/api/ai/chat/**", "/api/ai/feedback", "/api/ai/widget-config", "/error", "/favicon.ico", "/products/**", "/product-detail", "/api/products/search", "/api/v1/products/**", "/api/payments/vnpay/return", "/api/payments/vnpay/ipn", "/css/**", "/js/**", "/images/**", "/videos/**", "/fonts/**", "/static/**", "/assets/**", "/uploads/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
@@ -125,6 +126,7 @@ public class SecurityConfig {
                                 "/actuator/metrics/**",
                                 "/actuator/prometheus").permitAll()
 
+                        .requestMatchers("/api/webhooks/sepay").permitAll()
                         .requestMatchers("/admin/contacts", "/admin/api/contacts/**", "/admin/ai/hitl", "/admin/ai/kpis", "/admin/ai/settings", "/admin/api/ai/**", "/admin/api/export/**", "/admin/api/notifications/**").hasAnyRole("SUPPORT", "MANAGER", "ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/coupons/admin/**").hasRole("ADMIN")

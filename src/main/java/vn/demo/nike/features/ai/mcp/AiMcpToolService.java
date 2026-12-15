@@ -21,8 +21,8 @@ import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.features.user.entity.User;
 import vn.demo.nike.features.user.repository.UserRepository;
-import vn.demo.nike.infras.payment.vnpay.entity.PaymentTransaction;
-import vn.demo.nike.infras.payment.vnpay.repository.PaymentTransactionRepository;
+import vn.demo.nike.infras.payment.common.entity.PaymentTransaction;
+import vn.demo.nike.infras.payment.common.repository.PaymentTransactionRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

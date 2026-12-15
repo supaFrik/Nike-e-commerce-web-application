@@ -1,4 +1,4 @@
-package vn.demo.nike.infras.payment.vnpay.enums;
+package vn.demo.nike.infras.payment.common.enums;
 
 public enum PaymentStatus {
     INIT,

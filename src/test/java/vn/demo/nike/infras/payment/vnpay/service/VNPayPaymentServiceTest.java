@@ -14,10 +14,10 @@ import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.features.user.entity.User;
 import vn.demo.nike.infras.payment.vnpay.config.VNPayProperties;
 import vn.demo.nike.infras.payment.vnpay.dto.VNPayIpnResponse;
-import vn.demo.nike.infras.payment.vnpay.entity.PaymentTransaction;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentMethod;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus;
-import vn.demo.nike.infras.payment.vnpay.repository.PaymentTransactionRepository;
+import vn.demo.nike.infras.payment.common.entity.PaymentTransaction;
+import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
+import vn.demo.nike.infras.payment.common.enums.PaymentStatus;
+import vn.demo.nike.infras.payment.common.repository.PaymentTransactionRepository;
 
 import java.math.BigDecimal;
 import java.util.HashMap;

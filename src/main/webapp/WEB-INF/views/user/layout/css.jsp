@@ -11,5 +11,6 @@
 
 <link rel="stylesheet" href="${env}/css/customer/components/wishlist.css?v=nike20261202a">
 <link rel="stylesheet" href="${env}/css/common/toast.css">
+<link rel="stylesheet" href="${env}/css/common/waiting-overlay.css">
 
 <!-- Self-hosted Official Nike WOFF2 typography loaded via nike-fonts.css -->

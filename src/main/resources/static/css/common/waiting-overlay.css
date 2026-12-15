@@ -1,0 +1,18 @@
+/* Global Full-Screen Gray Waiting Overlay */
+.page-waiting-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    background: rgba(17, 17, 17, 0.35);
+    cursor: wait;
+    user-select: none;
+}
+
+.page-waiting-overlay.is-visible {
+    display: block;
+}
+
+body.is-waiting-locked {
+    overflow: hidden;
+}

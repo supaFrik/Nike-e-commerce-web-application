@@ -2,7 +2,7 @@ package vn.demo.nike.infras.payment.vnpay.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import vn.demo.nike.infras.payment.vnpay.enums.PaymentStatus;
+import vn.demo.nike.infras.payment.common.enums.PaymentStatus;
 
 @Getter
 @AllArgsConstructor

@@ -23,7 +23,7 @@ import vn.demo.nike.features.coupon.exception.CouponNotFoundException;
 import vn.demo.nike.features.coupon.exception.InvalidCouponException;
 import vn.demo.nike.features.order.exception.InvalidOrderStateException;
 import vn.demo.nike.features.order.exception.OrderIdAndUserIdNotFoundException;
-import vn.demo.nike.infras.payment.vnpay.exception.InvalidPaymentMethodException;
+import vn.demo.nike.infras.payment.common.exception.InvalidPaymentMethodException;
 import vn.demo.nike.infras.payment.vnpay.exception.InvalidTxnRefNumber;
 import vn.demo.nike.shared.dto.ErrorResponse;
 
