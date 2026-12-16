@@ -12,6 +12,7 @@ import vn.demo.nike.features.checkout.dto.response.CheckoutPageResponse;
 import vn.demo.nike.features.checkout.service.CheckoutPageViewService;
 import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.entity.OrderItem;
+import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.enums.ShippingMethod;
 import vn.demo.nike.features.order.repository.OrderRepository;
 
@@ -81,7 +82,7 @@ public class CheckoutPageViewServiceTest {
     }
 
     @Test
-    void shouldFallbackToMostRecentOrderWhenCartEmptyAndNoOrderId() {
+    void shouldNotFallbackToOldOrderWhenCartEmptyAndNoOrderId() {
         CartSummaryResponse response = new CartSummaryResponse(
                 List.of(), 0,
                 BigDecimal.ZERO,
@@ -90,20 +91,14 @@ public class CheckoutPageViewServiceTest {
         );
         when(cartService.getCurrentCart()).thenReturn(response);
 
-        Order recentOrder = buildOrderWithItems(
-                BigDecimal.valueOf(300),
-                BigDecimal.valueOf(20),
-                BigDecimal.ZERO,
-                BigDecimal.valueOf(310)
-        );
-
-        when(orderRepository.findTopByUser_IdOrderByCreateDateDesc(1L)).thenReturn(Optional.of(recentOrder));
-
         CheckoutPageResponse result = checkoutPageViewService.buildCheckoutPage(1L, null);
 
         assertNotNull(result.getCart());
-        assertTrue(result.isOrderAccessible());
-        assertEquals(recentOrder, result.getOrder());
+        assertEquals(0, result.getCart().getItemCount());
+        assertFalse(result.isOrderAccessible());
+        assertFalse(result.isHasItems());
+        assertNull(result.getOrder());
+        verify(orderRepository, never()).findTopByUser_IdOrderByCreateDateDesc(anyLong());
         verify(orderRepository, never()).findByIdAndUser_Id(anyLong(), anyLong());
     }
 
@@ -117,15 +112,41 @@ public class CheckoutPageViewServiceTest {
         );
 
         when(cartService.getCurrentCart()).thenReturn(response);
-        when(orderRepository.findTopByUser_IdOrderByCreateDateDesc(1L)).thenReturn(Optional.empty());
+        when(orderRepository.findByIdAndUser_Id(99L, 1L)).thenReturn(Optional.empty());
 
-        CheckoutPageResponse result = checkoutPageViewService.buildCheckoutPage(1L, null);
+        CheckoutPageResponse result = checkoutPageViewService.buildCheckoutPage(1L, 99L);
 
         assertNotNull(result.getCart());
         assertEquals(0, result.getCart().getItemCount());
         assertFalse(result.isOrderAccessible());
         assertFalse(result.isHasItems());
         assertNull(result.getOrder());
+    }
+
+    @Test
+    void shouldNotAllowResumingAlreadyPaidOrder() {
+        CartSummaryResponse response = new CartSummaryResponse(
+                List.of(), 0,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO
+        );
+        when(cartService.getCurrentCart()).thenReturn(response);
+
+        Order paidOrder = buildOrderWithItems(
+                BigDecimal.valueOf(300),
+                BigDecimal.valueOf(20),
+                BigDecimal.ZERO,
+                BigDecimal.valueOf(320)
+        );
+        paidOrder.setOrderStatus(OrderStatus.PROCESSING);
+        when(orderRepository.findByIdAndUser_Id(99L, 1L)).thenReturn(Optional.of(paidOrder));
+
+        CheckoutPageResponse result = checkoutPageViewService.buildCheckoutPage(1L, 99L);
+
+        assertFalse(result.isOrderAccessible());
+        assertFalse(result.isHasItems());
+        assertEquals(paidOrder, result.getOrder());
     }
 
     private Order buildOrderWithItems(BigDecimal subtotal, BigDecimal shipping, BigDecimal discount, BigDecimal total) {
