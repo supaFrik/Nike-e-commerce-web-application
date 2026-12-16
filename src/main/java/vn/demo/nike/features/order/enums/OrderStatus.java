@@ -7,5 +7,16 @@ public enum OrderStatus {
     PROCESSING,
     SHIPPING,
     DELIVERED,
-    CANCELLED
+    CANCELLED;
+
+    public boolean isPaid() {
+        return this == PAID
+                || this == PROCESSING
+                || this == SHIPPING
+                || this == DELIVERED;
+    }
+
+    public boolean isUnpaidResumable() {
+        return this == PENDING_PAYMENT || this == PAYMENT_FAILED;
+    }
 }

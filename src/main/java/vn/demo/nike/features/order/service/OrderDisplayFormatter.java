@@ -44,29 +44,11 @@ public final class OrderDisplayFormatter {
     }
 
     public static String formatCustomerPaymentMethod(PaymentMethod paymentMethod) {
-        if (paymentMethod == null) {
-            return "Unknown";
-        }
-        return switch (paymentMethod) {
-            case COD -> "COD";
-            case VNPAY -> "VNPay";
-            case SEPAY -> "SePay";
-            case CARD -> "Thẻ tín dụng / Ghi nợ";
-            case PAYPAL -> "PayPal";
-        };
+        return paymentMethod == null ? "Unknown" : paymentMethod.getCustomerLabel();
     }
 
     public static String formatAdminPaymentMethod(PaymentMethod method) {
-        if (method == null) {
-            return "COD";
-        }
-        return switch (method) {
-            case COD -> "Thanh toán khi nhận hàng (COD)";
-            case VNPAY -> "Cổng thanh toán VNPay";
-            case SEPAY -> "Cổng thanh toán SePay";
-            case CARD -> "Thẻ tín dụng / Ghi nợ";
-            case PAYPAL -> "PayPal";
-        };
+        return method == null ? "COD" : method.getAdminLabel();
     }
 
     public static String formatAdminShippingMethod(ShippingMethod method) {

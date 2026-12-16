@@ -112,20 +112,17 @@ public class OrderPageViewService {
 
     private boolean isOrderPaid(Order order) {
         OrderStatus status = order.getOrderStatus();
-        return status == OrderStatus.PAID
-                || status == OrderStatus.PROCESSING
-                || status == OrderStatus.SHIPPING
-                || status == OrderStatus.DELIVERED;
+        return status != null && status.isPaid();
+    }
+
+    private boolean isOnlinePayment(Order order) {
+        return order.getPaymentMethod() != null && order.getPaymentMethod().requiresOnlinePayment();
     }
 
     private String resolveProviderLabel(PaymentMethod method) {
-        if (method == PaymentMethod.SEPAY) {
-            return "SePay VietQR";
-        }
-        if (method == PaymentMethod.VNPAY) {
-            return "VNPay";
-        }
-        return OrderDisplayFormatter.formatCustomerPaymentMethod(method);
+        return method == null
+                ? OrderDisplayFormatter.formatCustomerPaymentMethod(null)
+                : method.getProviderDisplayLabel();
     }
 
     private List<OrderTimelineStepView> buildTimeline(Order order) {
@@ -212,8 +209,7 @@ public class OrderPageViewService {
     }
 
     private OrderPaymentView buildPayment(Order order, PaymentTransaction paymentTransaction) {
-        boolean online = order.getPaymentMethod() == PaymentMethod.VNPAY
-                || order.getPaymentMethod() == PaymentMethod.SEPAY;
+        boolean online = isOnlinePayment(order);
         return OrderPaymentView.builder()
                 .online(online)
                 .providerLabel(online ? resolveProviderLabel(order.getPaymentMethod()) : null)
@@ -243,8 +239,9 @@ public class OrderPageViewService {
     }
 
     private List<OrderActionView> buildActions(Order order) {
-        boolean unpaidOnline = (order.getPaymentMethod() == PaymentMethod.SEPAY || order.getPaymentMethod() == PaymentMethod.VNPAY)
-                && (order.getOrderStatus() == OrderStatus.PENDING_PAYMENT || order.getOrderStatus() == OrderStatus.PAYMENT_FAILED);
+        boolean unpaidOnline = isOnlinePayment(order)
+                && order.getOrderStatus() != null
+                && order.getOrderStatus().isUnpaidResumable();
         return List.of(
                 OrderActionView.builder()
                         .label(unpaidOnline ? "Tiếp tục thanh toán" : "Theo dõi đơn hàng")

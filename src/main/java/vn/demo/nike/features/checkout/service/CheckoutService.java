@@ -1,6 +1,6 @@
 package vn.demo.nike.features.checkout.service;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +25,7 @@ import vn.demo.nike.features.checkout.exception.InvalidCheckoutRequestException;
 import vn.demo.nike.features.checkout.exception.UnauthenticatedCheckoutException;
 import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.features.order.enums.OrderStatus;
+import vn.demo.nike.features.order.service.OrderPricingCalculator;
 import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
 import vn.demo.nike.shared.util.StringUtil;
 
@@ -33,10 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class CheckoutService {
-
-    private static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("5000000");
 
     private final CartItemRepository cartItemRepository;
     private final ProductInventoryService productInventoryService;
@@ -44,9 +42,44 @@ public class CheckoutService {
     private final UserRepository userRepository;
     private final CurrentUserProvider currentUserProvider;
     private final AddressRepository addressRepository;
+    private final OrderPricingCalculator orderPricingCalculator;
 
     @Value("${app.payment.cod-only-maintenance:false}")
     private boolean codOnlyMaintenance;
+
+    @Autowired
+    public CheckoutService(CartItemRepository cartItemRepository,
+                           ProductInventoryService productInventoryService,
+                           OrderRepository orderRepository,
+                           UserRepository userRepository,
+                           CurrentUserProvider currentUserProvider,
+                           AddressRepository addressRepository,
+                           OrderPricingCalculator orderPricingCalculator) {
+        this.cartItemRepository = cartItemRepository;
+        this.productInventoryService = productInventoryService;
+        this.orderRepository = orderRepository;
+        this.userRepository = userRepository;
+        this.currentUserProvider = currentUserProvider;
+        this.addressRepository = addressRepository;
+        this.orderPricingCalculator = orderPricingCalculator;
+    }
+
+    public CheckoutService(CartItemRepository cartItemRepository,
+                           ProductInventoryService productInventoryService,
+                           OrderRepository orderRepository,
+                           UserRepository userRepository,
+                           CurrentUserProvider currentUserProvider,
+                           AddressRepository addressRepository) {
+        this(
+                cartItemRepository,
+                productInventoryService,
+                orderRepository,
+                userRepository,
+                currentUserProvider,
+                addressRepository,
+                new OrderPricingCalculator()
+        );
+    }
 
     @Transactional
     public CheckoutInitiationResponse placeOrder(PlaceCheckoutRequest request) {
@@ -83,7 +116,7 @@ public class CheckoutService {
     }
 
     private boolean shouldFinalizeCartImmediately(PaymentMethod paymentMethod) {
-        return paymentMethod == PaymentMethod.COD || paymentMethod == PaymentMethod.CARD || paymentMethod == PaymentMethod.PAYPAL;
+        return paymentMethod.finalizesImmediatelyAtCheckout();
     }
 
     private PaymentMethod resolvePaymentMethod(PlaceCheckoutRequest request) {
@@ -93,12 +126,12 @@ public class CheckoutService {
 
         try {
             PaymentMethod method = PaymentMethod.valueOf(request.getPaymentMethod().trim().toUpperCase());
-            if (method == PaymentMethod.CARD || method == PaymentMethod.PAYPAL) {
+            if (method.isUnderMaintenance()) {
                 throw new InvalidCheckoutRequestException(
                         "Phương thức thanh toán này hiện đang bảo trì. Vui lòng chọn Chuyển khoản VietQR (SePay), VNPay hoặc COD."
                 );
             }
-            if (codOnlyMaintenance && method != PaymentMethod.COD) {
+            if (codOnlyMaintenance && method.requiresOnlinePayment()) {
                 throw new InvalidCheckoutRequestException(
                         "Các cổng thanh toán trực tuyến đang bảo trì nâng cấp. Vui lòng chọn Thanh toán khi nhận hàng (COD)."
                 );
@@ -115,7 +148,7 @@ public class CheckoutService {
                 .filter(quantity -> quantity != null)
                 .mapToInt(Integer::intValue)
                 .sum();
-        boolean paymentRequired = order.getPaymentMethod() == PaymentMethod.VNPAY || order.getPaymentMethod() == PaymentMethod.SEPAY;
+        boolean paymentRequired = order.getPaymentMethod() != null && order.getPaymentMethod().requiresOnlinePayment();
         return new CheckoutInitiationResponse(
                 order.getId(),
                 itemCount,
@@ -284,14 +317,13 @@ public class CheckoutService {
             throw new InvalidCheckoutRequestException("Invalid discount");
         }
 
-        BigDecimal baseShippingCost = shippingMethod.getCost() == null ? BigDecimal.ZERO : shippingMethod.getCost();
-        BigDecimal shippingCost = (shippingMethod == ShippingMethod.STANDARD && subtotal.compareTo(FREE_SHIPPING_THRESHOLD) >= 0)
-                ? BigDecimal.ZERO
-                : baseShippingCost;
+        OrderPricingCalculator.PricingBreakdown pricing = orderPricingCalculator.calculatePricing(
+                shippingMethod,
+                subtotal,
+                discount
+        );
 
-        BigDecimal total = subtotal.add(shippingCost).subtract(discount);
-
-        if (total.compareTo(BigDecimal.ZERO) < 0) {
+        if (pricing.total().compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidCheckoutRequestException("Total amount cannot be negative");
         }
 
@@ -306,10 +338,10 @@ public class CheckoutService {
         order.setShippingProvince(shippingAddress.getProvince());
         order.setShippingPostalCode(shippingAddress.getPostalCode());
         order.setShippingCountry(shippingAddress.getCountry());
-        order.setShippingCost(shippingCost);
+        order.setShippingCost(pricing.shippingCost());
         order.setDiscount(discount);
         order.setSubtotal(subtotal);
-        order.setTotal(total);
+        order.setTotal(pricing.total());
         order.setPaymentMethod(paymentMethod);
         order.setOrderStatus(resolveInitialOrderStatus(paymentMethod));
 
@@ -317,10 +349,9 @@ public class CheckoutService {
     }
 
     private OrderStatus resolveInitialOrderStatus(PaymentMethod paymentMethod) {
-        if (paymentMethod == PaymentMethod.COD || paymentMethod == PaymentMethod.CARD || paymentMethod == PaymentMethod.PAYPAL) {
-            return OrderStatus.PROCESSING;
-        }
-        return OrderStatus.PENDING_PAYMENT;
+        return paymentMethod.finalizesImmediatelyAtCheckout()
+                ? OrderStatus.PROCESSING
+                : OrderStatus.PENDING_PAYMENT;
     }
 
     private void attachOrderItems(Order order, List<CheckoutItemSnapshot> snapshots) {

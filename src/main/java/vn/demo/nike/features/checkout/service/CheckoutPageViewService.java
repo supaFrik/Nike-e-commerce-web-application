@@ -11,7 +11,6 @@ import vn.demo.nike.features.catalog.cart.dto.response.CartSummaryResponse;
 import vn.demo.nike.features.catalog.cart.service.CartService;
 import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.entity.OrderItem;
-import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.enums.ShippingMethod;
 import vn.demo.nike.features.checkout.dto.response.CheckoutPageResponse;
 import vn.demo.nike.features.order.repository.OrderRepository;
@@ -51,8 +50,7 @@ public class CheckoutPageViewService {
         if (order == null || order.getOrderStatus() == null) {
             return false;
         }
-        return order.getOrderStatus() == OrderStatus.PENDING_PAYMENT
-                || order.getOrderStatus() == OrderStatus.PAYMENT_FAILED;
+        return order.getOrderStatus().isUnpaidResumable();
     }
 
     private Optional<Order> resolveCheckoutOrder(Long userId, Long orderId) {
