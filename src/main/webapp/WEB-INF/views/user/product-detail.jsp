@@ -417,7 +417,7 @@
                              role="region"
                              aria-labelledby="delivery-returns-toggle"
                              hidden>
-                            <p>Đơn hàng từ 5,000,000₫ trở lên được miễn phí vận chuyển tiêu chuẩn.</p>
+                            <p>Đơn hàng từ 1,500,000₫ trở lên được miễn phí vận chuyển tiêu chuẩn.</p>
                             <p>Giao tiêu chuẩn trong 4-5 ngày làm việc</p>
                             <p>Giao nhanh trong 2-4 ngày làm việc</p>
                             <p>Đơn hàng được xử lý và giao từ Thứ Hai đến Thứ Sáu (không bao gồm ngày lễ)</p>

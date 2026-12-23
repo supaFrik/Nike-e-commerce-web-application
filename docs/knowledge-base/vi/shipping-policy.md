@@ -13,5 +13,5 @@ version: "1.0"
   - Các tỉnh thành khác: 2–5 ngày làm việc.
 - **Phí vận chuyển:**
   - Miễn phí vận chuyển tiêu chuẩn cho đơn hàng từ 1.500.000 VND trở lên.
-  - Đơn hàng dưới 1.500.000 VND: phí vận chuyển tiêu chuẩn 30.000 VND, giao nhanh 50.000 VND.
+  - Đơn hàng dưới 1.500.000 VND: phí tiêu chuẩn 30.000 VND, giao nhanh 50.000 VND, nhận tại cửa hàng 0 VND.
 - **Theo dõi đơn hàng:** Mã vận đơn và đơn vị vận chuyển được cập nhật ngay khi đơn chuyển trạng thái `SHIPPING`. Khách hàng đã đăng nhập có thể kiểm tra trực tiếp trạng thái đơn trong mục Đơn hàng hoặc hỏi trợ lý VietWear.

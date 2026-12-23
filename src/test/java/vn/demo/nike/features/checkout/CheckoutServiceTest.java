@@ -20,6 +20,9 @@ import vn.demo.nike.features.checkout.dto.response.CheckoutInitiationResponse;
 import vn.demo.nike.features.checkout.exception.InvalidCheckoutRequestException;
 import vn.demo.nike.features.checkout.exception.UnauthenticatedCheckoutException;
 import vn.demo.nike.features.checkout.service.CheckoutService;
+import vn.demo.nike.features.coupon.dto.response.CouponCalculationResponse;
+import vn.demo.nike.features.coupon.exception.InvalidCouponException;
+import vn.demo.nike.features.coupon.service.CouponService;
 import vn.demo.nike.features.order.entity.Order;
 import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.enums.ShippingMethod;
@@ -48,6 +51,7 @@ public class CheckoutServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private CurrentUserProvider currentUserProvider;
     @Mock private AddressRepository addressRepository;
+    @Mock private CouponService couponService;
     private CheckoutService checkoutService;
 
     @BeforeEach
@@ -58,7 +62,9 @@ public class CheckoutServiceTest {
                 orderRepository,
                 userRepository,
                 currentUserProvider,
-                addressRepository
+                addressRepository,
+                new vn.demo.nike.features.order.service.OrderPricingCalculator(),
+                couponService
         );
     }
 
@@ -410,9 +416,70 @@ public class CheckoutServiceTest {
         CheckoutInitiationResponse res = checkoutService.placeOrder(req);
         ArgumentCaptor<Order> cap = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).save(cap.capture());
-        // subtotal 260, shipping STANDARD 5000, total 5260
+        // subtotal 260, shipping STANDARD 30000, total 30260
         assertEquals(0, new BigDecimal("260").compareTo(cap.getValue().getSubtotal()));
-        assertEquals(0, new BigDecimal("5260").compareTo(cap.getValue().getTotal()));
+        assertEquals(0, new BigDecimal("30260").compareTo(cap.getValue().getTotal()));
+    }
+
+    @Test void shouldApplyAndPersistCouponDiscount() {
+        PlaceCheckoutRequest req = createValidRequest();
+        req.setCouponCode("SAVE10");
+        long userId = 1L;
+        User u = userWithId(userId);
+        Address addr = savedAddress(userId);
+        CartItem ci = cartItemWithVariant(u, 99L, 1, 10, true, BigDecimal.valueOf(1000000), null);
+        stubAuthAndAddress(userId);
+        when(addressRepository.findByUser_IdAndPrimaryAddressTrue(userId)).thenReturn(Optional.of(addr));
+        when(cartItemRepository.findByUser_Id(userId)).thenReturn(List.of(ci));
+        when(productVariantRepository.findByIdForUpdate(99L)).thenReturn(Optional.of(ci.getVariant()));
+        when(couponService.applyCoupon(any())).thenReturn(new CouponCalculationResponse("SAVE10", new BigDecimal("100000"), new BigDecimal("900000"), "ok"));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> { Order o = inv.getArgument(0); o.setId(100L); return o; });
+
+        checkoutService.placeOrder(req);
+
+        ArgumentCaptor<Order> cap = ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).save(cap.capture());
+        assertEquals("SAVE10", cap.getValue().getCouponCode());
+        assertEquals(new BigDecimal("100000"), cap.getValue().getDiscount());
+        verify(couponService).markCouponAsUsed("SAVE10");
+    }
+
+    @Test void shouldRejectInvalidCoupon() {
+        PlaceCheckoutRequest req = createValidRequest();
+        req.setCouponCode("BAD");
+        long userId = 1L;
+        User u = userWithId(userId);
+        Address addr = savedAddress(userId);
+        CartItem ci = cartItemWithVariant(u, 99L, 1, 10, true, BigDecimal.valueOf(1000000), null);
+        stubAuthAndAddress(userId);
+        when(addressRepository.findByUser_IdAndPrimaryAddressTrue(userId)).thenReturn(Optional.of(addr));
+        when(cartItemRepository.findByUser_Id(userId)).thenReturn(List.of(ci));
+        when(productVariantRepository.findByIdForUpdate(99L)).thenReturn(Optional.of(ci.getVariant()));
+        when(couponService.applyCoupon(any())).thenThrow(new InvalidCouponException("Coupon is invalid!"));
+
+        assertThrows(InvalidCouponException.class, () -> checkoutService.placeOrder(req));
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test void shouldKeepBlankCouponAtZeroDiscount() {
+        PlaceCheckoutRequest req = createValidRequest();
+        req.setCouponCode("  ");
+        long userId = 1L;
+        User u = userWithId(userId);
+        Address addr = savedAddress(userId);
+        CartItem ci = cartItemWithVariant(u, 99L, 1, 10, true, BigDecimal.valueOf(100), null);
+        stubAuthAndAddress(userId);
+        when(addressRepository.findByUser_IdAndPrimaryAddressTrue(userId)).thenReturn(Optional.of(addr));
+        when(cartItemRepository.findByUser_Id(userId)).thenReturn(List.of(ci));
+        when(productVariantRepository.findByIdForUpdate(99L)).thenReturn(Optional.of(ci.getVariant()));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> { Order o = inv.getArgument(0); o.setId(100L); return o; });
+
+        checkoutService.placeOrder(req);
+
+        ArgumentCaptor<Order> cap = ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).save(cap.capture());
+        assertEquals(BigDecimal.ZERO, cap.getValue().getDiscount());
+        verifyNoInteractions(couponService);
     }
 
     @Test void shouldCreateOrderSuccessfully() {

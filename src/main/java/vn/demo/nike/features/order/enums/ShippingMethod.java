@@ -10,8 +10,8 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 public enum ShippingMethod {
-    STANDARD(BigDecimal.valueOf(5000), "Standard Shipping", "Delivers in 3-5 business days", 3, 5),
-    EXPRESS(BigDecimal.valueOf(15000), "Express Shipping", "Delivers in 1-2 business days", 1, 2),
+    STANDARD(BigDecimal.valueOf(30000), "Standard Shipping", "Delivers in 3-5 business days", 3, 5),
+    EXPRESS(BigDecimal.valueOf(50000), "Express Shipping", "Delivers in 1-2 business days", 1, 2),
     PICKUP(BigDecimal.ZERO, "In-Store Pickup", "Pickup today at selected store", 0, 1);
 
     private final BigDecimal cost;

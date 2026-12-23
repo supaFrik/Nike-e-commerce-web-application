@@ -13,4 +13,5 @@ version: "1.0"
 - **Quy trình hoàn tiền:**
   - Đơn thanh toán COD: hoàn chuyển khoản ngân hàng trong 3–5 ngày làm việc sau khi kho xác nhận nhận lại hàng.
   - Đơn thanh toán VNPay: hoàn về tài khoản/thẻ gốc trong 5–7 ngày làm việc.
-  - Các yêu cầu hoàn tiền từ **500.000 VND trở lên** hoặc đơn đã xác nhận (`CONFIRMED`) cần quản lý VietWear phê duyệt trước khi xử lý.
+  - Các yêu cầu hoàn tiền từ **500.000 VND trở lên** hoặc đơn ở trạng thái `PAID`, `PROCESSING` hoặc `SHIPPING` cần quản lý VietWear phê duyệt trước khi xử lý.
+- **Phương thức thanh toán:** COD, VNPay và SePay (chuyển khoản ngân hàng VietQR).

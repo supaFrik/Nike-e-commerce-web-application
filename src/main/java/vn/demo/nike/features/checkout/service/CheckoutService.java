@@ -23,6 +23,9 @@ import vn.demo.nike.features.checkout.dto.request.PlaceCheckoutRequest;
 import vn.demo.nike.features.checkout.dto.response.CheckoutInitiationResponse;
 import vn.demo.nike.features.checkout.exception.InvalidCheckoutRequestException;
 import vn.demo.nike.features.checkout.exception.UnauthenticatedCheckoutException;
+import vn.demo.nike.features.coupon.dto.request.ApplyCouponRequest;
+import vn.demo.nike.features.coupon.dto.response.CouponCalculationResponse;
+import vn.demo.nike.features.coupon.service.CouponService;
 import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.features.order.enums.OrderStatus;
 import vn.demo.nike.features.order.service.OrderPricingCalculator;
@@ -43,6 +46,7 @@ public class CheckoutService {
     private final CurrentUserProvider currentUserProvider;
     private final AddressRepository addressRepository;
     private final OrderPricingCalculator orderPricingCalculator;
+    private final CouponService couponService;
 
     @Value("${app.payment.cod-only-maintenance:false}")
     private boolean codOnlyMaintenance;
@@ -54,7 +58,8 @@ public class CheckoutService {
                            UserRepository userRepository,
                            CurrentUserProvider currentUserProvider,
                            AddressRepository addressRepository,
-                           OrderPricingCalculator orderPricingCalculator) {
+                           OrderPricingCalculator orderPricingCalculator,
+                           CouponService couponService) {
         this.cartItemRepository = cartItemRepository;
         this.productInventoryService = productInventoryService;
         this.orderRepository = orderRepository;
@@ -62,6 +67,7 @@ public class CheckoutService {
         this.currentUserProvider = currentUserProvider;
         this.addressRepository = addressRepository;
         this.orderPricingCalculator = orderPricingCalculator;
+        this.couponService = couponService;
     }
 
     public CheckoutService(CartItemRepository cartItemRepository,
@@ -77,7 +83,8 @@ public class CheckoutService {
                 userRepository,
                 currentUserProvider,
                 addressRepository,
-                new OrderPricingCalculator()
+                new OrderPricingCalculator(),
+                null
         );
     }
 
@@ -97,8 +104,11 @@ public class CheckoutService {
         BigDecimal subtotal = calculateSubtotal(snapshots);
 
         PaymentMethod paymentMethod = resolvePaymentMethod(request);
+        CouponCalculationResponse couponCalculation = calculateCoupon(request.getCouponCode(), subtotal);
+        BigDecimal discount = couponCalculation != null ? couponCalculation.discountAmount() : BigDecimal.ZERO;
 
-        Order order = createOrder(user, shippingMethod, shippingAddress, subtotal, BigDecimal.ZERO, paymentMethod);
+        Order order = createOrder(user, shippingMethod, shippingAddress, subtotal, discount, paymentMethod);
+        order.setCouponCode(couponCalculation != null ? couponCalculation.code() : null);
 
         attachOrderItems(order, snapshots);
 
@@ -108,11 +118,25 @@ public class CheckoutService {
 
         Order savedOrder = orderRepository.save(order);
 
+        if (couponCalculation != null && couponService != null) {
+            couponService.markCouponAsUsed(couponCalculation.code());
+        }
+
         if (shouldFinalizeCartImmediately(paymentMethod)) {
             clearCart(cartItems);
         }
 
         return handleCheckoutCompletion(savedOrder, snapshots);
+    }
+
+    private CouponCalculationResponse calculateCoupon(String couponCode, BigDecimal subtotal) {
+        if (StringUtil.isBlank(couponCode)) {
+            return null;
+        }
+        if (couponService == null) {
+            throw new InvalidCheckoutRequestException("Coupon service is unavailable");
+        }
+        return couponService.applyCoupon(new ApplyCouponRequest(couponCode.trim(), subtotal));
     }
 
     private boolean shouldFinalizeCartImmediately(PaymentMethod paymentMethod) {

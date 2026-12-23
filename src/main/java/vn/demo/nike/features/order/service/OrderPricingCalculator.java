@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @Component
 public class OrderPricingCalculator {
 
-    public static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("5000000");
+    public static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("1500000");
 
     public BigDecimal calculateShippingCost(ShippingMethod shippingMethod, BigDecimal subtotal) {
         if (shippingMethod == null) {

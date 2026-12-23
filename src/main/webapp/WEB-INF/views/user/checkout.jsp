@@ -581,7 +581,7 @@
 
                         <div class="summary-total-row">
                             <span class="row-label">Vận chuyển</span>
-                            <c:set var="effectiveShippingCost" value="${(selectedShippingMethod != null && selectedShippingMethod.name() == 'STANDARD' && cart.subtotal >= 5000000) ? 0 : (selectedShippingMethod != null ? selectedShippingMethod.cost : 250000)}" />
+                            <c:set var="effectiveShippingCost" value="${(selectedShippingMethod != null && selectedShippingMethod.name() == 'STANDARD' && cart.subtotal >= 1500000) ? 0 : (selectedShippingMethod != null ? selectedShippingMethod.cost : 30000)}" />
                             <span class="row-value" id="shippingCostDisplay">
                                 <c:choose>
                                     <c:when test="${effectiveShippingCost == 0}">Miễn phí</c:when>
@@ -594,16 +594,16 @@
                         <div class="free-shipping-threshold-box">
                             <span class="threshold-notice" id="freeShippingNotice">
                                 <c:choose>
-                                    <c:when test="${cart.subtotal >= 5000000}">
+                                    <c:when test="${cart.subtotal >= 1500000}">
                                         Bạn đã được Miễn phí vận chuyển!
                                     </c:when>
                                     <c:otherwise>
-                                        Mua thêm <fmt:formatNumber value="${5000000 - cart.subtotal}" pattern="#,##0"/>₫ để được Miễn phí vận chuyển!
+                                        Mua thêm <fmt:formatNumber value="${1500000 - cart.subtotal}" pattern="#,##0"/>₫ để được Miễn phí vận chuyển!
                                     </c:otherwise>
                                 </c:choose>
                             </span>
                             <div class="threshold-progress-bar">
-                                <div class="threshold-fill" style="width: ${cart.subtotal >= 5000000 ? '100%' : (cart.subtotal * 100 / 5000000)}%;"></div>
+                                <div class="threshold-fill" style="width: ${cart.subtotal >= 1500000 ? '100%' : (cart.subtotal * 100 / 1500000)}%;"></div>
                             </div>
                         </div>
 

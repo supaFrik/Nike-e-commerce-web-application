@@ -21,7 +21,7 @@ class OrderPricingCalculatorTest {
     void calculateShippingCost_standardBelowThresholdChargesStandardFee() {
         BigDecimal cost = calculator.calculateShippingCost(
                 ShippingMethod.STANDARD,
-                new BigDecimal("4999999")
+                new BigDecimal("1499999")
         );
         assertEquals(0, ShippingMethod.STANDARD.getCost().compareTo(cost));
     }
@@ -29,7 +29,7 @@ class OrderPricingCalculatorTest {
     @Test
     void calculateShippingCost_standardAtOrAboveThresholdIsFree() {
         assertEquals(0, BigDecimal.ZERO.compareTo(
-                calculator.calculateShippingCost(ShippingMethod.STANDARD, new BigDecimal("5000000"))
+                calculator.calculateShippingCost(ShippingMethod.STANDARD, new BigDecimal("1500000"))
         ));
         assertEquals(0, BigDecimal.ZERO.compareTo(
                 calculator.calculateShippingCost(ShippingMethod.STANDARD, new BigDecimal("7500000"))
@@ -63,9 +63,9 @@ class OrderPricingCalculatorTest {
         );
 
         assertEquals(0, new BigDecimal("100000").compareTo(breakdown.subtotal()));
-        assertEquals(0, new BigDecimal("5000").compareTo(breakdown.shippingCost()));
+        assertEquals(0, new BigDecimal("30000").compareTo(breakdown.shippingCost()));
         assertEquals(0, new BigDecimal("200000").compareTo(breakdown.discount()));
-        assertEquals(0, new BigDecimal("-95000").compareTo(breakdown.total()));
+        assertEquals(0, new BigDecimal("-70000").compareTo(breakdown.total()));
     }
 
     @Test

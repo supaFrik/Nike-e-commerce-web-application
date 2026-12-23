@@ -26,7 +26,7 @@
 <div class="nike-cart-promo-banner">
     <div class="container text-center">
         <span class="promo-banner-text">
-            <strong>FREE DELIVERY</strong> Applies to orders of 5.000.000₫ or more. <a href="javascript:void(0)" class="promo-details-link">View details</a>
+            <strong>FREE DELIVERY</strong> Applies to orders of 1.500.000₫ or more. <a href="javascript:void(0)" class="promo-details-link">View details</a>
         </span>
     </div>
 </div>
@@ -202,7 +202,7 @@
                             <div class="free-shipping-bar">
                                 <div class="free-shipping-fill" id="freeShippingFill" style="width: 100%;"></div>
                             </div>
-                            <span class="free-shipping-goal" id="freeShippingGoal">5.000.000₫</span>
+                            <span class="free-shipping-goal" id="freeShippingGoal">1.500.000₫</span>
                         </div>
                     </div>
 
