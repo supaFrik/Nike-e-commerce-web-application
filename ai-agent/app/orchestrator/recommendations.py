@@ -210,6 +210,7 @@ class RecommendationIntent:
     search_query: str
     category: str | None
     max_price: int | None
+    size: str | None = None
     wants_shoes: bool = True
 
 
@@ -233,6 +234,11 @@ def _extract_max_price(lowered: str) -> int | None:
     if m2:
         return int(m2.group(1))
     return None
+
+
+def _extract_size(lowered: str) -> str | None:
+    match = re.search(r"\bsize\s*(\d{2})\b", lowered)
+    return match.group(1) if match else None
 
 
 def detect_recommendation_intent(message: str) -> RecommendationIntent | None:
@@ -274,6 +280,7 @@ def detect_recommendation_intent(message: str) -> RecommendationIntent | None:
         search_query=search_query,
         category=_extract_category(lowered),
         max_price=_extract_max_price(lowered),
+        size=_extract_size(lowered),
         wants_shoes=has_shoe_word or matched_profile.key in ("football", "running", "basketball", "tennis", "skateboarding"),
     )
 

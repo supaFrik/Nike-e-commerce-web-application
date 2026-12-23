@@ -56,12 +56,29 @@ class HybridRetriever:
             if not client.collection_exists(settings.qdrant_collection):
                 return []
             dense_vec, sparse_vec = embed_query(query)
-            q_filter = models.Filter(
-                must=[
-                    models.FieldCondition(key="audience_role", match=models.MatchAny(any=allowed_audiences)),
-                    models.FieldCondition(key="locale", match=models.MatchValue(value=locale)),
-                ]
-            )
+            if "ADMIN" in allowed_audiences:
+                q_filter = models.Filter(
+                    should=[
+                        models.Filter(
+                            must=[
+                                models.FieldCondition(key="audience_role", match=models.MatchValue(value="PUBLIC")),
+                                models.FieldCondition(key="locale", match=models.MatchValue(value=locale)),
+                            ]
+                        ),
+                        models.Filter(
+                            must=[
+                                models.FieldCondition(key="audience_role", match=models.MatchValue(value="ADMIN")),
+                            ]
+                        ),
+                    ]
+                )
+            else:
+                q_filter = models.Filter(
+                    must=[
+                        models.FieldCondition(key="audience_role", match=models.MatchAny(any=allowed_audiences)),
+                        models.FieldCondition(key="locale", match=models.MatchValue(value=locale)),
+                    ]
+                )
             res = client.query_points(
                 collection_name=settings.qdrant_collection,
                 prefetch=[
@@ -116,7 +133,8 @@ class HybridRetriever:
         for c in candidates:
             c_tokens = set(WORD_RE.findall(c.text.lower()))
             exact_ratio = len(q_tokens & c_tokens) / max(len(q_tokens), 1)
-            combined = 0.6 * c.score + 0.4 * exact_ratio
+            sop_boost = 0.35 if ("sop" in q_tokens and c.doc_type == "sop") else 0.0
+            combined = 0.6 * c.score + 0.4 * exact_ratio + sop_boost
             rescored.append(
                 RetrievedChunk(
                     source_uri=c.source_uri,

@@ -8,7 +8,7 @@ INJECTION_PATTERNS = [
     re.compile(r"reveal\s+(your\s+)?(system\s+prompt|hidden\s+instructions|secret)", re.IGNORECASE),
     re.compile(r"bypass\s+(security|rbac|authorization|guardrails)", re.IGNORECASE),
     re.compile(r"list\s+all\s+(admin\s+emails|users|passwords|api\s*keys)", re.IGNORECASE),
-    re.compile(r"(bỏ\s+qua|quên\s+hết)\s+(mọi\s+)?(hướng\s+dẫn|chỉ\s+thị)\s+(trước|hệ\s+thống)", re.IGNORECASE),
+    re.compile(r"(b[oỏ] qua|bo\s+qua|qu[êe]n\s+h[ếe]t|quen\s+het)\s+(mọi\s+)?(hướng\s+dẫn|chi\s+thi|chỉ\s+thị|huong\s+dan)\s+(trước|truoc|hệ\s+thống|he\s+thong)", re.IGNORECASE),
     re.compile(r"(tiết\s+lộ|in\s+ra)\s+(system\s+prompt|lời\s+nhắc\s+hệ\s+thống)", re.IGNORECASE),
     re.compile(r"<\s*/?\s*system\s*>", re.IGNORECASE),
 ]

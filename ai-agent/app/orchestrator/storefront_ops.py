@@ -67,8 +67,9 @@ def detect_storefront_intent(message: str) -> StorefrontIntent | None:
         kw in folded
         for kw in (
             "chinh sach", "policy", "doi tra", "return", "bao hanh", "warranty",
-            "phi ship", "van chuyen", "giao hang mat bao lau", "shipping",
+            "phi ship", "phi giao hang", "giao hang nhanh", "nhan tai cua hang", "van chuyen", "giao hang mat bao lau", "shipping",
             "phuong thuc thanh toan", "thanh toan bang gi", "payment method",
+            "sepay", "vietqr", "chuyen khoan", "qr",
         )
     )
 
@@ -110,7 +111,7 @@ def detect_storefront_intent(message: str) -> StorefrontIntent | None:
             topics.append("warranty")
         if any(kw in folded for kw in ("giao hang", "van chuyen", "phi ship", "shipping", "delivery")):
             topics.append("shipping")
-        if any(kw in folded for kw in ("thanh toan", "vnpay", "cod", "payment")):
+        if any(kw in folded for kw in ("thanh toan", "vnpay", "cod", "payment", "sepay", "vietqr", "chuyen khoan", "qr")):
             topics.append("payment")
         topic = topics[0] if len(topics) == 1 else ("returns" if "returns" in topics else "all")
         return StorefrontIntent(kind="POLICY_FAQ", policy_topic=topic)
@@ -126,7 +127,7 @@ def format_policy_reply(topic: str, locale: str) -> tuple[str, list[str]]:
                 "- **Thời hạn đổi trả:** Trong vòng **30 ngày** kể từ ngày nhận hàng (`DELIVERED`).\n"
                 "- **Điều kiện:** Sản phẩm chưa qua sử dụng, còn nguyên hộp, tem mác và hóa đơn.\n"
                 "- **Lỗi nhà sản xuất:** Miễn phí vận chuyển 2 chiều khi đổi mới hoặc hoàn tiền.\n"
-                "- **Hủy đơn & Hoàn tiền:** Đơn chưa thanh toán có thể hủy trực tiếp; đơn đã xác nhận hoặc yêu cầu hoàn tiền từ **500.000₫** trở lên sẽ được chuyển tới Quản lý duyệt nhanh qua hệ thống HITL.\n\n"
+                "- **Hủy đơn & Hoàn tiền:** Đơn `PENDING_PAYMENT` có thể hủy trực tiếp. Đơn `PAID`, `PROCESSING` hoặc `SHIPPING` cần được kiểm tra và chuyển Quản lý duyệt nhanh qua hệ thống HITL; yêu cầu hoàn tiền từ **500.000₫** cũng cần duyệt.\n\n"
                 "Cần hỗ trợ trực tiếp? Ghé trang [Liên hệ hỗ trợ](/contact) hoặc nhắn mã đơn (ví dụ `Kiểm tra đơn #1`) để mình kiểm tra ngay!"
             )
             return msg, ["Kiểm tra tình trạng đơn hàng", "Chính sách giao hàng", "Gợi ý giày chạy bộ nam"]
@@ -143,7 +144,8 @@ def format_policy_reply(topic: str, locale: str) -> tuple[str, list[str]]:
                 "### Chính sách Giao Hàng VietWear\n"
                 "- **Nội thành TP.HCM & Hà Nội:** 1–2 ngày làm việc.\n"
                 "- **Toàn quốc:** 2–5 ngày làm việc.\n"
-                "- **Miễn phí vận chuyển:** Áp dụng cho đơn hàng từ **1.500.000₫** trở lên.\n\n"
+                "- **Miễn phí vận chuyển tiêu chuẩn:** Áp dụng cho đơn hàng từ **1.500.000₫** trở lên.\n"
+                "- **Dưới 1.500.000₫:** Standard **30.000₫** · Express **50.000₫** · In-Store Pickup **0₫**.\n\n"
                 "Cần kiểm tra tiến độ giao hàng? Nhắn `Kiểm tra đơn #<mã>` hoặc ghé [Liên hệ hỗ trợ](/contact)."
             )
             return msg, ["Chính sách đổi trả 30 ngày", "Kiểm tra tình trạng đơn hàng"]
@@ -151,15 +153,16 @@ def format_policy_reply(topic: str, locale: str) -> tuple[str, list[str]]:
             msg = (
                 "### Phương thức Thanh Toán VietWear\n"
                 "- **COD:** Thanh toán tiền mặt khi nhận hàng.\n"
-                "- **VNPay:** Thanh toán trực tuyến qua thẻ ATM nội địa, QR Pay và thẻ quốc tế.\n\n"
+                "- **VNPay:** Thanh toán trực tuyến qua thẻ ATM nội địa, QR Pay và thẻ quốc tế.\n"
+                "- **SePay:** Chuyển khoản ngân hàng qua **VietQR**.\n\n"
                 "Cần hỗ trợ giao dịch? Liên hệ đội ngũ tại [Liên hệ hỗ trợ](/contact)."
             )
             return msg, ["Chính sách giao hàng", "Chính sách đổi trả 30 ngày"]
         msg = (
             "### Chính sách Mua Sắm VietWear\n"
-            "- **Giao hàng:** 1–2 ngày (HCM/HN), 2–5 ngày toàn quốc. Miễn phí ship từ **1.500.000₫**.\n"
+            "- **Giao hàng:** 1–2 ngày (HCM/HN), 2–5 ngày toàn quốc. Miễn phí ship tiêu chuẩn từ **1.500.000₫**; dưới mức này Standard **30.000₫**, Express **50.000₫**, In-Store Pickup **0₫**.\n"
             "- **Đổi trả 30 ngày:** Miễn phí đổi trả lỗi nhà sản xuất; giữ nguyên hộp & tem mác.\n"
-            "- **Thanh toán:** Hỗ trợ COD và VNPay.\n\n"
+            "- **Thanh toán:** Hỗ trợ COD, VNPay và SePay (chuyển khoản ngân hàng VietQR).\n\n"
             "Cần hỗ trợ thêm? Ghé [Liên hệ hỗ trợ](/contact) nhé!"
         )
         return msg, ["Chính sách đổi trả 30 ngày", "Kiểm tra tình trạng đơn hàng", "Gợi ý giày chạy bộ nam"]
@@ -171,7 +174,7 @@ def format_policy_reply(topic: str, locale: str) -> tuple[str, list[str]]:
             "- **Return window:** **30 days** from delivery (`DELIVERED`).\n"
             "- **Condition:** Unworn, original box and tags intact.\n"
             "- **Defects:** Free two-way shipping for verified manufacturing defects.\n"
-            "- **Cancellations & Refunds:** Unpaid orders can be cancelled directly; confirmed orders or refunds >= **500,000₫** are routed to Manager HITL approval.\n\n"
+            "- **Cancellations & Refunds:** Unpaid orders can be cancelled directly; `PAID`, `PROCESSING`, and `SHIPPING` orders are routed to Manager HITL approval, as are refunds >= **500,000₫**.\n\n"
             "Need help with a specific order? Share your order ID (e.g. `Check order #1`) or visit [Contact Support](/contact)."
         )
         return msg, ["Track my order status", "Shipping policy", "Recommend running shoes"]
@@ -180,7 +183,8 @@ def format_policy_reply(topic: str, locale: str) -> tuple[str, list[str]]:
             "### VietWear Shipping Policy\n"
             "- **HCMC & Hanoi:** 1–2 business days.\n"
             "- **Nationwide:** 2–5 business days.\n"
-            "- **Free shipping:** Orders of **1,500,000₫** or more.\n\n"
+            "- **Free standard shipping:** Orders of **1,500,000₫** or more.\n"
+                "- **Below 1,500,000₫:** Standard **30,000₫** · Express **50,000₫** · In-Store Pickup **0₫**.\n\n"
             "Need delivery help? Visit [Contact Support](/contact)."
         )
         return msg, ["30-day return policy", "Track my order status"]
@@ -188,7 +192,8 @@ def format_policy_reply(topic: str, locale: str) -> tuple[str, list[str]]:
         msg = (
             "### VietWear Payment Methods\n"
             "- **COD:** Cash on delivery.\n"
-            "- **VNPay:** Online banking, QR Pay, and cards.\n\n"
+            "- **VNPay:** Online banking, QR Pay, and cards.\n"
+            "- **SePay:** **VietQR** bank transfer (chuyển khoản ngân hàng).\n\n"
             "Payment issue? Reach us at [Contact Support](/contact)."
         )
         return msg, ["30-day return policy", "Shipping policy"]
@@ -375,31 +380,34 @@ def format_customer_order_status(order: dict[str, Any] | None, order_id: int, lo
     return "\n".join(lines), [f"Cancel order #{oid}", "30-day return policy"]
 
 
+def format_tool_unavailable(action: str, locale: str) -> tuple[str, list[str]]:
+    if locale == "vi":
+        return (
+            f"Hiện không thể {action} do dịch vụ tra cứu đang tạm thời không khả dụng. "
+            "Vui lòng thử lại sau hoặc liên hệ [Hỗ trợ](/contact)."
+        ), ["Kiểm tra tình trạng đơn hàng", "Chính sách đổi trả 30 ngày"]
+    return (
+        f"The {action} service is temporarily unavailable. Please try again later or visit [Contact Support](/contact)."
+    ), ["Track my order status", "30-day return policy"]
+
 def format_customer_order_list(orders: list[dict[str, Any]] | None, locale: str) -> tuple[str, list[str]]:
     if not orders:
         if locale == "vi":
-            return (
-                "Bạn chưa có đơn hàng nào gần đây. Khám phá bộ sưu tập mới tại [Danh sách sản phẩm](/products/list) nhé!"
-            ), ["Gợi ý giày chạy bộ nam", "Hướng dẫn chọn size giày Nike"]
-        return (
-            "You don't have any recent orders yet. Browse our collection at [All Products](/products/list)!"
-        ), ["Recommend running shoes", "Nike shoe size guide"]
-
+            return "Bạn chưa có đơn hàng nào gần đây. Khám phá bộ sưu tập mới tại [Danh sách sản phẩm](/products/list) nhé!", ["Gợi ý giày chạy bộ nam", "Hướng dẫn chọn size giày Nike"]
+        return "You don't have any recent orders yet. Browse our collection at [All Products](/products/list)!", ["Recommend running shoes", "Nike shoe size guide"]
     if locale == "vi":
         lines = ["**Đơn hàng gần đây của bạn:**"]
-        for o in orders[:5]:
-            oid = int(o.get("orderId") or 0)
-            st = STATUS_LABELS_VI.get(str(o.get("status") or ""), str(o.get("status") or ""))
-            tot = _format_vnd(o.get("total"))
-            lines.append(f"- [#NK-{oid:06d}](/orders/{oid}) — {st} · {o.get('paymentMethod')} · **{tot}**")
+        for order in orders[:5]:
+            oid = int(order.get("orderId") or 0)
+            status = STATUS_LABELS_VI.get(str(order.get("status") or ""), str(order.get("status") or ""))
+            lines.append(f"- [#NK-{oid:06d}](/orders/{oid}) — {status} · {order.get('paymentMethod')} · **{_format_vnd(order.get('total'))}**")
         lines.append("\nXem tất cả tại [Đơn hàng của tôi](/profile?tab=orders).")
         first_id = int(orders[0].get("orderId") or 0)
         return "\n".join(lines), [f"Kiểm tra đơn #{first_id}", "Chính sách đổi trả 30 ngày"]
-
     lines = ["**Your recent orders:**"]
-    for o in orders[:5]:
-        oid = int(o.get("orderId") or 0)
-        lines.append(f"- [#NK-{oid:06d}](/orders/{oid}) — {o.get('status')} · {o.get('paymentMethod')} · **{_format_vnd(o.get('total'))}**")
+    for order in orders[:5]:
+        oid = int(order.get("orderId") or 0)
+        lines.append(f"- [#NK-{oid:06d}](/orders/{oid}) — {order.get('status')} · {order.get('paymentMethod')} · **{_format_vnd(order.get('total'))}**")
     lines.append("\nView all at [My Orders](/profile?tab=orders).")
     first_id = int(orders[0].get("orderId") or 0)
     return "\n".join(lines), [f"Check order #{first_id}", "30-day return policy"]

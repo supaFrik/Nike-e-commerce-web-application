@@ -152,8 +152,23 @@ def detect_admin_ops_intents(message: str) -> list[AdminOpsIntent]:
             )
         )
 
+    is_sop_or_policy = any(
+        kw in folded
+        for kw in (
+            "sop",
+            "quy trinh",
+            "chinh sach",
+            "policy",
+            "escalation",
+            "state machine",
+            "hoan tien trong bao lau",
+            "doi tra",
+            "return window",
+        )
+    )
+
     # 5. Revenue & Executive KPIs
-    has_revenue = any(
+    has_explicit_kpi = any(
         kw in folded
         for kw in (
             "doanh thu",
@@ -164,9 +179,9 @@ def detect_admin_ops_intents(message: str) -> list[AdminOpsIntent]:
             "ai csat",
             "tong quan kinh doanh",
             "tinh hinh kinh doanh",
-            "hitl",
         )
     )
+    has_revenue = has_explicit_kpi or ("hitl" in folded and not is_sop_or_policy)
     if has_revenue:
         intents.append(
             AdminOpsIntent(
@@ -197,11 +212,7 @@ def detect_admin_ops_intents(message: str) -> list[AdminOpsIntent]:
             "bi huy",
         )
     ) or folded.endswith("don")
-    is_policy_question = any(
-        kw in folded
-        for kw in ("chinh sach", "policy", "hoan tien trong bao lau", "doi tra", "return window")
-    )
-    if has_order_kw and not is_policy_question:
+    if has_order_kw and not is_sop_or_policy:
         args: dict[str, Any] = {"limit": 8}
         label_vi = "Tổng hợp đơn hàng"
         label_en = "Orders summary"
@@ -378,9 +389,15 @@ def _format_order_stats(
 def _format_revenue_kpi(data: dict[str, Any], locale: str) -> tuple[str, list[str]]:
     net_rev = _format_vnd(data.get("netRevenueVnd"))
     total_orders = int(data.get("totalOrders") or 0)
-    hitl_pending = int(data.get("pendingHitlCount") or 0)
-    depletion = int(data.get("depletionWatchlistCount") or 0)
-    csat = data.get("aiCsatPercent")
+    raw_hitl = data.get("hitlPending") if data.get("hitlPending") is not None else data.get("pendingHitlCount")
+    hitl_pending = int(raw_hitl or 0)
+    if "fewLeftProducts" in data or "outOfStockProducts" in data:
+        depletion = int(data.get("fewLeftProducts") or 0) + int(data.get("outOfStockProducts") or 0)
+    else:
+        depletion = int(data.get("depletionWatchlistCount") or 0)
+    csat = data.get("csatPercent") if data.get("csatPercent") is not None else data.get("aiCsatPercent")
+    if csat is not None and data.get("totalFeedback") == 0:
+        csat = None
     csat_str = f"{float(csat):.1f}%" if csat is not None else "N/A"
 
     if locale == "vi":

@@ -65,3 +65,48 @@ def test_formats_cod_orders_with_admin_links():
     assert "12.500.000₫" in reply
     assert "/admin/order/11" in reply
     assert len(suggestions) == 3
+
+
+def test_sop_question_with_hitl_does_not_route_to_revenue_kpi():
+    from app.orchestrator.admin_ops import detect_admin_ops_intents
+
+    assert detect_admin_ops_intents("What is the internal admin SOP for refunds and HITL approvals?") == []
+    assert detect_admin_ops_intents("Tra cứu quy trình hoàn tiền SOP") == []
+    # Explicit HITL queue count still routes to REVENUE_KPI
+    hitl_intents = detect_admin_ops_intents("Có bao nhiêu yêu cầu HITL chờ duyệt?")
+    assert any(i.kind == "REVENUE_KPI" for i in hitl_intents)
+
+
+def test_formats_revenue_kpi_with_java_dto_fields():
+    intent = detect_admin_ops_intent("Tóm tắt tình hình đơn hàng và doanh thu gần đây")
+    assert intent is not None
+    reply, _ = format_admin_ops_reply(
+        intent,
+        {
+            "netRevenueVnd": 29007583,
+            "totalOrders": 18,
+            "hitlPending": 1,
+            "fewLeftProducts": 2,
+            "outOfStockProducts": 1,
+            "csatPercent": 100.0,
+            "totalFeedback": 9,
+        },
+        locale="vi",
+    )
+    assert "**1 yêu cầu**" in reply
+    assert "**100.0%**" in reply
+    assert "**3 SKU**" in reply
+
+
+def test_admin_rag_fallback_surfaces_retrieved_sop_snippet():
+    from app.orchestrator.agent import VietWearAgentOrchestrator
+
+    ans = VietWearAgentOrchestrator._rag_fallback_answer(
+        "en",
+        "# VietWear Internal Operations SOP\n- Refunds >= 500,000 VND require MANAGER or ADMIN review.",
+        "en/internal-sop.md",
+        channel="admin",
+    )
+    assert "Refunds >= 500,000 VND" in ans
+    assert "Source:" not in ans
+    assert "Direct RAG retrieval mode" not in ans
