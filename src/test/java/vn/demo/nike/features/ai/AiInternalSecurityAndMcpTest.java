@@ -22,6 +22,8 @@ import vn.demo.nike.features.order.repository.OrderRepository;
 import vn.demo.nike.features.user.repository.UserRepository;
 import vn.demo.nike.infras.payment.common.enums.PaymentMethod;
 import vn.demo.nike.infras.payment.common.repository.PaymentTransactionRepository;
+import vn.demo.nike.shared.exception.GlobalExceptionHandler;
+import vn.demo.nike.shared.dto.ErrorResponse;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -97,6 +99,13 @@ class AiInternalSecurityAndMcpTest {
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
 
+    @Test
+    void responseStatusExceptionPreservesHttpStatus() {
+        GlobalExceptionHandler handler = new GlobalExceptionHandler();
+        var response = handler.responseStatusException(new ResponseStatusException(HttpStatus.CONFLICT, "stale"));
+        assertEquals(409, response.getStatusCode().value());
+        assertEquals("stale", response.getBody().message());
+    }
     @Test
     void adminCanReadAnyOrderStatus() {
         OrderRepository orderRepo = mock(OrderRepository.class);

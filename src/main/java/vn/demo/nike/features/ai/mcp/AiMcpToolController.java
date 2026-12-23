@@ -67,6 +67,7 @@ public class AiMcpToolController {
                         Map.of("type", "object", "properties", Map.of(
                                 "query", Map.of("type", "string"),
                                 "category", Map.of("type", "string"),
+                                "size", Map.of("type", "string"),
                                 "maxPrice", Map.of("type", "number"),
                                 "limit", Map.of("type", "integer")
                         ))),

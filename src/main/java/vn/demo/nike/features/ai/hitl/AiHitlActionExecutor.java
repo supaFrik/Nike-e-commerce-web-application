@@ -87,6 +87,10 @@ public class AiHitlActionExecutor {
         if (ticket.getActionType() == HitlActionType.CANCEL_ORDER && ticket.getTargetOrderId() != null) {
             Order order = orderRepository.findWithDetailsById(ticket.getTargetOrderId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Target order not found"));
+            if (order.getOrderStatus() == OrderStatus.CANCELLED || order.getOrderStatus() == OrderStatus.DELIVERED) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Order cannot be cancelled in state " + order.getOrderStatus());
+            }
             cancelOrderAndRestoreStock(order);
             return HitlStatus.EXECUTED;
         }

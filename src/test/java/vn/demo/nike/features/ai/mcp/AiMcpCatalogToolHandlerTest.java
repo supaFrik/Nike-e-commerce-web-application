@@ -95,6 +95,39 @@ class AiMcpCatalogToolHandlerTest {
     }
 
     @Test
+    void searchProductsHonorsSizeOnlyForActiveInStockVariants() {
+        ProductRepository productRepo = mock(ProductRepository.class);
+        AiMcpCatalogToolHandler handler = new AiMcpCatalogToolHandler(productRepo, mock(CouponRepository.class));
+        Product matching = buildProduct(8L, "Pegasus", "Nam", "Running", new BigDecimal("2000000"), null, ProductStatus.ACTIVE,
+                List.of(buildColor("Black", null, null, List.of(
+                        buildVariant(81L, "P-42", "EU 42", 3, true),
+                        buildVariant(82L, "P-41", "41", 5, false)))));
+        Product inactiveOnly = buildProduct(9L, "Inactive", "Nam", "Running", new BigDecimal("2000000"), null, ProductStatus.ACTIVE,
+                List.of(buildColor("Red", null, null, List.of(buildVariant(91L, "I-42", "42", 4, false)))));
+        when(productRepo.findAll()).thenReturn(List.of(matching, inactiveOnly));
+
+        List<ProductSummaryDto> results = handler.searchProducts(new SearchProductsRequest(null, null, "42", null, 10));
+
+        assertEquals(List.of(8L), results.stream().map(ProductSummaryDto::id).toList());
+    }
+
+    @Test
+    void productDetailHidesInactiveVariantsAndNormalizesEuSize() {
+        ProductRepository productRepo = mock(ProductRepository.class);
+        AiMcpCatalogToolHandler handler = new AiMcpCatalogToolHandler(productRepo, mock(CouponRepository.class));
+        Product product = buildProduct(10L, "Dunk", "Unisex", "Lifestyle", new BigDecimal("2000000"), null, ProductStatus.ACTIVE,
+                List.of(buildColor("White", null, null, List.of(
+                        buildVariant(101L, "D-42", "EU 42", 2, true),
+                        buildVariant(102L, "D-43", "43", 2, false)))));
+        when(productRepo.findWithMatrixById(10L)).thenReturn(Optional.of(product));
+
+        ProductDetailDto detail = handler.checkVariantStock(new CheckStockRequest(10L, null, "42"));
+
+        assertEquals(1, detail.variants().size());
+        assertEquals("D-42", detail.variants().get(0).sku());
+        assertTrue(detail.variants().get(0).active());
+    }
+    @Test
     void validateCouponHandlesValidAndInvalidRules() {
         CouponRepository couponRepo = mock(CouponRepository.class);
         AiMcpCatalogToolHandler handler = new AiMcpCatalogToolHandler(mock(ProductRepository.class), couponRepo);

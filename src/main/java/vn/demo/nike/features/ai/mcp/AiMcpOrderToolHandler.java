@@ -40,7 +40,7 @@ public class AiMcpOrderToolHandler {
 
     public List<PaymentStatusDto> getPaymentStatus(Long orderId, Long callerUserId, boolean isAdmin) {
         // Reuses owner-isolated order verification (uniform 404 + audit log on mismatch)
-        ownershipGuard.loadAuthorizedOrder(orderId, callerUserId, isAdmin, "get_order_status");
+        ownershipGuard.loadAuthorizedOrder(orderId, callerUserId, isAdmin, "get_payment_status");
         List<PaymentTransaction> txns = paymentTransactionRepository.findByOrder_IdOrderByCreateDateDesc(orderId);
         return txns.stream()
                 .map(tx -> new PaymentStatusDto(

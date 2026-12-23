@@ -245,6 +245,25 @@ public class AiHitlService {
             String retrievedEvidence,
             String proposedPayload
     ) {
+        if (actionType == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Action type is required");
+        }
+        boolean staff = isStaffRole(requesterRole);
+        if (actionType == HitlActionType.CANCEL_ORDER || actionType == HitlActionType.REFUND_ORDER) {
+            if (targetOrderId == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Target order is required");
+            }
+            loadAuthorizedOrder(targetOrderId, requesterUserId, requesterRole, staff, "create_hitl_ticket");
+        } else if (actionType == HitlActionType.ADJUST_STOCK) {
+            if (!staff) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Staff role is required for stock adjustments");
+            }
+            if (targetVariantId == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Target variant is required");
+            }
+            actionExecutor.requireVariant(targetVariantId, "Target variant not found");
+        }
+
         AiHitlTicket saved = ticketManager.createPendingTicket(
                 actionType,
                 requesterUserId,
@@ -296,6 +315,10 @@ public class AiHitlService {
         auditLogRecorder.record(reviewerUserId, reviewerRole, "hitl_reject", "REJECTED",
                 "ticket:" + ticketId, saved.getDecisionRationale());
         return ticketManager.toView(saved);
+    }
+
+    private boolean isStaffRole(String role) {
+        return "ROLE_SUPPORT".equals(role) || "ROLE_MANAGER".equals(role) || "ROLE_ADMIN".equals(role);
     }
 
     private Order loadAuthorizedOrder(

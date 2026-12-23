@@ -2,6 +2,7 @@ package vn.demo.nike.features.ai;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.server.ResponseStatusException;
 import vn.demo.nike.features.ai.hitl.*;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.repository.ProductVariantRepository;
@@ -21,6 +22,44 @@ import static org.mockito.Mockito.*;
 
 class AiPhase2HitlAndMutationsTest {
 
+    @Test
+    void genericTicketCreationEnforcesOrderOwnershipAndStaffStockRole() {
+        AiHitlTicketRepository ticketRepo = mock(AiHitlTicketRepository.class);
+        AiAuditLogRepository auditRepo = mock(AiAuditLogRepository.class);
+        OrderRepository orderRepo = mock(OrderRepository.class);
+        ProductVariantRepository variantRepo = mock(ProductVariantRepository.class);
+        AiHitlService service = new AiHitlService(ticketRepo, auditRepo, orderRepo, variantRepo, new ObjectMapper());
+        when(orderRepo.findByIdAndUser_Id(200L, 101L)).thenReturn(Optional.empty());
+        when(orderRepo.existsById(200L)).thenReturn(true);
+
+        ResponseStatusException mismatch = assertThrows(ResponseStatusException.class, () -> service.createEscalationTicket(
+                HitlActionType.CANCEL_ORDER, 101L, "ROLE_USER", 200L, null, null, "summary", null, "{}"));
+        assertEquals(404, mismatch.getStatusCode().value());
+
+        ResponseStatusException forbidden = assertThrows(ResponseStatusException.class, () -> service.createEscalationTicket(
+                HitlActionType.ADJUST_STOCK, 101L, "ROLE_USER", null, 55L, null, "summary", null, "{}"));
+        assertEquals(403, forbidden.getStatusCode().value());
+        verify(ticketRepo, never()).save(any());
+    }
+
+    @Test
+    void approvingStaleCancelTicketReturnsConflictWithoutRestoringStock() {
+        AiHitlTicketRepository ticketRepo = mock(AiHitlTicketRepository.class);
+        AiAuditLogRepository auditRepo = mock(AiAuditLogRepository.class);
+        OrderRepository orderRepo = mock(OrderRepository.class);
+        ProductVariantRepository variantRepo = mock(ProductVariantRepository.class);
+        AiHitlService service = new AiHitlService(ticketRepo, auditRepo, orderRepo, variantRepo, new ObjectMapper());
+        Order order = Order.builder().orderStatus(OrderStatus.DELIVERED).items(List.of()).build();
+        when(ticketRepo.findById(1L)).thenReturn(Optional.of(AiHitlTicket.builder()
+                .actionType(HitlActionType.CANCEL_ORDER).status(HitlStatus.PENDING_APPROVAL)
+                .targetOrderId(200L).requesterRole("ROLE_USER").conversationSummary("s").proposedPayload("{}").build()));
+        when(orderRepo.findWithDetailsById(200L)).thenReturn(Optional.of(order));
+
+        ResponseStatusException conflict = assertThrows(ResponseStatusException.class, () -> service.approveTicket(1L, 2L, "ROLE_MANAGER", "stale"));
+        assertEquals(409, conflict.getStatusCode().value());
+        verify(variantRepo, never()).findById(any());
+        verify(orderRepo, never()).save(any());
+    }
     @Test
     void pendingPaymentOrderAutoCancelsAndRestoresStock() {
         AiHitlTicketRepository ticketRepo = mock(AiHitlTicketRepository.class);

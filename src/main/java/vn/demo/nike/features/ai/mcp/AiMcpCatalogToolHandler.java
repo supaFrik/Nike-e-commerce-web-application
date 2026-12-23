@@ -44,6 +44,7 @@ public class AiMcpCatalogToolHandler {
                         || (p.getName() != null && p.getName().toLowerCase(Locale.ROOT).contains(q))
                         || (p.getType() != null && p.getType().toLowerCase(Locale.ROOT).contains(q)))
                 .filter(p -> matchesCategoryFilter(p, cat))
+                .filter(p -> matchesSizeFilter(p, req.size()))
                 .filter(p -> req.maxPrice() == null || effectivePrice(p).compareTo(req.maxPrice()) <= 0)
                 .sorted(Comparator.comparingInt(p -> categoryMatchRank(p, cat)))
                 .limit(limit)
@@ -136,6 +137,24 @@ public class AiMcpCatalogToolHandler {
         return pCat.contains(cat);
     }
 
+    private boolean matchesSizeFilter(Product product, String sizeFilter) {
+        if (sizeFilter == null || sizeFilter.isBlank()) return true;
+        String requested = normalizeSize(sizeFilter);
+        if (product.getColors() == null) return false;
+        return product.getColors().stream()
+                .filter(color -> color.getVariants() != null)
+                .flatMap(color -> color.getVariants().stream())
+                .anyMatch(v -> Boolean.TRUE.equals(v.getActive())
+                        && v.getStock() != null && v.getStock() > 0
+                        && normalizeSize(v.getSize()).equals(requested));
+    }
+
+    private String normalizeSize(String size) {
+        if (size == null) return "";
+        String normalized = size.trim().toLowerCase(Locale.ROOT);
+        return normalized.startsWith("eu ") ? normalized.substring(3).trim() : normalized;
+    }
+
     private int categoryMatchRank(Product p, String cat) {
         if (cat.isEmpty()) return 0;
         String pCat = normalizedCategoryName(p);
@@ -187,8 +206,10 @@ public class AiMcpCatalogToolHandler {
                 }
                 if (color.getVariants() != null) {
                     for (ProductVariant v : color.getVariants()) {
-                        if (!sf.isEmpty() && (v.getSize() == null
-                                || !v.getSize().toLowerCase(Locale.ROOT).equals(sf))) {
+                        if (!Boolean.TRUE.equals(v.getActive())) {
+                            continue;
+                        }
+                        if (!sf.isEmpty() && !normalizeSize(v.getSize()).equals(normalizeSize(sf))) {
                             continue;
                         }
                         variants.add(new VariantStockDto(
