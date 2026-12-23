@@ -186,6 +186,9 @@ jobs:
           }
 
           if check_health; then
+            echo "Re-ingesting knowledge base into Qdrant and invalidating stale AI cache..."
+            docker compose exec -T ai-agent python -m app.rag.ingest < /dev/null || echo "WARN: Qdrant KB re-ingest failed"
+            docker compose exec -T redis sh -c 'redis-cli --scan --pattern "vietwear:ai:*" | xargs -r redis-cli DEL' < /dev/null >/dev/null 2>&1 || true
             docker image prune -f >/dev/null 2>&1 || true
             docker compose ps
             echo "Deploy OK!"
