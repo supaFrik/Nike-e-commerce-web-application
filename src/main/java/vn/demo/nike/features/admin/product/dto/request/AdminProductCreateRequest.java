@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import vn.demo.nike.features.catalog.product.enums.ProductStatus;
+import vn.demo.nike.shared.validation.ValidModel3dUrl;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -34,6 +35,10 @@ public class AdminProductCreateRequest {
 
     @NotNull(message = "Product status is required")
     private ProductStatus productStatus;
+
+    @Size(max = 1024, message = "3D model URL must not exceed 1024 characters")
+    @ValidModel3dUrl
+    private String model3dUrl;
 
     @NotNull
     @NotEmpty(message = "Product must have at least one color")

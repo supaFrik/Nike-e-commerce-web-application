@@ -15,6 +15,7 @@ import vn.demo.nike.features.catalog.product.entity.ProductImage;
 import vn.demo.nike.features.catalog.product.entity.ProductVariant;
 import vn.demo.nike.features.catalog.product.enums.ProductStatus;
 import vn.demo.nike.shared.util.StringUtil;
+import vn.demo.nike.shared.validation.Model3dUrlValidator;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -35,6 +36,7 @@ public class ProductBuilderService {
         product.setSalePrice(request.getSalePrice());
         product.setProductStatus(request.getProductStatus());
         product.setCategory(category);
+        product.setModel3dUrl(Model3dUrlValidator.normalize(request.getModel3dUrl()));
     }
 
     void rebuildColorBlocks(Product product,

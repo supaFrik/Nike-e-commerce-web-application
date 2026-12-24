@@ -136,6 +136,28 @@
                         </div>
                     </section>
 
+                    <!-- 2b. Optional 3D Model URL Card -->
+                    <section class="av2-card" aria-labelledby="model3dCardTitle">
+                        <div class="av2-card-body">
+                            <div class="av2-card-header">
+                                <div>
+                                    <h2 class="av2-card-title" id="model3dCardTitle">Mô hình 3D (Tùy chọn)</h2>
+                                    <p class="av2-card-desc">Dán liên kết công khai định dạng .glb hoặc .gltf để hiển thị trình xem 3D trên gian hàng</p>
+                                </div>
+                            </div>
+
+                            <div class="av2-form-group">
+                                <label class="av2-label" for="productModel3dUrl">URL mô hình 3D</label>
+                                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                                    <input class="av2-input" id="productModel3dUrl" type="url" maxlength="1024" placeholder="https://cdn.example.com/models/product.glb" aria-describedby="productModel3dHint" style="flex:1 1 240px; min-width:0; font-family:var(--av2-font-mono);">
+                                    <a class="av2-btn av2-btn-outline av2-btn-sm" id="previewModel3dUrlLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Mở link</a>
+                                    <button class="av2-btn av2-btn-outline av2-btn-sm" id="clearModel3dUrlButton" type="button" hidden>Xóa</button>
+                                </div>
+                                <p id="productModel3dHint" style="margin:6px 0 0; font-size:0.75rem; color:var(--av2-ink-500);">Chấp nhận URL http/https công khai kết thúc bằng .glb hoặc .gltf (hỗ trợ query string). Bỏ trống nếu sản phẩm không có mô hình 3D.</p>
+                            </div>
+                        </div>
+                    </section>
+
                     <!-- 3. Variants Card -->
                     <section class="av2-card">
                         <div class="av2-card-body">

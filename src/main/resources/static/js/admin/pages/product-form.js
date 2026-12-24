@@ -54,6 +54,57 @@
   const salePriceInput = document.getElementById("salePrice");
   const productStatusInput = document.getElementById("productStatus");
   const editStatusBadge = document.getElementById("editStatusBadge");
+  const productModel3dUrlInput = document.getElementById("productModel3dUrl");
+  const previewModel3dUrlLink = document.getElementById("previewModel3dUrlLink");
+  const clearModel3dUrlButton = document.getElementById("clearModel3dUrlButton");
+  const productModel3dHint = document.getElementById("productModel3dHint");
+
+  const DEFAULT_MODEL_3D_HINT = "Chấp nhận URL http/https công khai kết thúc bằng .glb hoặc .gltf (hỗ trợ query string). Bỏ trống nếu sản phẩm không có mô hình 3D.";
+
+  function isValidModel3dUrl(value) {
+    const trimmed = String(value || "").trim();
+    if (!trimmed) {
+      return true;
+    }
+    if (trimmed.length > 1024) {
+      return false;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return false;
+      }
+      if (!parsed.hostname) {
+        return false;
+      }
+      const lowerPath = (parsed.pathname || "").toLowerCase();
+      return lowerPath.endsWith(".glb") || lowerPath.endsWith(".gltf");
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function syncModel3dControls() {
+    if (!productModel3dUrlInput) {
+      return;
+    }
+    const raw = productModel3dUrlInput.value.trim();
+    const valid = isValidModel3dUrl(raw);
+    if (clearModel3dUrlButton) {
+      clearModel3dUrlButton.hidden = !raw;
+    }
+    if (previewModel3dUrlLink) {
+      previewModel3dUrlLink.hidden = !(raw && valid);
+      previewModel3dUrlLink.href = raw && valid ? raw : "#";
+    }
+    productModel3dUrlInput.setAttribute("aria-invalid", raw && !valid ? "true" : "false");
+    if (productModel3dHint) {
+      productModel3dHint.textContent = raw && !valid
+        ? "URL không hợp lệ: chỉ chấp nhận liên kết http/https công khai kết thúc bằng .glb hoặc .gltf."
+        : DEFAULT_MODEL_3D_HINT;
+      productModel3dHint.style.color = raw && !valid ? "var(--av2-status-danger)" : "var(--av2-ink-500)";
+    }
+  }
 
   function ctx() {
     if (window.AdminApi && typeof window.AdminApi.ctx === "function") {
@@ -632,6 +683,7 @@
       productStatus: productStatusInput?.value || "ACTIVE",
       price: Number.parseFloat(regularPriceInput?.value.trim() || ""),
       salePrice: salePriceInput?.value.trim() ? Number.parseFloat(salePriceInput.value.trim()) : null,
+      model3dUrl: productModel3dUrlInput?.value.trim() || null,
       colors: state.colors.map((color, colorIndex) => ({
         colorName: color.colorName,
         hexCode: color.hexCode || null,
@@ -666,6 +718,9 @@
     }
     if (!productCategoryInput?.value) {
       throw new Error("Hãy chọn danh mục hợp lệ trước khi lưu.");
+    }
+    if (productModel3dUrlInput && !isValidModel3dUrl(productModel3dUrlInput.value)) {
+      throw new Error("URL mô hình 3D phải là liên kết http/https công khai kết thúc bằng .glb hoặc .gltf.");
     }
     if (state.colors.length === 0) {
       throw new Error("Hãy thêm ít nhất một màu trước khi lưu.");
@@ -791,6 +846,10 @@
     if (salePriceInput) {
       salePriceInput.value = product.salePrice ?? "";
     }
+    if (productModel3dUrlInput) {
+      productModel3dUrlInput.value = product.model3dUrl || "";
+      syncModel3dControls();
+    }
 
     populateCategoryOptions(product.categoryId);
     state.colors = (product.colors || []).map((color) => ({
@@ -880,6 +939,17 @@
   [productCategoryInput, productStatusInput, productTypeInput]
     .filter(Boolean)
     .forEach((field) => field.addEventListener("change", refreshAll));
+
+  productModel3dUrlInput?.addEventListener("input", syncModel3dControls);
+  clearModel3dUrlButton?.addEventListener("click", () => {
+    if (!productModel3dUrlInput) {
+      return;
+    }
+    productModel3dUrlInput.value = "";
+    syncModel3dControls();
+    productModel3dUrlInput.focus();
+  });
+  syncModel3dControls();
 
   saveButtons.forEach((button) => {
     button?.addEventListener("click", async (event) => {

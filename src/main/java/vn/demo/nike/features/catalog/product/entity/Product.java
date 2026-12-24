@@ -46,4 +46,7 @@ public class Product extends BaseEntity {
 
     @Column(precision = 19, scale = 2)
     private BigDecimal salePrice;
+
+    @Column(name = "model_3d_url", length = 1024)
+    private String model3dUrl;
 }
