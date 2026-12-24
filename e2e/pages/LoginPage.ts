@@ -14,12 +14,12 @@ export class LoginPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.emailInput = page.locator('#signInEmail');
+    this.emailInput = page.locator('#lookupEmail');
     this.passwordInput = page.locator('#signInPassword');
     this.submitButton = page.locator('#signInForm button[type="submit"], #signInForm .btn-primary');
     this.signInForm = page.locator('#signInForm');
-    this.emailError = page.locator('#signInEmailError');
-    this.serverError = page.locator('#serverLoginError');
+    this.emailError = page.locator('#lookupEmailError');
+    this.serverError = page.locator('#authAlertText');
   }
 
   async goto() {
@@ -30,6 +30,7 @@ export class LoginPage extends BasePage {
   async login(email: string, password: string) {
     await this.emailInput.waitFor({ state: 'visible' });
     await this.emailInput.fill(email);
+    await this.page.locator('#lookupContinueBtn').click();
     await this.passwordInput.fill(password);
     await this.submitButton.click();
   }
@@ -40,6 +41,7 @@ export class LoginPage extends BasePage {
   }
 
   async expectLoginError() {
-    await expect(this.page.locator('#signInEmailError, #serverLoginError, .error-message:visible')).toBeVisible();
+    await expect(this.serverError).toBeVisible();
+    await expect(this.serverError).not.toBeEmpty();
   }
 }

@@ -42,7 +42,49 @@
     selectedImageIndex: 0
   };
 
+  const viewSwitch = document.querySelector(".gallery-switch");
+
+  const gallery = viewSwitch?.parentElement;
+  const canvas = gallery?.querySelector(".gallery-model");
+  const status = gallery?.querySelector(".gallery-status");
+
+  function showImages() {
+    if (!gallery) return;
+    gallery.classList.remove("show-model");
+    canvas.hidden = true;
+    status.textContent = "";
+    viewSwitch.children[0].setAttribute("aria-pressed", "true");
+    viewSwitch.children[1].setAttribute("aria-pressed", "false");
+  }
+
+  if (viewSwitch) {
+    const [images, model] = viewSwitch.querySelectorAll("button");
+    let viewer;
+    images.addEventListener("click", showImages);
+    model.addEventListener("click", async () => {
+      gallery.classList.add("show-model");
+      canvas.hidden = false;
+      images.setAttribute("aria-pressed", "false");
+      model.setAttribute("aria-pressed", "true");
+      if (viewer) return;
+      status.textContent = "Loading model…";
+      try {
+        viewer = import("../phantom6/viewer.js").then(module => module.mount(canvas));
+        await viewer;
+        status.textContent = "";
+      } catch (error) {
+        viewer = null;
+        console.error("3D viewer failed to load", error);
+        if (!canvas.hidden) {
+          showImages();
+          status.textContent = "3D model unavailable";
+        }
+      }
+    });
+  }
+
   function setActiveImage(index) {
+    showImages();
     const color = window.productDetailState.colors[window.productDetailState.selectedColorIndex];
     if (!color || !color.images || color.images.length === 0) {
       return;
@@ -83,6 +125,7 @@
           return;
         }
 
+        showImages();
         document.querySelectorAll(".thumbnail-item").forEach((item) => {
           item.classList.remove("active");
           item.setAttribute("aria-selected", "false");
@@ -124,6 +167,7 @@
   }
 
   function renderImages(images) {
+    showImages();
     const thumbnailNav = document.getElementById("thumbnail-nav");
     const currentImage = document.getElementById("currentImage");
     if (!thumbnailNav || !currentImage) {
@@ -254,6 +298,7 @@
       button.setAttribute("aria-pressed", isSelected ? "true" : "false");
     });
 
+    if (viewSwitch) viewSwitch.hidden = String(color.id) !== viewSwitch.dataset.colorId;
     renderImages(color.images);
     renderVariants(color.variants);
 

@@ -17,6 +17,13 @@
 </c:if>
 
 <c:if test="${hasColors}">
+    <c:forEach var="color" items="${product.colors}">
+        <c:forEach var="variant" items="${color.variants}">
+            <c:if test="${fn:startsWith(variant.sku, 'IR2325-900-')}">
+                <c:set var="phantomColorId" value="${color.id}" />
+            </c:if>
+        </c:forEach>
+    </c:forEach>
     <c:set var="selectedColor" value="${product.colors[0]}" />
     <c:set var="selectedImages" value="${selectedColor.images}" />
     <c:set var="selectedVariants" value="${selectedColor.variants}" />
@@ -34,7 +41,7 @@
     <title>${product.name} - Nike</title>
 
     <jsp:include page="/WEB-INF/views/user/layout/css.jsp" />
-        <link rel="stylesheet" href="${env}/css/customer/product-detail/index.css?v=nike20261203e">
+        <link rel="stylesheet" href="${env}/css/customer/product-detail/index.css?v=nike20261224b">
     <script src="${env}/js/customer/components/add-to-cart.js?v=nike20261201g"></script>
 </head>
 <body class="product-detail-page is-loading">
@@ -128,6 +135,15 @@
                     <div class="main-image-container" role="region" aria-labelledby="main-image-title" aria-live="polite">
                         <h3 id="main-image-title" class="sr-only">Ảnh chính</h3>
                         <div class="main-image">
+                            <c:if test="${not empty phantomColorId}">
+                                <div class="gallery-switch" data-color-id="${phantomColorId}" role="group" aria-label="Product view">
+                                    <button type="button" aria-pressed="true">Images</button>
+                                    <button type="button" aria-pressed="false">Model</button>
+                                </div>
+                                <canvas class="gallery-model" hidden tabindex="0"
+                                        aria-label="3D Nike Phantom 6. Drag or use arrow keys to rotate. Pinch, scroll or use plus and minus to zoom."></canvas>
+                                <span class="gallery-status" role="status"></span>
+                            </c:if>
                             <div class="image-badge">
                                 <i class="fas fa-star" aria-hidden="true"></i>
                                 Được đánh giá cao
@@ -640,6 +656,6 @@
 }
 </template>
 <jsp:include page="/WEB-INF/views/user/layout/js.jsp" />
-<script src="${env}/js/customer/pages/product-detail-page.js?v=nike20261203e"></script>
+<script src="${env}/js/customer/pages/product-detail-page.js?v=nike20261224b"></script>
 </body>
 </html>

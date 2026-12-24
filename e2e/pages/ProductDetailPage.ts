@@ -16,7 +16,7 @@ export class ProductDetailPage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.productName = page.locator('#product-title');
-    this.productPrice = page.locator('.product-price, .product-price-section, .sale-price');
+    this.productPrice = page.locator('.product-info .product-price');
     this.sizeButtons = page.locator('.size-btn:not(.disabled):not([disabled]), .size-option:not(.disabled):not([disabled])');
     this.addToCartButton = page.locator('#add-to-cart-button');
     this.wishlistButton = page.locator('#wishlist-button');

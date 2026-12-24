@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 
 test.describe('Customer Authentication Flow', () => {
@@ -16,7 +16,6 @@ test.describe('Customer Authentication Flow', () => {
 
   test('Invalid credentials displays authentication error', async ({ page }) => {
     await loginPage.login('customer@nike.com', 'wrongpassword');
-    // Expect either url has error or error message displayed
-    await expect(page).toHaveURL(/error=true|login/);
+    await loginPage.expectLoginError();
   });
 });
