@@ -8,6 +8,7 @@
         data-csrf-header="${_csrf.headerName}">
 </div>
 <script src="${env}/js/common/runtime.js"></script>
+<script src="${env}/js/common/locale-switch.js"></script>
 <script src="${env}/js/common/mobile-nav.js?v=nike20261202e"></script>
 <script src="${env}/js/customer/components/header.js?v=nike20261202e"></script>
 <script src="${env}/js/customer/components/footer.js"></script>

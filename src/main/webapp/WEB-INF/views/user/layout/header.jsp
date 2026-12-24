@@ -17,6 +17,12 @@
                 </div>
                 <div class="header-top-right">
                     <div class="header-links">
+                        <div class="header-lang-switch" role="group" aria-label="Language switch" data-testid="language-switch">
+                            <button type="button" class="header-lang-btn is-active" data-lang-option="vi" aria-pressed="true" aria-label="Tiếng Việt">VI</button>
+                            <span class="header-lang-divider" aria-hidden="true">/</span>
+                            <button type="button" class="header-lang-btn" data-lang-option="en" aria-pressed="false" aria-label="English">EN</button>
+                        </div>
+                        <span class="separator">|</span>
                         <a href="${env}/contact#stores" class="header-link">Tìm cửa hàng</a>
                         <span class="separator">|</span>
                         <a href="${env}/contact" class="header-link">Trợ giúp</a>

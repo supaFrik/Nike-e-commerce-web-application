@@ -71,6 +71,7 @@ public class AdminProductViewMapper {
                 product.getProductStatus(),
                 product.getPrice(),
                 product.getSalePrice(),
+                product.getModel3dUrl(),
                 colors
         );
     }

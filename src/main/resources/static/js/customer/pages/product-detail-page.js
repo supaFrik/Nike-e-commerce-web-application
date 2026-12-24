@@ -59,6 +59,7 @@
 
   if (viewSwitch) {
     const [images, model] = viewSwitch.querySelectorAll("button");
+    const customModelUrl = (viewSwitch.dataset.modelUrl || payload.model3dUrl || "").trim();
     let viewer;
     images.addEventListener("click", showImages);
     model.addEventListener("click", async () => {
@@ -69,7 +70,9 @@
       if (viewer) return;
       status.textContent = "Loading model…";
       try {
-        viewer = import("../phantom6/viewer.js").then(module => module.mount(canvas));
+        viewer = customModelUrl
+          ? import("../product3d/viewer.js").then((module) => module.mount(canvas, customModelUrl))
+          : import("../phantom6/viewer.js").then((module) => module.mount(canvas));
         await viewer;
         status.textContent = "";
       } catch (error) {
@@ -298,7 +301,10 @@
       button.setAttribute("aria-pressed", isSelected ? "true" : "false");
     });
 
-    if (viewSwitch) viewSwitch.hidden = String(color.id) !== viewSwitch.dataset.colorId;
+    if (viewSwitch) {
+      const hasCustomModel = Boolean((viewSwitch.dataset.modelUrl || payload.model3dUrl || "").trim());
+      viewSwitch.hidden = !hasCustomModel && String(color.id) !== viewSwitch.dataset.colorId;
+    }
     renderImages(color.images);
     renderVariants(color.variants);
 

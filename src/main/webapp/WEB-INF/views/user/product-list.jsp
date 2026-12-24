@@ -533,6 +533,16 @@
                                                    class="product-card__img-link-overlay" data-testid="product-card-img-link-overlay"
                                                    aria-describedby="product-${status.index + 1}-desc">
                                                         <div class="wall-image-loader content-card__image" data-testid="wall-image-loader">
+                                                        <c:if test="${not empty product.model3dUrl}">
+                                                            <span class="product-card__badge-3d" data-testid="product-card-3d-badge" aria-label="Có mô hình 3D" title="Xem mô hình 3D">
+                                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/>
+                                                                    <path d="M3 7l9 5 9-5"/>
+                                                                    <path d="M12 12v10"/>
+                                                                </svg>
+                                                                <span>3D</span>
+                                                            </span>
+                                                        </c:if>
                                                         <c:choose>
                                                             <c:when test="${not empty product.heroImg}">
                                                                 <img src="${product.heroImg}"

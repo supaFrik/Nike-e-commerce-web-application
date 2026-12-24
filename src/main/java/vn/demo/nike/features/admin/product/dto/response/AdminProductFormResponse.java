@@ -14,6 +14,7 @@ public record AdminProductFormResponse(
         ProductStatus productStatus,
         BigDecimal price,
         BigDecimal salePrice,
+        String model3dUrl,
         List<AdminColorFormItem> colors
 ) {
     public record AdminColorFormItem(

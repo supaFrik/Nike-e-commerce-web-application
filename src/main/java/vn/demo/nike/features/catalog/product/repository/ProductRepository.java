@@ -42,7 +42,8 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
                         WHERE pi.color.product.id = p.id
                         AND pi.isMainForColor = true
                     ),
-                    SIZE(p.colors)
+                    SIZE(p.colors),
+                    p.model3dUrl
                 )
                 FROM Product p
                 LEFT JOIN p.category c
@@ -78,7 +79,8 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
                         WHERE pi.color.product.id = p.id
                         AND pi.isMainForColor = true
                     ),
-                    SIZE(p.colors)
+                    SIZE(p.colors),
+                    p.model3dUrl
                 )
                 FROM Product p
                 LEFT JOIN p.category c

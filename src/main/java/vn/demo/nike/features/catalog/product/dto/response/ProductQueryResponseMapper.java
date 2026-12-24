@@ -34,7 +34,8 @@ public class ProductQueryResponseMapper {
                 product.getType(),
                 categoryName,
                 status,
-                mapColors(product)
+                mapColors(product),
+                product.getModel3dUrl()
         );
     }
 
@@ -60,7 +61,9 @@ public class ProductQueryResponseMapper {
                 product.getCategoryName(),
                 ProductImageUrlResolverUtil.toPublicUrl(product.getHeroImg()),
                 product.getColorCount(),
-                product.getColorHexes()
+                product.getColorHexes(),
+                product.getColorThumbnails(),
+                product.getModel3dUrl()
         );
     }
 
@@ -82,7 +85,8 @@ public class ProductQueryResponseMapper {
                 heroImg,
                 sortedColors.size(),
                 ProductImageSelector.extractColorHexes(product),
-                ProductImageSelector.extractColorThumbnails(product)
+                ProductImageSelector.extractColorThumbnails(product),
+                product.getModel3dUrl()
         );
     }
 

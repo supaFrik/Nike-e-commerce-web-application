@@ -7,6 +7,7 @@
 <meta name="_csrf_header" content="${_csrf.headerName}">
 
 <c:set var="hasColors" value="${not empty product.colors}" />
+<c:set var="hasCustomModel3d" value="${not empty product.model3dUrl}" />
 <c:set var="isProductUnavailable" value="${product.productStatus == 'OUT_OF_STOCK' or product.productStatus == 'DISCONTINUED' or product.productStatus == 'DRAFT'}" />
 <c:set var="hasSale" value="${not empty product.salePrice and product.salePrice lt product.price}" />
 <c:set var="lowerName" value="${fn:toLowerCase(product.name)}" />
@@ -135,13 +136,17 @@
                     <div class="main-image-container" role="region" aria-labelledby="main-image-title" aria-live="polite">
                         <h3 id="main-image-title" class="sr-only">Ảnh chính</h3>
                         <div class="main-image">
-                            <c:if test="${not empty phantomColorId}">
-                                <div class="gallery-switch" data-color-id="${phantomColorId}" role="group" aria-label="Product view">
+                            <c:if test="${hasCustomModel3d or not empty phantomColorId}">
+                                <div class="gallery-switch"
+                                     data-color-id="${phantomColorId}"
+                                     data-model-url="${fn:escapeXml(product.model3dUrl)}"
+                                     role="group"
+                                     aria-label="Product view">
                                     <button type="button" aria-pressed="true">Images</button>
-                                    <button type="button" aria-pressed="false">Model</button>
+                                    <button type="button" aria-pressed="false">3D</button>
                                 </div>
                                 <canvas class="gallery-model" hidden tabindex="0"
-                                        aria-label="3D Nike Phantom 6. Drag or use arrow keys to rotate. Pinch, scroll or use plus and minus to zoom."></canvas>
+                                        aria-label="3D view of ${fn:escapeXml(product.name)}. Drag or use arrow keys to rotate. Pinch, scroll or use plus and minus to zoom."></canvas>
                                 <span class="gallery-status" role="status"></span>
                             </c:if>
                             <div class="image-badge">
@@ -612,6 +617,7 @@
   "defaultProductImage": "${env}/images/products/default-product.avif",
   "defaultProductName": "${fn:escapeXml(product.name)}",
   "productStatus": "${fn:escapeXml(product.productStatus)}",
+  "model3dUrl": "${fn:escapeXml(product.model3dUrl)}",
   "colors": [
     <c:forEach var="color" items="${product.colors}" varStatus="colorStatus">
     <c:set var="payloadColorSoldOut" value="true" />

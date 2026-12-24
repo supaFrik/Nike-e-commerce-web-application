@@ -22,6 +22,7 @@ public class ProductListItemView {
     private final int colorCount;
     private final List<String> colorHexes;
     private final List<ColorThumbnail> colorThumbnails;
+    private final String model3dUrl;
 
     @Getter
     @AllArgsConstructor
@@ -34,19 +35,35 @@ public class ProductListItemView {
 
     public ProductListItemView(Long id, String name, BigDecimal price, BigDecimal salePrice, boolean hasSale,
                                ProductStatus status, String type, String categoryName, String heroImg, int colorCount) {
-        this(id, name, price, salePrice, hasSale, status, type, categoryName, heroImg, colorCount, List.of(), List.of());
+        this(id, name, price, salePrice, hasSale, status, type, categoryName, heroImg, colorCount, List.of(), List.of(), null);
+    }
+
+    public ProductListItemView(Long id, String name, BigDecimal price, BigDecimal salePrice, boolean hasSale,
+                               ProductStatus status, String type, String categoryName, String heroImg, int colorCount,
+                               String model3dUrl) {
+        this(id, name, price, salePrice, hasSale, status, type, categoryName, heroImg, colorCount, List.of(), List.of(), model3dUrl);
     }
 
     public ProductListItemView(Long id, String name, BigDecimal price, BigDecimal salePrice, boolean hasSale,
                                ProductStatus status, String type, String categoryName, String heroImg, int colorCount,
                                List<String> colorHexes) {
-        this(id, name, price, salePrice, hasSale, status, type, categoryName, heroImg, colorCount, colorHexes, List.of());
+        this(id, name, price, salePrice, hasSale, status, type, categoryName, heroImg, colorCount, colorHexes, List.of(), null);
+    }
+
+    public ProductListItemView(Long id, String name, BigDecimal price, BigDecimal salePrice, boolean hasSale,
+                               ProductStatus status, String type, String categoryName, String heroImg, int colorCount,
+                               List<String> colorHexes, List<ColorThumbnail> colorThumbnails) {
+        this(id, name, price, salePrice, hasSale, status, type, categoryName, heroImg, colorCount, colorHexes, colorThumbnails, null);
+    }
+
+    public boolean isHas3dModel() {
+        return model3dUrl != null && !model3dUrl.isBlank();
     }
 
     public ProductListItemView withColorHexes(List<String> colorHexes) {
         return new ProductListItemView(
                 id, name, price, salePrice, hasSale, status, type, categoryName, heroImg, colorCount,
-                colorHexes != null ? colorHexes : List.of(), colorThumbnails
+                colorHexes != null ? colorHexes : List.of(), colorThumbnails, model3dUrl
         );
     }
 
@@ -54,7 +71,8 @@ public class ProductListItemView {
         return new ProductListItemView(
                 id, name, price, salePrice, hasSale, status, type, categoryName, heroImg, colorCount,
                 colorHexes != null ? colorHexes : List.of(),
-                colorThumbnails != null ? colorThumbnails : List.of()
+                colorThumbnails != null ? colorThumbnails : List.of(),
+                model3dUrl
         );
     }
 }

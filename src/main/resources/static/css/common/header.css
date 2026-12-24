@@ -98,6 +98,41 @@ justify-content: center;
   font-size: var(--font-size-s);
 }
 
+.header-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.header-lang-btn {
+  background: none;
+  border: none;
+  padding: 2px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: var(--font-size-xs, 12px);
+  font-weight: 500;
+  color: var(--nike-color-stone, #707072);
+  line-height: 1.2;
+}
+
+.header-lang-btn:hover,
+.header-lang-btn:focus-visible {
+  color: var(--nike-color-ink, #111111);
+}
+
+.header-lang-btn.is-active {
+  color: var(--nike-color-ink, #111111);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.header-lang-divider {
+  color: var(--nike-color-stone, #707072);
+  font-size: var(--font-size-xs, 12px);
+}
+
 .header-switch-link {
   padding: 6px 12px;
   border-radius: 999px;
